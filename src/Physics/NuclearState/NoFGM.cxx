@@ -1,7 +1,7 @@
 #include "Physics/NuclearState/NoFGM.h"
 #include "Physics/NuclearState/NuclearUtils.h"
 #include "Framework/Conventions/Controls.h"
-
+#include "Framework/Messenger/Messenger.h"
 #include <TVector3.h>
 
 using namespace genie;
@@ -10,13 +10,15 @@ using namespace genie;
 NoFGM::NoFGM() :
 NuclearModelI("genie::NoFGM")
 {
+    LOG("NoFMG", pWARN) << "This model should not be used in a production as it is unphysical. It should only be used for model validation purposes.";
     return;
 }
 //____________________________________________________________________________
 NoFGM::NoFGM(string config) :
 NuclearModelI("genie::NoFGM", config)
 {
-return;
+    LOG("NoFMG", pWARN) << "This model should not be used in a production as it is unphysical. It should only be used for model validation purposes.";
+    return;
 }
 //____________________________________________________________________________
 NoFGM::~NoFGM()
