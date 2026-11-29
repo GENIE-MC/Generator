@@ -180,6 +180,7 @@ void RandomGen::SetSeed(long int seed)
   G4Random::setTheSeed(seed);
 #endif
 
+  /*
   LOG("Rndm", pINFO) << "RndKine  seed = " << this->RndKine ().GetSeed();
   LOG("Rndm", pINFO) << "RndHadro seed = " << this->RndHadro().GetSeed();
   LOG("Rndm", pINFO) << "RndDec   seed = " << this->RndDec  ().GetSeed();
@@ -192,6 +193,8 @@ void RandomGen::SetSeed(long int seed)
   LOG("Rndm", pINFO) << "RndNum   seed = " << this->RndNum  ().GetSeed();
   LOG("Rndm", pINFO) << "RndGen   seed = " << this->RndGen  ().GetSeed();
   LOG("Rndm", pINFO) << "gRandom  seed = " << gRandom->GetSeed();
+  */
+  LOG("Rndm", pINFO) << "GENIE RndGen, RndKine,... seed = " << fCurrSeed;
 #ifdef __GENIE_PYTHIA6_ENABLED__
   LOG("Rndm", pINFO) << "PYTHIA6  seed = " << pythia6->GetMRPY(1);
 #endif
