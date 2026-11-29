@@ -9,6 +9,7 @@
 //____________________________________________________________________________
 
 #include <cstdlib>
+#include <cstdint>
 
 #include <TSystem.h>
 
@@ -131,7 +132,8 @@ void RandomGen::SetSeed(long int seed)
   // GENIE-MC/Generator/#580 notes large seeds > 9e8 behave weirdly with Pythia8.
   // This is probably HepJames related..?
   // We probably want to fold all large seeds down... Doing that.
-  long int pseed = (seed > 9e8) ? 1 + (seed - 1) % 9e8 : seed;
+  long int maxseed = static_cast<long int>(9e8);
+  long int pseed = (seed > maxseed) ? 1 + (seed - 1) % maxseed : seed;
   if( pseed != seed ) {
     LOG("Rndm", pWARN)
       << "Folding large random number seed: " << seed << "down to: " << pseed;
