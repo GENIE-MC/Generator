@@ -139,6 +139,9 @@ void RandomGen::SetSeed(long int seed)
       << "Folding large random number seed: " << seed << "down to: " << pseed;
     seed = pseed;
   }
+  if(seed == 0) { // CLHEP random doesn't like this. Make a unique seed
+    TRandom3 trndm(0); seed = 1 + trndm.Integer(maxseed-1);
+  }
 
   LOG("Rndm", pNOTICE)
      << "Setting random number seed: " << seed;
