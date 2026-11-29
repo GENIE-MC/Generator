@@ -22,6 +22,9 @@
 #ifdef __GENIE_PYTHIA8_ENABLED__
 #include "Framework/Utils/Pythia8Singleton.h"
 #endif
+#ifdef __GENIE_GEANT4_INTERFACE_ENABLED__
+#include "Geant4/Randomize.hh"
+#endif
 
 using namespace genie::controls;
 
@@ -125,6 +128,16 @@ bool RandomGen::IsInitialized()
 //____________________________________________________________________________
 void RandomGen::SetSeed(long int seed)
 {
+  // GENIE-MC/Generator/#580 notes large seeds > 9e8 behave weirdly with Pythia8.
+  // This is probably HepJames related..?
+  // We probably want to fold all large seeds down... Doing that.
+  long int pseed = (seed > 9e8) ? 1 + (seed - 1) % 9e8 : seed;
+  if( pseed != seed ) {
+    LOG("Rndm", pWARN)
+      << "Folding large random number seed: " << seed << "down to: " << pseed;
+    seed = pseed;
+  }
+
   LOG("Rndm", pNOTICE)
      << "Setting random number seed: " << seed;
 
@@ -154,9 +167,12 @@ void RandomGen::SetSeed(long int seed)
   Pythia8::Pythia* gPythia = Pythia8Singleton::Instance()->Pythia8();
   gPythia->readString("ProcessLevel:all = off");
   gPythia->readString("Print:quiet = on");
-  gPythia->readString("Random::setSeed = on");
+  gPythia->readString("Random:setSeed = on");
   gPythia->settings.mode("Random:seed",seed);
   gPythia->init();
+#endif
+#ifdef __GENIE_GEANT4_INTERFACE_ENABLED__
+  G4Random::setTheSeed(seed);
 #endif
 
   LOG("Rndm", pINFO) << "RndKine  seed = " << this->RndKine ().GetSeed();
@@ -176,6 +192,9 @@ void RandomGen::SetSeed(long int seed)
 #endif
 #ifdef __GENIE_PYTHIA8_ENABLED__
   LOG("Rndm", pINFO) << "PYTHIA8 seed = " << gPythia->settings.mode("Random:seed");
+#endif
+#ifdef __GENIE_GEANT4_INTERFACE_ENABLED__
+  LOG("Rndm", pINFO) << "G4Random seed = " << G4Random::getTheSeed();
 #endif
 }
 //____________________________________________________________________________
