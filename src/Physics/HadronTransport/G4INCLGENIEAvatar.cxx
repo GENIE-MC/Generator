@@ -79,6 +79,11 @@ namespace G4INCL {
             ip->setMass(particle1->getMass());
           }
         }
+        else if(ip->Status() == genie::kIStStableFinalState && ip->RecordCode() == kUnknown){
+          // a final-state particle the hadronizer left outside the nucleus (a lepton from a decay
+          // inside Pythia) takes its charge with it; the hadrons given to INCL do not carry it
+          delta_Z -= ip->Charge();
+        }
         index++;
       }
       oldTotalEnergy = lepton_initial_energy + particle1->getEnergy() - particle1->getPotentialEnergy();
