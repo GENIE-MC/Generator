@@ -283,11 +283,11 @@ double NievesSimoVacasMECPXSec2016::XSec(
     double scale_pn = TMath::Sqrt( (PP*NN)/(P*N) );
     double scale_pp = TMath::Sqrt( (PP * (PP - 1.)) / (P * (P - 1.)) );
     double scale_nn = TMath::Sqrt( (NN * (NN - 1.)) / (N * (N - 1.)) );
-
+#ifdef __GENIE_LOW_LEVEL_MESG_ENABLED__
     LOG("NievesSimoVacasMEC", pDEBUG)
         << "Scale pn pp nn for (" << target_pdg << ", " << tensor_pdg << ")"
         << " : " << scale_pn << " " << scale_pp << " " << scale_nn;
-
+#endif
     // This is an approximation in at least three senses:
     // 1. We are scaling from an isoscalar nucleus using p and n counting
     // 2. We are not using the right qvalue in the had tensor

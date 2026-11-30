@@ -150,8 +150,10 @@ double SuSAv2MECPXSec::XSec(const Interaction* interaction,
     const FermiMomentumTable * kft = kftp->GetTable(fKFTable);
     double KF_tgt = kft->FindClosestKF(target_pdg, kPdgProton);
     double KF_ten = kft->FindClosestKF(tensor_pdg, kPdgProton);
+  #ifdef __GENIE_LOW_LEVEL_MESG_ENABLED__
     LOG("SuSAv2MEC", pDEBUG) << "KF_tgt = " << KF_tgt;
     LOG("SuSAv2MEC", pDEBUG) << "KF_ten = " << KF_ten;
+  #endif
     double A_ten  = pdg::IonPdgCodeToA(tensor_pdg);
     double scaleFact = (A_request/A_ten)*(KF_tgt/KF_ten)*(KF_tgt/KF_ten);
     xsec *= scaleFact;

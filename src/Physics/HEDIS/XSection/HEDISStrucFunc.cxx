@@ -173,13 +173,17 @@ HEDISStrucFunc::HEDISStrucFunc(SF_info sfinfo)
     double q2 = TMath::Power( 10, logq2 + 0.5*dlogq2 );
     if (q2>fSF.Q2GridMax) continue;
     sf_q2_array.push_back(q2);
+#ifdef __GENIE_LOW_LEVEL_MESG_ENABLED__
     LOG("HEDISStrucFunc", pDEBUG) << "q2: " << sf_q2_array.back();
+#endif
   }
   for ( double logx = TMath::Log10(fSF.XGridMin); logx<TMath::Log10(1.); logx+= dlogx ) {
     double x = TMath::Power( 10, logx + 0.5*dlogx );
     if ( x>1. ) continue;
     sf_x_array.push_back(x);
+#ifdef __GENIE_LOW_LEVEL_MESG_ENABLED__
     LOG("HEDISStrucFunc", pDEBUG) << "x: " << sf_x_array.back();
+#endif
   }
 
   // Change to variables that are suitable for BLI2DNonUnifGrid
@@ -305,9 +309,10 @@ HEDISStrucFunc::HEDISStrucFunc(SF_info sfinfo)
         // Create SF tables with BLI2DNonUnifGrid using x,Q2 binning
         fNucSFNLOTables[nch].Table[(HEDISStrucFuncType_t)sf] = new genie::BLI2DNonUnifGrid( nx, ny, x, y, z );
       }        
-
+#ifdef __GENIE_LOW_LEVEL_MESG_ENABLED__
       //compute structure functions for each nucleon at LO using quark grids
-      LOG("HEDISStrucFunc", pDEBUG) << "Creating LO " << sfFile;              
+      LOG("HEDISStrucFunc", pDEBUG) << "Creating LO " << sfFile;      
+#endif        
       vector <int> qcodes;
       for(InteractionList::iterator in2=ilist->begin(); in2!=ilist->end(); ++in2) {
         if (NucSFCode(*in2)==nch) qcodes.push_back(QrkSFCode(*in2));
@@ -486,9 +491,10 @@ void HEDISStrucFunc::CreateQrkSF( const Interaction * in, string sfFile )
         if      ( sf==1 ) tmp = fPDF*Cp2/2;
         else if ( sf==2 ) tmp = fPDF*Cp2*z;
         else if ( sf==3 ) tmp = fPDF*Cp3*sign3;
-
+#ifdef __GENIE_LOW_LEVEL_MESG_ENABLED__
         // Save SF for particular x and Q2 in file
         LOG("HEDISStrucFunc", pDEBUG) << "QrkSFLO" << sf << "[x=" << x << "," << Q2 << "] = " << tmp;
+#endif
         sf_stream << tmp << "  ";
         
       }
@@ -558,8 +564,10 @@ void HEDISStrucFunc::CreateNucSF( const Interaction * in, string sfFile )
       if      ( sf==1 ) tmp = (F2list[i]-FLlist[i])/2/xlist[i];
       else if ( sf==2 ) tmp = F2list[i];
       else if ( sf==3 ) tmp = sign3 * xF3list[i] / xlist[i];
+#ifdef __GENIE_LOW_LEVEL_MESG_ENABLED__
       // Save SF for particular x and Q2 in file
       LOG("HEDISStrucFunc", pDEBUG) << "NucSFNLO" << sf << "[x=" << xlist[i] << "," << q2list[i] << "] = " << tmp;
+#endif
       sf_stream << tmp << "  ";
     }
   }

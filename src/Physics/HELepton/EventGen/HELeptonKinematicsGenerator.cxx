@@ -119,17 +119,18 @@ void HELeptonKinematicsGenerator::ProcessEventRecord(GHepRecord * evrec) const
       interaction->KinePtr()->SetKV(kKVn1,n1);
       interaction->KinePtr()->SetKV(kKVn2,n2);
       interaction->KinePtr()->SetKV(kKVn3,n3);
-
+#ifdef __GENIE_LOW_LEVEL_MESG_ENABLED__
       LOG("HELeptonKinematics", pDEBUG) << "Trying: n1 = " << n1 << ", n2 = " << n2 << ", n3 = " << n3;
-
+#endif
       //-- computing cross section for the current kinematics
       xsec = fXSecModel->XSec(interaction, kPSn1n2n3fE);
 
       this->AssertXSecLimits(interaction, xsec, xsec_max);
 
       double t = xsec_max * rnd->RndKine().Rndm();
+#ifdef __GENIE_LOW_LEVEL_MESG_ENABLED__
       LOG("HELeptonKinematics", pDEBUG) << "xsec= "<< xsec<< ", J= 1, Rnd= "<< t;
-
+#endif
       accept = (t<xsec);
 
       //-- If the generated kinematics are accepted, finish-up module's job
@@ -177,17 +178,18 @@ void HELeptonKinematicsGenerator::ProcessEventRecord(GHepRecord * evrec) const
       double n2 = n2min + dn2 * rnd->RndKine().Rndm();
       interaction->KinePtr()->SetKV(kKVn1,n1);
       interaction->KinePtr()->SetKV(kKVn2,n2);
-
+#ifdef __GENIE_LOW_LEVEL_MESG_ENABLED__
       LOG("HELeptonKinematics", pDEBUG) << "Trying: n1 = " << n1 << ", n2 = " << n2;
-
+#endif
       //-- computing cross section for the current kinematics
       xsec = fXSecModel->XSec(interaction, kPSn1n2fE);
 
       this->AssertXSecLimits(interaction, xsec, xsec_max);
 
       double t = xsec_max * rnd->RndKine().Rndm();
+#ifdef __GENIE_LOW_LEVEL_MESG_ENABLED__
       LOG("HELeptonKinematics", pDEBUG) << "xsec= "<< xsec<< ", J= 1, Rnd= "<< t;
-
+#endif
       accept = (t<xsec);
 
       //-- If the generated kinematics are accepted, finish-up module's job
@@ -241,7 +243,9 @@ double HELeptonKinematicsGenerator::ComputeMaxXSec(
     interaction->KinePtr()->SetKV(kKVn1,min->X()[0]);
     interaction->KinePtr()->SetKV(kKVn2,min->X()[1]);
     interaction->KinePtr()->SetKV(kKVn3,min->X()[2]);
+#ifdef __GENIE_LOW_LEVEL_MESG_ENABLED__
     SLOG("HELeptonKinematics", pDEBUG) << "Minimum found -> n1: 1, n2: " << min->X()[1] << ", n3: " << min->X()[2] << ", xsec: " << fXSecModel->XSec(interaction, kPSn1n2n3fE);
+#endif
     max_xsec = TMath::Max(fXSecModel->XSec(interaction, kPSn1n2n3fE),max_xsec);
 
     min->SetFixedVariable   ( 0, "n1",   -1.);
@@ -254,7 +258,9 @@ double HELeptonKinematicsGenerator::ComputeMaxXSec(
     interaction->KinePtr()->SetKV(kKVn1,min->X()[0]);
     interaction->KinePtr()->SetKV(kKVn2,min->X()[1]);
     interaction->KinePtr()->SetKV(kKVn3,min->X()[2]);
+#ifdef __GENIE_LOW_LEVEL_MESG_ENABLED__
     SLOG("HELeptonKinematics", pDEBUG) << "Minimum found -> n1: -1, n2: " << min->X()[1] << ", n3: " << min->X()[2] << ", xsec: " << fXSecModel->XSec(interaction, kPSn1n2n3fE);
+#endif
     max_xsec = TMath::Max(fXSecModel->XSec(interaction, kPSn1n2n3fE),max_xsec);
 
   } 
@@ -303,11 +309,11 @@ double HELeptonKinematicsGenerator::ComputeMaxXSec(
   // Apply safety factor, since value retrieved from the cache might
   // correspond to a slightly different energy.
   max_xsec *= fSafetyFactor;
-
+#ifdef __GENIE_LOW_LEVEL_MESG_ENABLED__
   SLOG("HELeptonKinematics", pDEBUG) << interaction->AsString();
   SLOG("HELeptonKinematics", pDEBUG) << "Max xsec in phase space = " << max_xsec;
   SLOG("HELeptonKinematics", pDEBUG) << "Computed using alg = " << *fXSecModel;
-
+#endif
   return max_xsec;
 }
 //___________________________________________________________________________

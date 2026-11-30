@@ -249,13 +249,14 @@ INukeFateHA2018_t HAIntranuke2018::HadronFateHA(const GHepParticle * p) const
      double frac_inel     = fHadroData2018->FracADep(pdgc, kIHAFtInelas,  ke, nuclA);
      double frac_abs      = fHadroData2018->FracADep(pdgc, kIHAFtAbs,     ke, nuclA);
      double frac_piprod   = fHadroData2018->FracADep(pdgc, kIHAFtPiProd,  ke, nuclA);
+#ifdef __GENIE_LOW_LEVEL_MESG_ENABLED__
      LOG("HAIntranuke2018", pDEBUG)
           << "\n frac{" << INukeHadroFates2018::AsString(kIHAFtCEx)     << "} = " << frac_cex
        //          << "\n frac{" << INukeHadroFates2018::AsString(kIHAFtElas)    << "} = " << frac_elas
           << "\n frac{" << INukeHadroFates2018::AsString(kIHAFtInelas)  << "} = " << frac_inel
           << "\n frac{" << INukeHadroFates2018::AsString(kIHAFtAbs)     << "} = " << frac_abs
           << "\n frac{" << INukeHadroFates2018::AsString(kIHAFtPiProd)  << "} = " << frac_piprod;
-
+#endif
      // apply external tweaks to fractions
      frac_cex    *= fPionFracCExScale;
      frac_inel   *= fPionFracInelScale;
@@ -482,11 +483,11 @@ void HAIntranuke2018::ElasHA(GHepRecord* ev, GHepParticle* p,
 {
   // scatters particle within nucleus, copy of hN code meant to run only once
   // in hA mode
-
+#ifdef __GENIE_LOW_LEVEL_MESG_ENABLED__
   LOG("HAIntranuke2018", pDEBUG)
     << "ElasHA() is invoked for a : " << p->Name()
     << " whose fate is : " << INukeHadroFates2018::AsString(fate);
-
+#endif
   /*  if(fate!=kIHAFtElas)
     {
       LOG("HAIntranuke2018", pWARN)
@@ -724,8 +725,9 @@ void HAIntranuke2018::InelasticHA(
         }
       ev->AddParticle(cl1);
       ev->AddParticle(cl2);
-
+#ifdef __GENIE_LOW_LEVEL_MESG_ENABLED__
       LOG("HAIntranuke2018", pDEBUG) << "Nucleus : (A,Z) = ("<<fRemnA<<','<<fRemnZ<<')';
+#endif
     } else
     {
       exceptions::INukeException exception;
