@@ -54,10 +54,7 @@ double JGDISNuclearModel::DISACorrection (const Interaction * interaction) const
       )
     )
   );
-  
-  if (A == 2){
-    return DCorr;
-  }
+
   if ( A > 2 ) {
     double xv     = TMath::Min(fMax, TMath::Max(fMin, x));
     double xv2    = xv  * xv;
@@ -77,7 +74,7 @@ double JGDISNuclearModel::DISACorrection (const Interaction * interaction) const
   LOG("DISSF", pDEBUG) << "J. Gomez et. al. Nuclear factor for x of " << x << "  = " << f;
 #endif
 
-  return f / DCorr;
+  return f * DCorr;
 
 }
 
