@@ -26,6 +26,7 @@
 
 #include <TSystem.h>
 #include <TNtupleD.h>
+#include <TRandom3.h>
 #include <TTree.h>
 // GENIE headers
 #include "Framework/Messenger/Messenger.h"
@@ -231,7 +232,27 @@ void INCLNucleus::configure(){
   //theConfig_->setLocalEnergyPiType(G4INCL::NeverLocalEnergy);
 
   // initialize INCL model
+#ifndef __GENIE_INCL_GEANT4_ENABLED__
+  const bool newGenerator = !G4INCL::Random::isInitialized();
+#endif
   G4INCL::Random::initialize(theConfig_);
+#ifndef __GENIE_INCL_GEANT4_ENABLED__
+  // INCL++ standalone starts its generator from the fixed seeds of G4INCL::Config (666, 777,
+  // 1234) in every job. Seed it from the GENIE seed, once, when this call has created it (the
+  // Geant4 flavour does the equivalent in initGeant4()). The seeds go through a TRandom3:
+  // neighbouring seeds given to Ranecu directly start with almost the same random number.
+  if(newGenerator){
+    const long seed = RandomGen::Instance()->GetSeed();
+    TRandom3 scrambler(seed);
+    const int maxSeed = 2147482738;   // below the moduli of Ranecu and Ranecu3
+    G4INCL::Random::SeedVector inclSeeds;
+    for(int i = 0; i < 3; ++i) inclSeeds.push_back(1 + scrambler.Integer(maxSeed));
+    G4INCL::Random::setSeeds(inclSeeds);
+    LOG("INCLNucleus", pNOTICE)
+      << "INCL++ standalone: random generator seeded with " << inclSeeds[0] << ", " << inclSeeds[1]
+      << ", " << inclSeeds[2] << " (from the GENIE seed " << seed << ")";
+  }
+#endif
   // Select the Pauli and CDPP blocking algorithms
   G4INCL::Pauli::initialize(theConfig_);
 #ifdef __GENIE_INCL_GEANT4_ENABLED__
