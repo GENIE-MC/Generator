@@ -44,19 +44,10 @@ double JGDISNuclearModel::DISACorrection (const Interaction * interaction) const
   double x = kinematics.x();
   int    A = tgt.A();
   if (A < 2){ return 1;};
-
-  double DCorr = fDSpline->Evaluate( 
-    TMath::Min(
-      fDSpline->XMax(), 
-      TMath::Max(
-        fDSpline->XMin(), 
-        x
-      )
-    )
-  );
+  double xv     = TMath::Min(fMax, TMath::Max(fMin, x));
+  double DCorr = fDSpline->Evaluate(xv);
 
   if ( A > 2 ) {
-    double xv     = TMath::Min(fMax, TMath::Max(fMin, x));
     double xv2    = xv  * xv;
     double xv3    = xv2 * xv;
     double xv4    = xv3 * xv;
