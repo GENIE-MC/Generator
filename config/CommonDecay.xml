@@ -63,13 +63,15 @@ University of Liverpool
      <param type="bool" name="DecayParticleWithCode=-15">   false </param>  <!--  tau^{+}           -->
 
      <!--
-	     K0_S and long-lived hyperons: Not decayed by default.
+	     K0s and long-lived hyperons: Not decayed by default.
 	     Listing them explicitly also stops the decayer (Pythia) from decaying
 	     them when they appear in the decay chain of another particle (e.g.
 	     phi -> K0_S K0_L, or charm decays when those are switched on), so they
 	     reach the detector simulation, which handles their displaced decays.
      -->
      <param type="bool" name="DecayParticleWithCode=310">   false </param>  <!--  K_{S}^{0}         -->
+     <param type="bool" name="DecayParticleWithCode=130">   false </param>  <!--  K_{L}^{0}         -->
+     <param type="bool" name="DecayParticleWithCode=311">   false </param>  <!--  K^{0}             -->
      <param type="bool" name="DecayParticleWithCode=3122">  false </param>  <!--  Lambda^{0}        -->
      <param type="bool" name="DecayParticleWithCode=-3122"> false </param>  <!--  \bar{Lambda^{0}}  -->
      <param type="bool" name="DecayParticleWithCode=3222">  false </param>  <!--  Sigma^{+}         -->
