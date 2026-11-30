@@ -28,6 +28,7 @@
 #include "Framework/Algorithm/AlgConfigPool.h"
 #include "Framework/ParticleData/PDGCodes.h"
 #include "Framework/ParticleData/PDGLibrary.h"
+#include "Framework/ParticleData/PDGUtils.h"
 #include "Framework/Conventions/Constants.h"
 
 
@@ -228,12 +229,15 @@ void PDGLibrary::AddHypernucleus(int pdg_hypernucleus){
                       << ") already in PDG library";
     return;
   }
+  // PDG ion code 10LZZZAAAI: L is the number of Lambdas, one digit. INCL++ gives L > 1 as well:
+  // ABLA++ de-excites a remnant with any number of Lambdas and the INCL++ cluster tables go
+  // up to L = 3.
   int abs_pdg = std::abs(pdg_hypernucleus);
   int S = (abs_pdg / 10000000) % 10;
-  if (S != 1) {
+  if (!pdg::IsIon(abs_pdg) || S < 1) {
     LOG("PDG", pFATAL)
-      << "Hypernucleus with strangeness S=" << S
-      << " (PDG=" << pdg_hypernucleus << ") not supported. Only S=1 is handled.";
+      << "PDG code " << pdg_hypernucleus
+      << " is not a hypernucleus code (10LZZZAAAI with L >= 1).";
     exit(1);
   }
   int sign = (pdg_hypernucleus < 0) ? -1 : 1;     // sign for particle and anti-particle
@@ -247,6 +251,7 @@ void PDGLibrary::AddHypernucleus(int pdg_hypernucleus){
   }
 
   // m(hypernucleus) ≈ m(ion) + S*(m_Λ - m_N); ignores Λ binding energy.
+  // Linear in the number of Lambdas, as the mass ABLA++ gives its residues (G4Abla::FillData).
   const double dm_lambda_n = 0.17608; // GeV, m_Λ - m_n
   double hypernucl_mass = ion->Mass() + S * dm_lambda_n;
 
