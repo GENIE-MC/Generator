@@ -20,12 +20,13 @@
 #define _JG_DIS_NUCLEAR_MODEL_H_
 
 #include <string>
-
+#include "Framework/Numerical/Spline.h"
 #include "Physics/DeepInelastic/NuclearModel/DISNuclearModelI.h"
 
 namespace genie {
 
 class JGDISNuclearModel : public DISNuclearModelI {
+  // journals.aps.org/prd/pdf/10.1103/PhysRevD.49.4348
 
 public:
   JGDISNuclearModel();
@@ -52,6 +53,10 @@ private:
   double fAa6; //> JG-NuclModel-a6
   double fAa7; //> JG-NuclModel-a7
   double fAa8; //> JG-NuclModel-a8
+  double fMin; //> JG-NuclModel-Min 
+  double fMax; //> JG-NuclModel-Max
+  Spline *fDSpline; // Deuterium correction
+
 };
 
 }         // genie namespace

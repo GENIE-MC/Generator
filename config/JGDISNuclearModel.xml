@@ -39,6 +39,8 @@ JG-NuclModel-a8            double  No
    <param type="double" name="JG-NuclModel-a7">    775.767  </param>
    <param type="double" name="JG-NuclModel-a8">   -205.872  </param>
 
+   <param type="double" name="JG-NuclModel-Min">   0.05  </param>
+   <param type="double" name="JG-NuclModel-Max">   0.65  </param>
  </param_set>
 
 </alg_conf>

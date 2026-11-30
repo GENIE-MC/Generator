@@ -43,9 +43,23 @@ double JGDISNuclearModel::DISACorrection (const Interaction * interaction) const
   const Kinematics & kinematics = interaction->Kine();
   double x = kinematics.x();
   int    A = tgt.A();
+  if (A < 2){ return 1;};
 
-  if ( A >= 2 ) {
-    double xv     = TMath::Min(0.65, TMath::Max(0.05, x));
+  double DCorr = fDSpline->Evaluate( 
+    TMath::Min(
+      fDSpline->XMax(), 
+      TMath::Max(
+        fDSpline->XMin(), 
+        x
+      )
+    )
+  );
+  
+  if (A == 2){
+    return DCorr;
+  }
+  if ( A > 2 ) {
+    double xv     = TMath::Min(fMax, TMath::Max(fMin, x));
     double xv2    = xv  * xv;
     double xv3    = xv2 * xv;
     double xv4    = xv3 * xv;
@@ -63,7 +77,7 @@ double JGDISNuclearModel::DISACorrection (const Interaction * interaction) const
   LOG("DISSF", pDEBUG) << "J. Gomez et. al. Nuclear factor for x of " << x << "  = " << f;
 #endif
 
-  return f;
+  return f / DCorr;
 
 }
 
@@ -100,4 +114,9 @@ void JGDISNuclearModel::LoadConfig(void)
   GetParam( "JG-NuclModel-a6", fAa6 ) ;
   GetParam( "JG-NuclModel-a7", fAa7 ) ;
   GetParam( "JG-NuclModel-a8", fAa8 ) ;
+  GetParam( "JG-NuclModel-Min", fMin ) ;
+  GetParam( "JG-NuclModel-Max", fMax ) ;
+  double x[] = {0.089, 0.130, 0.140, 0.22, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8};
+  double correction[] = {1., 1.012, 1.014, 1.001, 1.001, 0.990, 0.979, 0.969, 0.962, 0.986};
+  this->fDSpline = new Spline(10, x, correction);
 }
