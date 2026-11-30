@@ -1,6 +1,6 @@
 //____________________________________________________________________________
 /*
- Copyright (c) 2003-2025, The GENIE Collaboration
+ Copyright (c) 2003-2026, The GENIE Collaboration
  For the full text of the license visit http://copyright.genie-mc.org
  
  Costas Andreopoulos <c.andreopoulos \at cern.ch>
@@ -397,7 +397,7 @@ double Spline::Evaluate(double x) const
       // both knots (on the left and right are non-zero) - just interpolate
 #ifdef __GENIE_LOW_LEVEL_MESG_ENABLED__
       LOG("Spline", pDEBUG) << "Point is between non-zero knots";
-#endif
+#endif 
       if (fInterpolatorType == "TSpline3")
         y = fInterpolator->Eval(x);
       else if (fInterpolatorType == "TSpline5")
@@ -408,27 +408,26 @@ double Spline::Evaluate(double x) const
       // at least one of the neighboring knots has y=0
       if(is0p && is0n) {
         // both neighboring knots have y=0
-#ifdef __GENIE_LOW_LEVEL_MESG_ENABLED__
+#ifdef __GENIE_LOW_LEVEL_MESG_ENABLED__ 
         LOG("Spline", pDEBUG) << "Point is between zero knots";
-#endif
+#endif 
         y=0;
       } else {
-        // just 1 neighboring knot has y=0 - do a linear interpolation
-#ifdef __GENIE_LOW_LEVEL_MESG_ENABLED__
-        LOG("Spline", pDEBUG)
-          << "Point has zero" << (is0n ? " left " : " right ") << "knot";
-#endif
         double xpknot=0, ypknot=0, xnknot=0, ynknot=0;
         this->FindClosestKnot(x, xnknot, ynknot, "-");
         this->FindClosestKnot(x, xpknot, ypknot, "+");
-        if(is0n) y = ypknot * (x-xnknot)/(xpknot-xnknot);
-        else     y = ynknot * (x-xnknot)/(xpknot-xnknot);
+        y = ynknot + (ypknot - ynknot) * (x - xnknot) / (xpknot - xnknot);
+#ifdef __GENIE_LOW_LEVEL_MESG_ENABLED__
+        // just 1 neighboring knot has y=0 - do a linear interpolation
+        LOG("Spline", pWARN)
+          << "Point has zero" << (is0n ? " left " : " right ") << "knot, x = " << x << ", y = " << y;
+#endif
       }
     }
 
   } 
 #ifdef __GENIE_LOW_LEVEL_MESG_ENABLED__
-  else {
+  else { 
     LOG("Spline", pDEBUG) << "x = " << x
      << " is not within spline range [" << fXMin << ", " << fXMax << "]";
   }
@@ -440,7 +439,7 @@ double Spline::Evaluate(double x) const
   }
 #ifdef __GENIE_LOW_LEVEL_MESG_ENABLED__
   LOG("Spline", pDEBUG) << "Spline(x = " << x << ") = " << y;
-#endif
+#endif 
   return y;
 }
 //___________________________________________________________________________

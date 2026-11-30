@@ -1,6 +1,6 @@
 //____________________________________________________________________________
 /*
- Copyright (c) 2003-2025, The GENIE Collaboration
+ Copyright (c) 2003-2026, The GENIE Collaboration
  For the full text of the license visit http://copyright.genie-mc.org
 
  Costas Andreopoulos <c.andreopoulos \at cern.ch>
@@ -965,6 +965,7 @@ int  GHepRecord::GetPrintLevel()
 void GHepRecord::Print(ostream & stream) const
 {
   // Print levels:
+  // -1 -> no output
   //  0 -> prints particle list
   //  1 -> prints particle list + event flags
   //  2 -> prints particle list + event flags + wght/xsec
@@ -973,8 +974,8 @@ void GHepRecord::Print(ostream & stream) const
   // 11 -> as in level 1 but showing particle positions too
   // 12 -> as in level 2 but showing particle positions too
   // 13 -> as in level 3 but showing particle positions too
-
-   bool accept_input_print_level =
+  if (fPrintLevel < 0) {return;}
+  bool accept_input_print_level =
        (fPrintLevel >= 0 && fPrintLevel <= 3) ||
        (fPrintLevel >=10 && fPrintLevel <=13);
 

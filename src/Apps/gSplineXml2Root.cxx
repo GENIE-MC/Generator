@@ -74,7 +74,7 @@
 
 \created December 15, 2005
 
-\cpright Copyright (c) 2003-2025, The GENIE Collaboration
+\cpright Copyright (c) 2003-2026, The GENIE Collaboration
          For the full text of the license visit http://copyright.genie-mc.org
 */
 //____________________________________________________________________________
@@ -150,8 +150,10 @@ bool   gWriteOutPlots;   // write out a postscript file with plots
 double gEmin;
 double gEmax;
 bool gInlogE;
-int    kNP       = 300;
-int    kNSplineP = 1000;
+int    kNP       = 0;
+int    kNSplineP = 0;
+string interpolation = "TSpline3";
+bool kNPset = false;
 const int    kPsType   = 111;  // ps type: portrait
 
 //____________________________________________________________________________
@@ -195,6 +197,16 @@ void LoadSplines(void)
   XSecSplineList * splist = XSecSplineList::Instance();
   XmlParserStatus_t ist = splist->LoadFromXml(gOptXMLFilename);
   assert(ist == kXmlOK);
+  splist->SetInterpolationType(interpolation);
+  if (kNPset) return;
+  const std::vector<std::string> *keys = splist->GetSplineKeys();
+
+  if (!keys) return; 
+  for (const std::string &name : *keys) {
+    const Spline *s = splist->GetSpline(name);
+    kNP = std::max(s->NKnots()-1, kNP);
+    kNSplineP = kNP + 1;
+  }
 }
 //____________________________________________________________________________
 GEVGDriver GetEventGenDriver(void)
@@ -839,7 +851,7 @@ void SaveGraphsToRootFile(void)
 
        const Spline * spl = evg_driver.XSecSpline(interaction);
 
-       if(xcls.IsCharmEvent()) continue;
+       //if(xcls.IsCharmEvent()) continue;
 
        if (proc.IsDeepInelastic() && proc.IsWeakCC() && pdg::IsProton(tgt.HitNucPdg())) {
          for(int i=0; i<kNSplineP; i++) {
@@ -1480,7 +1492,13 @@ void GetCommandLineArgs(int argc, char ** argv)
     PrintSyntax();
     exit(1);
   }
-
+  if (parser.OptionExists('n')){
+    LOG("gspl2root", pINFO) << "Reading number of knots";
+    kNP       = parser.ArgAsInt('n');
+    kNSplineP = parser.ArgAsInt('n') - 1;
+    RunOpt::Instance()->SetKNots(kNP);
+    kNPset = true;
+  }
   // probe PDG code:
   if( parser.OptionExists('p') ) {
     LOG("gspl2root", pINFO) << "Reading probe PDG code";
@@ -1503,6 +1521,11 @@ void GetCommandLineArgs(int argc, char ** argv)
     exit(1);
   }
 
+  if( parser.OptionExists('x') ) {
+    LOG("gspl2root", pINFO) << "Reading interpolation type";
+    interpolation = parser.ArgAsString('x');
+  }
+
   // min,max neutrino energy
   if( parser.OptionExists('e') ) {
     LOG("gspl2root", pINFO) << "Reading neutrino energy";
@@ -1514,10 +1537,14 @@ void GetCommandLineArgs(int argc, char ** argv)
        assert(nurange.size() == 2);
        gEmin = atof(nurange[0].c_str());
        gEmax = atof(nurange[1].c_str());
+       RunOpt::Instance()->SetEMin(gEmin);
+       RunOpt::Instance()->SetEMax(gEmax);
     } else {
       const Registry * val_reg = AlgConfigPool::Instance() -> CommonList( "Param", "Validation" ) ;
       gEmin = val_reg -> GetDouble( "GVLD-Emin" ) ; 
       gEmax = atof(nue.c_str());
+      RunOpt::Instance()->SetEMin(gEmin);
+      RunOpt::Instance()->SetEMax(gEmax);
       LOG("gspl2root", pDEBUG)
 	<< "Unspecified Emin - Setting to " << gEmin << " GeV as per configuration";
     }
