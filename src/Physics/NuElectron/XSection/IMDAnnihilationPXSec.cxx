@@ -55,8 +55,9 @@ double IMDAnnihilationPXSec::XSec(
   double ymax = 1 - kMuonMass2/(twoMeEv + kElectronMass2);
   double y  = kinematics.y();
   double A  = kGF2/kPi;
-
+#ifdef __GENIE_LOW_LEVEL_MESG_ENABLED__
   LOG("IMDAnnihilation", pDEBUG) << "Ev = " << Ev << ", y = " << y << ", ymax = " << ymax;
+#endif
   //Note: y = (Ev-El)/Ev but in Marciano's paper y=(El-(m_l^2+m_e^2)/2m_e)/Ev.
   y = 1 - y - (kMuonMass2 + kElectronMass2)/twoMeEv;
 

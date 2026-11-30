@@ -139,12 +139,12 @@ void HEDISKinematicsGenerator::ProcessEventRecord(GHepRecord * evrec) const
      interaction->KinePtr()->Setx(gx);
      interaction->KinePtr()->SetQ2(gQ2);
      kinematics::UpdateWYFromXQ2(interaction);
-
+#ifdef __GENIE_LOW_LEVEL_MESG_ENABLED__
      LOG("HEDISKinematics", pDEBUG) 
         << "Trying: x = " << gx << ", Q2 = " << gQ2 
         << " (W  = " << interaction->KinePtr()->W()  << ","
         << "  y = " << interaction->KinePtr()->y() << ")";
-
+#endif
      //-- compute the cross section for current kinematics
      xsec = fXSecModel->XSec(interaction, kPSlog10xlog10Q2fE);
 
@@ -152,9 +152,9 @@ void HEDISKinematicsGenerator::ProcessEventRecord(GHepRecord * evrec) const
      this->AssertXSecLimits(interaction, xsec, xsec_max);
 
      double t = xsec_max * rnd->RndKine().Rndm();
-
+#ifdef __GENIE_LOW_LEVEL_MESG_ENABLED__
      LOG("HEDISKinematics", pDEBUG) << "xsec= " << xsec << ", Rnd= " << t;
-
+#endif
      accept = (t < xsec);
 
      //-- If the generated kinematics are accepted, finish-up module's job
@@ -201,7 +201,9 @@ double HEDISKinematicsGenerator::Scan(Interaction * interaction, Range1D_t xrang
       interaction->KinePtr()->SetQ2(Q2_aux);
       kinematics::UpdateWYFromXQ2(interaction);      
       double xsec_aux = fXSecModel->XSec(interaction, kPSlog10xlog10Q2fE);
+#ifdef __GENIE_LOW_LEVEL_MESG_ENABLED__
       LOG("HEDISKinematics", pDEBUG) << "x = " << x_aux << " , Q2 = " << Q2_aux << ", xsec = " << xsec_aux; 
+#endif
       if (xsec_aux>xsec_scan) {
         xsec_scan = xsec_aux;
         Q2_scan   = Q2_aux;

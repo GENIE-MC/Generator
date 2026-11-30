@@ -93,10 +93,10 @@ void SKHadronicSystemGenerator::CalculateHadronicSystem_AtharSingleKaon(GHepReco
   TVector3 beta = pnuc4.BoostVector();
   p4nu.Boost(-1.*beta);
   p4fsl.Boost(-1.*beta);
-
+#ifdef __GENIE_LOW_LEVEL_MESG_ENABLED__
   LOG( "SKHadron", pDEBUG ) << "\nStruck nucleon p = (" << pnuc4.X() << ", " << pnuc4.Y() << ", " << pnuc4.Z() << ")";
   LOG( "SKHadron", pDEBUG ) << "\nLab frame neutrino E = " << p4nu_lab.E() << " lepton " << p4fsl_lab.E() << " rest frame " << p4nu.E() << " lepton " << p4fsl.E();
-
+#endif
   //-- Determine the pdg code of the final state nucleon
   int nuc_pdgc = (xcls_tag.NProtons()) ? kPdgProton : kPdgNeutron; // there's only ever one nucleon
   int kaon_pdgc = xcls_tag.StrangeHadronPdg();
@@ -124,11 +124,11 @@ void SKHadronicSystemGenerator::CalculateHadronicSystem_AtharSingleKaon(GHepReco
   // Equation 17 of notes from M. Rafi Alam dated 6 November 2013
   double eN = q.E() + M - kaon_E; // FS nucleon total energy
   double cos_thetaKq = (q3*q3 + pk*pk + Mf*Mf - eN*eN)/(2*q3*pk);
-
+#ifdef __GENIE_LOW_LEVEL_MESG_ENABLED__
   LOG( "SKHadron", pDEBUG ) <<
     "Cosine theta_kq = " << cos_thetaKq << "\n" <<
     "q.E = " << q.E() << " M = " << M << " kaon E " << kaon_E << " q3 = " << q3 << " pk = " << pk;
-
+#endif
   if(cos_thetaKq > 1.0) {
      LOG("SKHadron", pWARN) << "Invalid selected kinematics; Attempt regenerating";
      evrec->EventFlags()->SetBitNumber(kKineGenErr, true);

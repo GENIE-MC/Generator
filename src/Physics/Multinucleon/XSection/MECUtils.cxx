@@ -422,11 +422,11 @@ double genie::utils::mec::GetMaxXSecTlctl( const XSecAlgorithmI& xsec_model,
 
       } // Done with cos(theta) scan
     } // Done with lepton kinetic energy scan
-
+#ifdef __GENIE_LOW_LEVEL_MESG_ENABLED__
     LOG("MEC", pDEBUG) << "Layer " << ilayer << " has max xsec = "
       << cur_max_xsec << " for T = " << T_at_xsec_max << ", Q2 = "
       << Q2_at_xsec_max;
-
+#endif
     // ** Calculate the range for the next layer **
 
     // Don't let the minimum kinetic energy fall below zero

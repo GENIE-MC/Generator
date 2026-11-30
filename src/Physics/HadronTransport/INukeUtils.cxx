@@ -240,7 +240,7 @@ double genie::utils::intranuke::ProbSurvival(
 
    TVector3 dr3 = p4.Vect().Unit();  // unit vector along its direction
    TLorentzVector dr4(dr3,0);
-
+#ifdef __GENIE_LOW_LEVEL_MESG_ENABLED__
    LOG("INukeUtils", pDEBUG)
      << "Calculating survival probability for hadron with PDG code = " << pdgc
      << " and momentum = " << p4.P() << " GeV";
@@ -248,7 +248,7 @@ double genie::utils::intranuke::ProbSurvival(
      << "mfp scale = " << mfp_scale_factor
      << ", nRpi = " << nRpi << ", nRnuc = " << nRnuc << ", NR = " << NR
      << ", R0 = " << R0 << " fm";
-
+#endif
    TLorentzVector x4_curr(x4); // current position
 
    while(1) {
@@ -270,9 +270,9 @@ double genie::utils::intranuke::ProbSurvival(
        << "dPsurv = " << dprob << ", current Psurv = " << prob;
 */
    }
-
+#ifdef __GENIE_LOW_LEVEL_MESG_ENABLED__
    LOG("INukeUtils", pDEBUG) << "Psurv = " << prob;
-
+#endif
    return prob;
 }
 //____________________________________________________________________________
@@ -1159,7 +1159,9 @@ bool genie::utils::intranuke::ThreeBodyKinematics(
   s2->SetMomentum(TLorentzVector(tP4L,E4L));
   s3->SetMomentum(TLorentzVector(tP5L,E5L));
   int mode = kIMdHA;
+#ifdef __GENIE_LOW_LEVEL_MESG_ENABLED__
   LOG ("INukeUtils",pDEBUG) << "in Pi Prod, mode =  " << mode;
+#endif
   if (mode==kIMdHN)
     {
       s1->SetStatus(kIStHadronInTheNucleus);
@@ -1407,13 +1409,13 @@ bool genie::utils::intranuke::PionProduction(
 
       double xsecpnPi0 = .5*(sigma10 + sigma01);
       xsecpnPi0 = TMath::Max(xsecpnPi0,0.);
-
+#ifdef __GENIE_LOW_LEVEL_MESG_ENABLED__
       LOG("INukeUtils",pDEBUG) << '\n' << "Cross section values: "<<'\n'
                                << xsecppPi0 << " PP pi0"  <<'\n'
                                << xsecpnPiP << " PN pi+"  <<'\n'
                                << xsecnnPiP << " NN pi+"  <<'\n'
                                << xsecpnPi0 << " PN pi0";
-
+#endif
       double xsecp=0,xsecn=0;
       switch (p1code) {
       case kPdgProton:  xsecp=xsecppPi0+xsecpnPiP; xsecn=xsecppPiM+xsecnnPiP+xsecpnPi0; break;
@@ -1512,9 +1514,9 @@ bool genie::utils::intranuke::PionProduction(
        if (p4code==kPdgPiM) RemnZ++;
        if (p5code==kPdgPiP) RemnZ--;
        if (p5code==kPdgPiM) RemnZ++;
-
+#ifdef __GENIE_LOW_LEVEL_MESG_ENABLED__
        LOG("INukeUtils",pDEBUG) << "Remnant (A,Z) = (" <<RemnA<<','<<RemnZ<<')';
-
+#endif
        RemnP4 -= *s1->P4() + *s2->P4() + *s3->P4() - *p->P4();
        return true;
      }

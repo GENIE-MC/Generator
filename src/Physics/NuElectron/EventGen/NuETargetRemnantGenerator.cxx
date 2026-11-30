@@ -88,17 +88,21 @@ void NuETargetRemnantGenerator::AddTargetNucleusRemnant(
                                                     GHepRecord * evrec) const
 {
 // add the remnant nuclear target at the GHEP record
+#ifdef __GENIE_LOW_LEVEL_MESG_ENABLED__
 
   LOG("NuETargetRemnant", pDEBUG) << "Adding final state nucleus";
-
+#endif
   //-- get A,Z for initial state nucleus
   Interaction * interaction = evrec->Summary();
   const InitialState & init_state = interaction->InitState();
 
   bool is_nucleus = init_state.Tgt().IsNucleus();
   if (!is_nucleus) {
+#ifdef __GENIE_LOW_LEVEL_MESG_ENABLED__
+
     LOG("NuETargetRemnant", pDEBUG)
                << "Initial state not a nucleus - no remnant nucleus to add";
+#endif
     return;
   }
   int A = init_state.Tgt().A();

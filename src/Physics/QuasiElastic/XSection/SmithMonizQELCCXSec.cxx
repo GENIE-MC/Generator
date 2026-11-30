@@ -62,7 +62,9 @@ SmithMonizQELCCXSec::~SmithMonizQELCCXSec()
 double SmithMonizQELCCXSec::Integrate(
                   const XSecAlgorithmI * model, const Interaction * in) const
 {
+#ifdef __GENIE_LOW_LEVEL_MESG_ENABLED__
   LOG("SMQELXSec",pDEBUG) << "Beginning integrate";
+#endif
   if(! model->ValidProcess(in)) return 0.;
 
   const InitialState & init_state = in -> InitState();
@@ -71,7 +73,9 @@ double SmithMonizQELCCXSec::Integrate(
   {
      const KPhaseSpace & kps = in->PhaseSpace();
      if(!kps.IsAboveThreshold()) {
+#ifdef __GENIE_LOW_LEVEL_MESG_ENABLED__
         LOG("SMQELXSec", pDEBUG)  << "*** Below energy threshold";
+#endif
         return 0;
      }
      Range1D_t rQ2 = kps.Limits(kKVQ2);

@@ -137,9 +137,11 @@ bool LocalFGM::GenerateNucleon(const Target & target,
     {
       if (fForcePositiveErmv)
       {
+#ifdef __GENIE_LOW_LEVEL_MESG_ENABLED__
         LOG("LocalFGM", pDEBUG)
             << "  ^-- sampled nucleon resulted in negative LFG removal"
             << " energy and was rejected. Resampling ...";
+#endif
         doThrow = true;
       }
       else if ( fUseMBDist )
@@ -157,13 +159,16 @@ bool LocalFGM::GenerateNucleon(const Target & target,
         // momentum) be positive.
         const double maxBindE = std::sqrt( target.Mass()*target.Mass()
           - 2*target.Mass()*p ) - ( target.Mass() - target.HitNucMass() );
+#ifdef __GENIE_LOW_LEVEL_MESG_ENABLED__
         LOG("LocalFGM", pDEBUG) << "    using max removalE = " << maxBindE;
+#endif
         fCurrRemovalEnergy = MaxwellBoltzmannRemovalE( target, 0, maxBindE );
-
+#ifdef __GENIE_LOW_LEVEL_MESG_ENABLED__
         LOG("LocalFGM", pDEBUG) << "  ^-- note: sampled nucleon resulted"
           << " in negative LFG removal energy, so its removal energy was"
           << " resampled from an SRC-like Maxwell-Boltzmann distribution:"
           << " Ermv = " << fCurrRemovalEnergy;
+#endif
       }
     }
   } // while (doThrow)

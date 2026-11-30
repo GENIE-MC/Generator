@@ -1230,9 +1230,9 @@ double INukeHadroData2025::FracADep(int hpdgc, INukeFateHA_t fate, double ke, in
   ke = TMath::Min(fMaxKinEnergyHA, ke);  // ke <= 999 MeV
 
   targA = TMath::Min(208, targA);  // A <= 208
-
+#ifdef __GENIE_LOW_LEVEL_MESG_ENABLED__
   LOG("INukeData", pDEBUG)  << "Querying hA cross section at ke  = " << ke << " and target " << targA;
-
+#endif
   // Handle pions (currently the same cross sections are used for pi+, pi-, and pi0)
   if ( hpdgc == kPdgPiP || hpdgc == kPdgPiM || hpdgc == kPdgPi0 ) {
       // get log fate cross sections
@@ -1286,9 +1286,9 @@ double INukeHadroData2025::FracAIndep(int hpdgc, INukeFateHA_t fate, double ke) 
   // code at the input kinetic energy
   ke = TMath::Max(fMinKinEnergy,   ke);
   ke = TMath::Min(fMaxKinEnergyHA, ke);
-
+#ifdef __GENIE_LOW_LEVEL_MESG_ENABLED__
   LOG("INukeData", pDEBUG)  << "Querying hA cross section at ke = " << ke;
-
+#endif
   // TODO: reduce code duplication here
   if (hpdgc == kPdgProton) {
     // handle protons
@@ -1367,9 +1367,9 @@ double INukeHadroData2025::XSec(int hpdgc, INukeFateHN_t fate, double ke, int ta
 //
   ke = TMath::Max(fMinKinEnergy,   ke);
   ke = TMath::Min(fMaxKinEnergyHN, ke);
-
+#ifdef __GENIE_LOW_LEVEL_MESG_ENABLED__
   LOG("INukeData", pDEBUG)  << "Querying hN cross section at ke = " << ke;
-
+#endif
   double xsec=0;
 
     if (hpdgc == kPdgPiP) {

@@ -163,9 +163,9 @@ void QELEventGeneratorSuSA::SelectLeptonKinematics (GHepRecord * event) const
 
   // Get Max XSec:
   double XSecMax = this->MaxXSec( event );
-
+#ifdef __GENIE_LOW_LEVEL_MESG_ENABLED__
   LOG("Kinematics", pDEBUG) << "Max XSec = " << XSecMax;
-
+#endif
   // loop over different (randomly) selected T and Costh
   while (!accept) {
       iter++;
@@ -198,8 +198,10 @@ void QELEventGeneratorSuSA::SelectLeptonKinematics (GHepRecord * event) const
         genie::utils::mec::Getq0q3FromTlCostl(T, Costh, Enu, LepMass, Q0, Q3);
         Q3 = sqrt(Q0*Q0+2*kNucleonMass*Q0);
         genie::utils::mec::GetTlCostlFromq0q3(Q0, Q3, Enu, LepMass, T, Costh);
+#ifdef __GENIE_LOW_LEVEL_MESG_ENABLED__
         LOG("QELEvent", pDEBUG) << " Anu elastic case. T, Costh:  " << T << ", " << Costh ;
         LOG("QELEvent", pDEBUG) << " Anu elastic case. Q0, Q3:  " << Q0 << ", " << Q3 ;
+#endif
       }
 
       // Don't bother doing hard work if the selected Q3 is greater than Q3Max
@@ -208,10 +210,11 @@ void QELEventGeneratorSuSA::SelectLeptonKinematics (GHepRecord * event) const
 
           kinematics->SetKV(kKVTl, T);
           kinematics->SetKV(kKVctl, Costh);
+#ifdef __GENIE_LOW_LEVEL_MESG_ENABLED__
           LOG("QELEvent", pDEBUG) << " T, Costh, Q2: " << T << ", " << Costh << ", " << Q2;
-
+#endif
           double XSec = fXSecModel->XSec(interaction, kPSTlctl);
-
+#ifdef __GENIE_LOW_LEVEL_MESG_ENABLED__
           // Some debugging if things go wrong here...
           if (XSec > XSecMax) {
               LOG("QELEvent", pDEBUG) << "XSec in cm2 is  " << XSec/(units::cm2);
@@ -222,14 +225,16 @@ void QELEventGeneratorSuSA::SelectLeptonKinematics (GHepRecord * event) const
                                  << XSec << " > " << XSecMax
                                  << " don't let this happen.";
           }
+#endif
           // decide whether to accept or reject these kinematics
           this->AssertXSecLimits( interaction, XSec, XSecMax );
           accept = XSec > XSecMax*rnd->RndKine().Rndm();
           LOG("QELEvent", pINFO) << "Xsec, Max, Accept: " << XSec << ", "
               << XSecMax << ", " << accept;
-              LOG("QELEvent", pDEBUG) << "XSec in cm2 /neutron is  " << XSec/(units::cm2*pdg::IonPdgCodeToZ(TgtPDG));
-              LOG("QELEvent", pDEBUG) << "XSecMax in cm2 /neutron is  " << XSecMax/(units::cm2*pdg::IonPdgCodeToZ(TgtPDG));
-
+#ifdef __GENIE_LOW_LEVEL_MESG_ENABLED__
+          LOG("QELEvent", pDEBUG) << "XSec in cm2 /neutron is  " << XSec/(units::cm2*pdg::IonPdgCodeToZ(TgtPDG));
+          LOG("QELEvent", pDEBUG) << "XSecMax in cm2 /neutron is  " << XSecMax/(units::cm2*pdg::IonPdgCodeToZ(TgtPDG));
+#endif
 
       }// end if passes q3 test
   } // end main accept-reject loop
@@ -280,8 +285,9 @@ void QELEventGeneratorSuSA::SelectLeptonKinematics (GHepRecord * event) const
 
   // -- Lepton
   event->AddParticle( pdgc, kIStStableFinalState, momidx, -1, -1, -1, p4l, v4);
-
+#ifdef __GENIE_LOW_LEVEL_MESG_ENABLED__
   LOG("QELEvent",pDEBUG) << "~~~ LEPTON DONE ~~~";
+#endif
 }
 //___________________________________________________________________________
 void QELEventGeneratorSuSA::AddTargetNucleusRemnant(GHepRecord * event) const
@@ -357,9 +363,9 @@ void QELEventGeneratorSuSA::GenerateNucleon(GHepRecord * event) const
 {
     // We need a kinematic limits accept/reject loop here, so generating the
     // initial hadrons is combined with generating the recoil hadrons...
-
+#ifdef __GENIE_LOW_LEVEL_MESG_ENABLED__
     LOG("QELEvent",pDEBUG) << "Generate Nucleon - Start";
-
+#endif
     Interaction * interaction = event->Summary();
     GHepParticle * neutrino = event->Probe();
     assert(neutrino);
@@ -468,10 +474,10 @@ void QELEventGeneratorSuSA::GenerateNucleon(GHepRecord * event) const
 
         //removalenergy=0.0;
         //initial_nucleon->SetRemovalEnergy(removalenergy);
-
+#ifdef __GENIE_LOW_LEVEL_MESG_ENABLED__
         LOG("QELEvent",pDEBUG) << "q3 for this event:" << q3;
         LOG("QELEvent",pDEBUG) << "Removal energy:" << removalenergy;
-
+#endif
         // Now write down the initial nucleon four-vector for this choice
         double mass = PDGLibrary::Instance()->Find( initial_nucleon_pdg )->Mass();
         double mass2 = mass*mass;
@@ -516,9 +522,9 @@ void QELEventGeneratorSuSA::GenerateNucleon(GHepRecord * event) const
         pxb = p4nu.Px()-p4l.Px()-p4final_nucleon.Px();
         pyb = p4nu.Py()-p4l.Py()-p4final_nucleon.Py();
         pzb = p4nu.Pz()-p4l.Pz()-p4final_nucleon.Pz();
-
+#ifdef __GENIE_LOW_LEVEL_MESG_ENABLED__
         LOG("QELEvent",pDEBUG) << "Remnant momentum is: (" << pxb << ", " << pyb << ", " << pzb << ")";
-
+#endif
 
         // Pauli blocking check:
         // Test if the resulting four-vector corresponds to a high-enough energy.
@@ -526,6 +532,7 @@ void QELEventGeneratorSuSA::GenerateNucleon(GHepRecord * event) const
         // Basically: is energy of the nucleon positive after we subtracting Eb
         if (p4final_nucleon.E() < PDGLibrary::Instance()->Find(final_nucleon_pdg)->Mass()) {
             accept = false;
+#ifdef __GENIE_LOW_LEVEL_MESG_ENABLED__
             LOG("QELEvent",pDEBUG) << "Rejected nucleon, can't be put on-shell";
             LOG("QELEvent",pDEBUG) << "Nucleon invariant mass:" << p4final_nucleon.M();
             LOG("QELEvent",pDEBUG) << "Nucleon real mass:" << PDGLibrary::Instance()->Find(final_nucleon_pdg)->Mass();
@@ -534,9 +541,11 @@ void QELEventGeneratorSuSA::GenerateNucleon(GHepRecord * event) const
             LOG("QELEvent",pDEBUG) << "Removal energy:" << removalenergy;
             LOG("QELEvent",pDEBUG) << "Q4 transfer:";
             //Q4.Print();
+#endif
         }
         else {
             accept = true;
+#ifdef __GENIE_LOW_LEVEL_MESG_ENABLED__
             LOG("QELEvent",pDEBUG) << "Nucleon accepted, Q4 is";
             //Q4.Print();
             LOG("QELEvent",pDEBUG) << "Initial nucleon mass is" << sqrt((p4initial_nucleon.E()*p4initial_nucleon.E())-(p4initial_nucleon.Vect().Mag()*p4initial_nucleon.Vect().Mag()));
@@ -547,6 +556,7 @@ void QELEventGeneratorSuSA::GenerateNucleon(GHepRecord * event) const
             //p4final_nucleon.Print();
             LOG("QELEvent",pDEBUG) << "Removal energy:" << removalenergy;
             LOG("QELEvent",pDEBUG) << "Q4 transfer:";
+#endif
         }
 
     }  // end accept loop
@@ -574,8 +584,9 @@ void QELEventGeneratorSuSA::GenerateNucleon(GHepRecord * event) const
 
     GHepStatus_t ist = (tgt.IsNucleus()) ? kIStHadronInTheNucleus : kIStStableFinalState;
     event->AddParticle(interaction->RecoilNucleonPdg(), ist, event->HitNucleonPosition(),-1,-1,-1, interaction->KinePtr()->HadSystP4(), v4);
-
+#ifdef __GENIE_LOW_LEVEL_MESG_ENABLED__
     LOG("QELEvent",pDEBUG) << "Generate Nucleon - End";
+#endif
 
 }
 //___________________________________________________________________________

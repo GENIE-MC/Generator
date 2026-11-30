@@ -540,11 +540,12 @@ void QPMDISStrucFuncBase::CalcPDFs(const Interaction * interaction) const
        }
     }// charm off?
   }//above charm thr?
+#ifdef __GENIE_LOW_LEVEL_MESG_ENABLED__
   else {
     LOG("DISSF", pDEBUG)
      << "The event is below the charm threshold (mcharm = " << fMc << ")";
   }
-
+#endif
   // Compute the K factors
   double kval_u = 1.;
   double kval_d = 1.;

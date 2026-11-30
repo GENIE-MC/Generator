@@ -105,8 +105,9 @@ void NuEKinematicsGenerator::ProcessEventRecord(GHepRecord * evrec) const
         this->AssertXSecLimits(interaction, xsec, xsec_max);
 
         double t = xsec_max * rnd->RndKine().Rndm();
+#ifdef __GENIE_LOW_LEVEL_MESG_ENABLED__
         LOG("NuEKinematics", pDEBUG) << "xsec= "<< xsec<< ", J= 1, Rnd= "<< t;
-
+#endif
         accept = (t<xsec);
      } else {
        accept = (xsec>0);
@@ -171,8 +172,9 @@ double NuEKinematicsGenerator::ComputeMaxXSec(
     double y = ymin + i * dy;
     interaction->KinePtr()->Sety(y);
     double xsec = fXSecModel->XSec(interaction, kPSyfE);
-
+#ifdef __GENIE_LOW_LEVEL_MESG_ENABLED__
     SLOG("NuEKinematics", pDEBUG) << "xsec(y = " << y << ") = " << xsec;
+#endif
     max_xsec = TMath::Max(xsec, max_xsec);
 /*
     increasing = xsec-xseclast>=0;
@@ -199,11 +201,11 @@ double NuEKinematicsGenerator::ComputeMaxXSec(
   // Apply safety factor, since value retrieved from the cache might
   // correspond to a slightly different energy.
   max_xsec *= fSafetyFactor;
-
+#ifdef __GENIE_LOW_LEVEL_MESG_ENABLED__
   SLOG("NuEKinematics", pDEBUG) << interaction->AsString();
   SLOG("NuEKinematics", pDEBUG) << "Max xsec in phase space = " << max_xsec;
   SLOG("NuEKinematics", pDEBUG) << "Computed using alg = " << *fXSecModel;
-
+#endif
   return max_xsec;
 }
 //___________________________________________________________________________

@@ -73,8 +73,9 @@ bool SpectralFunc1d::GenerateNucleon(const Target & target) const
   }
 
   double prob_max = dbl_it->second;
+#ifdef __GENIE_LOW_LEVEL_MESG_ENABLED__
   LOG("SpectralFunc1", pDEBUG) << "Max probability = " << prob_max;
-
+#endif
   double p = 0;
   unsigned int niter = 0;
   while(1) {
@@ -90,8 +91,9 @@ bool SpectralFunc1d::GenerateNucleon(const Target & target) const
 
     double prob  = spl_it->second->Evaluate(p);
     double probg = prob_max * rnd->RndGen().Rndm();
+  #ifdef __GENIE_LOW_LEVEL_MESG_ENABLED__
     LOG("SpectralFunc1", pDEBUG) << "Trying p = " << p << " / prob = " << prob;
-
+#endif
     bool accept = (probg<prob);
     if(accept) break;
   }
