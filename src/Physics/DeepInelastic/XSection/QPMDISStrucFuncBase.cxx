@@ -496,7 +496,7 @@ double QPMDISStrucFuncBase::Q2(const Interaction * interaction) const
   // if Q2 was not set, then compute it from x,y,Ev,Mnucleon
   if (kinematics.KVSet(kKVy)) {
     const InitialState & init_state = interaction->InitState();
-    double Mn = init_state.Tgt().HitNucP4Ptr()->M(); // could be off-shell
+    double Mn = init_state.TgtPtr()->HitNucP4Ptr()->M(); // could be off-shell
     //double x     = this->ScalingVar(interaction);       // could be redefined
     double x     = kinematics.x();
     double y     = kinematics.y();
