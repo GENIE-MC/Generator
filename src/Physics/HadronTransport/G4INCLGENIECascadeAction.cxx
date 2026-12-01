@@ -137,6 +137,9 @@ namespace G4INCL {
       for(ParticleIter i = destroyed.begin(), e = destroyed.end(); i!=e; ++i){
         finalState->addDestroyedParticle((*i));
       }
+      // The QEL, RES, MEC and DIS channels of the primary vertex never fill the entering list
+      // (it is always empty here); it is restored only for consistency with the other lists
+      // that reset() clears.
       for(ParticleIter i = entering.begin(), e = entering.end(); i!=e; ++i){
         finalState->addEnteringParticle((*i));
       }
