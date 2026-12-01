@@ -149,7 +149,29 @@ namespace G4INCL {
     // put hadrons into potential and make them off-shell
     // FIXME: need to add the Q-value for hadron from primary vertex.
 
+    // Mark pions and kaons that have been created outside their well. Such a particle never
+    // enters the nucleus: it gets no nuclear potential and no Q-value correction, it takes no
+    // part in the cascade, and it is emitted directly with the kinematics of the primary vertex
+    // (GENIECascadeAction::afterNPVAvatarUserAction() does the emission). This must be decided
+    // before the particles are put into the potential.
+    for(ParticleIter i=created.begin(), e=created.end(); i!=e; ++i ){
+      if(((*i)->isPion() || (*i)->isKaon() || (*i)->isAntiKaon()) && (*i)->getPosition().mag() > theNucleus->getSurfaceRadius(*i)) {
+        (*i)->makeParticipant();
+        (*i)->setOutOfWell();
+        fs->addOutgoingParticle(*i);
+        INCL_DEBUG("Pion was created outside its potential well." << '\n'
+            << (*i)->print());
+      }
+    }
+
     for(ParticleIter i=modifiedAndCreated.begin(), e=modifiedAndCreated.end(); i!=e; ++i ){
+      if((*i)->isOutOfWell()){
+        // free particle: INCL mass, on shell, momentum as given by the primary vertex
+        (*i)->setINCLMass();
+        (*i)->adjustEnergyFromMomentum();
+        (*i)->setPotentialEnergy(0.);
+        continue;
+      }
       double Qval = (*i)->getEmissionQValueCorrection(theNucleus->getA(),theNucleus->getZ(),theNucleus->getS());
       bool success = this->putIntoPotential(Qval, (*i));
       (*i)->rpCorrelate();
@@ -175,19 +197,6 @@ namespace G4INCL {
       }
       index++;
     }
-
-    // Mark pions and kaons that have been created outside their well (we will force them
-    // to be emitted later).
-    for(ParticleIter i=created.begin(), e=created.end(); i!=e; ++i ){
-      if(((*i)->isPion() || (*i)->isKaon() || (*i)->isAntiKaon()) && (*i)->getPosition().mag() > theNucleus->getSurfaceRadius(*i)) {
-        (*i)->makeParticipant();
-        (*i)->setOutOfWell();
-        fs->addOutgoingParticle(*i);
-        INCL_DEBUG("Pion was created outside its potential well." << '\n'
-            << (*i)->print());
-      }
-    }
-
 
     // Test Pauli blocking
     bool isBlocked = Pauli::isBlocked(modifiedAndCreated, theNucleus);

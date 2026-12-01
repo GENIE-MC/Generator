@@ -88,7 +88,6 @@ namespace G4INCL {
   }
   void GENIECascadeAction::afterNPVAvatarUserAction(IAvatar *avatar, Nucleus *nucleus, FinalState *finalState) {
     (void) avatar;
-    (void) nucleus;
 
 
     // update the event record after INCL postInteraction
@@ -110,51 +109,64 @@ namespace G4INCL {
       evr++;
     }
 
-    // std::vector<GENIEParticleRecord> *eventRecord = avatar->getEventRecord();
-    ParticleList outgoing = finalState->getOutgoingParticles();
+    // Direct emission.
+    // A pion or kaon that the primary vertex creates outside its potential well (GENIEAvatar
+    // marks it out-of-well and lists it as created AND outgoing) must not go into the cascade:
+    // it is emitted here, as it is. It is taken out of the final state, so that
+    //  - Nucleus::applyFinalState() does not add it to the Store and then eject it, and
+    //  - IPropagationModel::propagate() generates no surface/collision/decay avatar for it
+    //    (propagate() makes avatars for every created particle of the final state).
+    // Taking it out of `created` only is not enough: applyFinalState() would still call
+    // Store::particleHasBeenEjected() for an outgoing particle that the Store does not hold,
+    // which removes the wrong particle from the Store and writes past its end.
+    // Any other outgoing particle (none at present) is left to applyFinalState().
+    const ParticleList outgoing = finalState->getOutgoingParticles();
 
     if(!outgoing.empty()){
+      const ParticleList modified  = finalState->getModifiedParticles();
+      const ParticleList created   = finalState->getCreatedParticles();
+      const ParticleList destroyed = finalState->getDestroyedParticles();
+      const ParticleList entering  = finalState->getEnteringParticles();
+      double energyBefore = finalState->getTotalEnergyBeforeInteraction();
 
-      std::unique_ptr<G4INCL::FinalState> tmpfs(new FinalState);
-      G4INCL::ParticleList modified  = finalState->getModifiedParticles();
-      G4INCL::ParticleList created   = finalState->getCreatedParticles();
-      G4INCL::ParticleList Destroyed = finalState->getDestroyedParticles();
-
-      for(ParticleIter i = modified.begin(), e = modified.end(); i!=e; ++i){
-        tmpfs->addModifiedParticle((*i));
-      }
-      for(ParticleIter i = Destroyed.begin(), e = Destroyed.end(); i!=e; ++i){
-        tmpfs->addDestroyedParticle((*i));
-      }
-      for(ParticleIter i = created.begin(), e = created.end(); i!=e; ++i){
-        if(!((*i)->isOutOfWell())){
-          tmpfs->addCreatedParticle((*i));
-        }
-      }
-      for(ParticleIter i = outgoing.begin(), e = outgoing.end(); i!=e; ++i){
-        tmpfs->addOutgoingParticle((*i));
-      }
-
-      finalState->reset();
-      modified  = tmpfs->getModifiedParticles();
-      created   = tmpfs->getCreatedParticles();
-      Destroyed = tmpfs->getDestroyedParticles();
-      outgoing =  tmpfs->getOutgoingParticles();
-
+      ParticleList emitted;
+      finalState->reset(); // the final state is valid here (INCLCascadeIntranuke::fillFinalState)
       for(ParticleIter i = modified.begin(), e = modified.end(); i!=e; ++i){
         finalState->addModifiedParticle((*i));
       }
-      for(ParticleIter i = Destroyed.begin(), e = Destroyed.end(); i!=e; ++i){
+      for(ParticleIter i = destroyed.begin(), e = destroyed.end(); i!=e; ++i){
         finalState->addDestroyedParticle((*i));
       }
+      for(ParticleIter i = entering.begin(), e = entering.end(); i!=e; ++i){
+        finalState->addEnteringParticle((*i));
+      }
       for(ParticleIter i = created.begin(), e = created.end(); i!=e; ++i){
-        finalState->addCreatedParticle((*i));
+        if(outgoing.contains(*i)) emitted.push_back(*i);
+        else finalState->addCreatedParticle((*i));
       }
       for(ParticleIter i = outgoing.begin(), e = outgoing.end(); i!=e; ++i){
-        finalState->addOutgoingParticle((*i));
+        if(!emitted.contains(*i)) finalState->addOutgoingParticle((*i));
       }
+
+      // What applyFinalState() does for an outgoing particle, without the Store's inside list:
+      // the nucleus gives up the particle's A, Z, S and the Store takes it as outgoing (the Store
+      // owns and deletes it).
+      Store * const store = nucleus->getStore();
+      for(ParticleIter i = emitted.begin(), e = emitted.end(); i!=e; ++i){
+        nucleus->setA(nucleus->getA() - (*i)->getA());
+        nucleus->setZ(nucleus->getZ() - (*i)->getZ());
+        nucleus->setS(nucleus->getS() - (*i)->getS());
+        store->addToOutgoing(*i);
+        (*i)->setEmissionTime(store->getBook().getCurrentTime());
+        energyBefore -= (*i)->getEnergy();
+        LOG("INCLCascadeIntranuke", pINFO) << "direct emission of out-of-well particle: INCL ID " << (*i)->getID()
+          << " pdg " << (*i)->getSpecies().getPDGCode()
+          << " E=" << (*i)->getEnergy() * MeV / GeV << " GeV";
+      }
+      finalState->setTotalEnergyBeforeInteraction(energyBefore);
     }
 
+    // every outgoing particle of the primary vertex is a final-state particle of the event
 
     for(ParticleIter iter=outgoing.begin(); iter!=outgoing.end(); ++iter){
       int outp_mother_idx = -1;
