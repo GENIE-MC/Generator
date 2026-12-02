@@ -208,17 +208,21 @@ namespace G4INCL {
 
 
     /// update the event record after call enforceEnergyConservation;
-    int index = 0;
+    // A hadron of the record and its INCL particle are matched by the INCL ID that the channel
+    // has stored in the record: the two lists are not in the same order (INCL lists the modified
+    // particles first, the record keeps the order of the hadronic system).
     std::vector<GENIEParticleRecord>::iterator ip;
-    ParticleIter imc = modifiedAndCreated.begin();
     for(ip = genie_evtrec->begin(); ip != genie_evtrec->end(); ip++){
       if(ip->Status() == genie::kIStHadronInTheNucleus || ip->Status() == genie::kIStPreDecayResonantState){
-        ThreeVector p_mom = (*imc)->getMomentum();
-        ip->setMomentum(p_mom);
-        ip->setMass((*imc)->getMass());
-        imc++;
+        for(ParticleIter imc=modifiedAndCreated.begin(), e=modifiedAndCreated.end(); imc!=e; ++imc ){
+          if(int((*imc)->getID()) == ip->ID()){
+            ThreeVector p_mom = (*imc)->getMomentum();
+            ip->setMomentum(p_mom);
+            ip->setMass((*imc)->getMass());
+            break;
+          }
+        }
       }
-      index++;
     }
 
     // Test Pauli blocking
@@ -418,21 +422,23 @@ namespace G4INCL {
 
 
     /// update the event record after call enforceEnergyConservation;
-    int index = 0;
+    // hadrons: matched to their INCL particle by the INCL ID stored in the record (see above)
     std::vector<GENIEParticleRecord>::iterator ip;
-    ParticleIter imc = modifiedAndCreated.begin();
     for(ip = genie_evtrec->begin(); ip != genie_evtrec->end(); ip++){
       if(ip->RecordCode() == kFinalStateLepton){
         ip->setMomentum(leptonMom);
         ip->setMass(std::sqrt(std::max(leptonE*leptonE - leptonMom.mag2(), 0.)));
       }
       else if(ip->Status() == genie::kIStHadronInTheNucleus || ip->Status() == genie::kIStPreDecayResonantState){
-        ThreeVector p_mom = (*imc)->getMomentum();
-        ip->setMomentum(p_mom);
-        ip->setMass((*imc)->getMass());
-        imc++;
+        for(ParticleIter imc=modifiedAndCreated.begin(), e=modifiedAndCreated.end(); imc!=e; ++imc ){
+          if(int((*imc)->getID()) == ip->ID()){
+            ThreeVector p_mom = (*imc)->getMomentum();
+            ip->setMomentum(p_mom);
+            ip->setMass((*imc)->getMass());
+            break;
+          }
+        }
       }
-      index++;
     }
 
     // Collision accepted!
