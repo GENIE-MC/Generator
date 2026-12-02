@@ -23,13 +23,32 @@ namespace G4INCL {
 
   void GENIEDISChannel::fillFinalState(FinalState *fs)
   {
+    // One baryon of the hadronic system is the hit nucleon after the interaction: a nucleon or,
+    // when the interaction changes the nature of the nucleon, a hyperon (Lambda, Sigma, Xi) or any
+    // other baryon. That baryon takes over the hit nucleon, which is retyped (a modified particle):
+    // the hit nucleon leaves the Fermi sea and the nucleus keeps its baryon number. Every other
+    // hadron is created: the mesons, and the baryons and antibaryons of a pair made in the
+    // fragmentation.
+    // The hit nucleon becomes the first nucleon of the system or, without a nucleon, its first
+    // baryon.
     std::vector<GENIEParticleRecord>::iterator ip;
+    std::vector<GENIEParticleRecord>::iterator ihit = genie_evtrec->end();
+    for(ip = genie_evtrec->begin(); ip != genie_evtrec->end(); ip++){
+      if(ip->Status() != genie::kIStHadronInTheNucleus) continue;
+      if(ip->Pdg() == genie::kPdgNeutron || ip->Pdg() == genie::kPdgProton){
+        ihit = ip;
+        break;
+      }
+      if(ihit == genie_evtrec->end() && ParticleTable::getMassNumber(ip->Type()) == 1) ihit = ip;
+    }
 
     for(ip = genie_evtrec->begin(); ip != genie_evtrec->end(); ip++){
       if(ip->Status() == genie::kIStHadronInTheNucleus){
-        if(ip->Pdg() == genie::kPdgNeutron || ip->Pdg() == genie::kPdgProton){
+        if(ip == ihit){
           ip->setID(int(hitParticle->getID()));
           hitParticle->setType(ip->Type());
+          // setType() gives the particle its INCL mass, except for a resonance
+          if(hitParticle->isResonance()) hitParticle->setMass(ip->Mass());
           hitParticle->setMomentum(ip->P3());
           hitParticle->setPosition(ip->X3());
           hitParticle->adjustEnergyFromMomentum();
