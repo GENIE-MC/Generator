@@ -72,6 +72,7 @@ University of Liverpool
      <param type="bool" name="DecayParticleWithCode=310">   false </param>  <!--  K_{S}^{0}         -->
      <param type="bool" name="DecayParticleWithCode=130">   false </param>  <!--  K_{L}^{0}         -->
      <param type="bool" name="DecayParticleWithCode=311">   false </param>  <!--  K^{0}             -->
+     <param type="bool" name="DecayParticleWithCode=-311">  false </param>  <!--  \bar{K^{0}}       -->
      <param type="bool" name="DecayParticleWithCode=3122">  false </param>  <!--  Lambda^{0}        -->
      <param type="bool" name="DecayParticleWithCode=-3122"> false </param>  <!--  \bar{Lambda^{0}}  -->
      <param type="bool" name="DecayParticleWithCode=3222">  false </param>  <!--  Sigma^{+}         -->
