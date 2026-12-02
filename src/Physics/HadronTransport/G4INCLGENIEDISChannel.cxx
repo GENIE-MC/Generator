@@ -41,6 +41,18 @@ namespace G4INCL {
       }
       if(ihit == genie_evtrec->end() && ParticleTable::getMassNumber(ip->Type()) == 1) ihit = ip;
     }
+    // No nucleon and no other baryon INCL knows: a baryon INCL has no type for (a charm baryon)
+    // takes over the hit nucleon. It is emitted directly (GENIEAvatar::postInteractionHybridModel).
+    if(ihit == genie_evtrec->end()){
+      for(ip = genie_evtrec->begin(); ip != genie_evtrec->end(); ip++){
+        if(ip->Status() != genie::kIStHadronInTheNucleus || ip->Type() != UnknownParticle) continue;
+        const int apdg = std::abs(ip->Pdg());
+        if(ip->Pdg() > 0 && apdg > 1000 && apdg < 10000 && (apdg/10)%10 != 0){
+          ihit = ip;
+          break;
+        }
+      }
+    }
 
     for(ip = genie_evtrec->begin(); ip != genie_evtrec->end(); ip++){
       if(ip->Status() == genie::kIStHadronInTheNucleus){
@@ -48,7 +60,7 @@ namespace G4INCL {
           ip->setID(int(hitParticle->getID()));
           hitParticle->setType(ip->Type());
           // setType() gives the particle its INCL mass, except for a resonance
-          if(hitParticle->isResonance()) hitParticle->setMass(ip->Mass());
+          if(hitParticle->isResonance() || ip->Type() == UnknownParticle) hitParticle->setMass(ip->Mass());
           hitParticle->setMomentum(ip->P3());
           hitParticle->setPosition(ip->X3());
           hitParticle->adjustEnergyFromMomentum();

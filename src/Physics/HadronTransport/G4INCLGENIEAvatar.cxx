@@ -85,6 +85,11 @@ namespace G4INCL {
           // inside Pythia) takes its charge with it; the hadrons given to INCL do not carry it
           delta_Z -= ip->Charge();
         }
+        else if(ip->Status() == genie::kIStHadronInTheNucleus && ip->Type() == UnknownParticle){
+          // a hadron INCL has no type for is emitted directly (postInteractionHybridModel); INCL
+          // counts it with zero charge, so its charge must not be given to the nucleus
+          delta_Z -= ip->Charge();
+        }
         index++;
       }
       oldTotalEnergy = lepton_initial_energy + particle1->getEnergy() - particle1->getPotentialEnergy();
@@ -173,6 +178,24 @@ namespace G4INCL {
     // nucleon itself (a modified particle) can be one of them.
     // The sphere is the one INCL uses for a particle above its Fermi momentum, which is the case
     // of the hadrons of the primary vertex once they are in the potential.
+    // A hadron INCL has no particle type for (a charm hadron, which GENIE does not decay) cannot
+    // be propagated at all: it is emitted directly, wherever it starts. INCL counts it with
+    // A = Z = S = 0, so the baryon number it takes away is removed from the nucleus below (its
+    // charge is left out of delta_Z in preInteraction()).
+    int unknownBaryonNumber = 0;
+    for(ParticleIter i=modifiedAndCreated.begin(), e=modifiedAndCreated.end(); i!=e; ++i ){
+      if((*i)->getType() != UnknownParticle || (*i)->isOutOfWell()) continue;
+      (*i)->makeParticipant();
+      (*i)->setOutOfWell();
+      fs->addOutgoingParticle(*i);
+      for(std::vector<GENIEParticleRecord>::iterator ir = genie_evtrec->begin(); ir != genie_evtrec->end(); ir++){
+        if(ir->ID() != int((*i)->getID())) continue;
+        const int apdg = std::abs(ir->Pdg());
+        if(apdg > 1000 && apdg < 10000 && (apdg/10)%10 != 0) unknownBaryonNumber += (ir->Pdg() > 0 ? 1 : -1);
+        break;
+      }
+    }
+
     const double universeRadius = theNucleus->getUniverseRadius();
     for(ParticleIter i=modifiedAndCreated.begin(), e=modifiedAndCreated.end(); i!=e; ++i ){
       if((*i)->isOutOfWell()) continue;
@@ -190,7 +213,8 @@ namespace G4INCL {
     for(ParticleIter i=modifiedAndCreated.begin(), e=modifiedAndCreated.end(); i!=e; ++i ){
       if((*i)->isOutOfWell()){
         // free particle: INCL mass, on shell, momentum as given by the primary vertex
-        (*i)->setINCLMass();
+        // (a hadron without an INCL type keeps the mass of the record)
+        if((*i)->getType() != UnknownParticle) (*i)->setINCLMass();
         (*i)->adjustEnergyFromMomentum();
         (*i)->setPotentialEnergy(0.);
         continue;
@@ -321,6 +345,7 @@ namespace G4INCL {
         theNucleus->getStore()->getBook().decrementCascading();
 
     theNucleus->setZ(theNucleus->getZ() + delta_Z);
+    theNucleus->setA(theNucleus->getA() - unknownBaryonNumber);
     theNucleus->getStore()->getBook().incrementAcceptedCollisions();
 
     return;

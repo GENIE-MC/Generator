@@ -26,6 +26,8 @@ namespace G4INCL {
       if(ip->Status() == genie::kIStHadronInTheNucleus){
         ip->setID(int(hitParticle->getID()));
         hitParticle->setType(ip->Type());
+        // a baryon INCL has no type for (a charm baryon) keeps the mass of the record
+        if(ip->Type() == UnknownParticle) hitParticle->setMass(ip->Mass());
         hitParticle->setMomentum(ip->P3());
         hitParticle->setPosition(ip->X3());
         hitParticle->adjustEnergyFromMomentum();
