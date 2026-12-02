@@ -59,6 +59,16 @@ common ancestor).
    `genie::NucDeExcitationSim/Default` modules in `EventGenerator.xml` (NModules decremented,
    modules renumbered).
  - `CommonParam.xml`, `MECInteractionListGenerator.xml` — inherited from AR23_20i, unchanged.
+ - `CommonDecay.xml` — added 2026-12-02 (INCL26_09a only) as a copy of the global
+   `config/CommonDecay.xml` with twelve decay flags changed to `false`: Sigma+, Sigma0, Sigma-,
+   Xi0, Xi- and their antiparticles (not listed in the global file), eta and eta' (`true` there).
+   These hadrons outlive a nuclear crossing. The decayer and the hadronizer share one Pythia, so
+   `false` stops Pythia from decaying them at the neutrino vertex and they are handed to the INCL
+   cascade; it also means GENIE does not decay them after FSI, so eta and eta' that leave the
+   nucleus stay in the final state. K0S and omega are deliberately left as in the global file:
+   the INCL interface maps K0S and K0L both to K0 (a phi -> K0S K0L then leaves a nucleus with
+   two units of strangeness), and it does not record the daughters of an omega it decays after
+   emission as final-state particles.
 
 ## Naming note
 
