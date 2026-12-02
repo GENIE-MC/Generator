@@ -133,10 +133,16 @@ void RandomGen::SetSeed(long int seed)
   // This is probably HepJames related..?
   // We probably want to fold all large seeds down... Doing that.
   long int maxseed = static_cast<long int>(9e8);
+  if (seed < 0) {
+    LOG("Rndm", pWARN)
+      << "Multiplying negative input seed: " << seed << " by -1 to enforce positivity."
+      << " You might want to check your seeding.";
+    seed *= -1;
+  }
   long int pseed = (seed > maxseed) ? 1 + (seed - 1) % maxseed : seed;
   if( pseed != seed ) {
     LOG("Rndm", pWARN)
-      << "Folding large random number seed: " << seed << "down to: " << pseed;
+      << "Folding large random number seed: " << seed << " down to: " << pseed;
     seed = pseed;
   }
   if(seed == 0) { // CLHEP random doesn't like this. Make a unique seed

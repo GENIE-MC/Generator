@@ -182,6 +182,11 @@ void HINCLCascadeIntranuke::LoadConfig(void)
 
   if( extra_incl_flags.find("random-seeds") == std::string::npos ) {
     long int gseed = RandomGen::Instance()->GetSeed();
+    if(gseed < 0) {
+      LOG( "HINCLCascadeIntranuke", pWARN )
+	<< "The RandomGen seed is negative, somehow... Multiplying by -1 to make it positive.";
+      gseed *= -1;
+    }
     
     const int64_t modulus = 2147482739; // smallest of all moduli in Ranecu(3)
     int64_t s = gseed % (modulus - 1);
