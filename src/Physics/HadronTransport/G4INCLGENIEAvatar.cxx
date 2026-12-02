@@ -7,6 +7,7 @@
 #include "G4INCLGENIEDISChannel.h"
 #include "G4INCLGENIERESChannel.h"
 #include "G4INCLPauliBlocking.hh"
+#include "G4INCLIntersection.hh"
 #include <sstream>
 #include <string>
 #include <cassert>
@@ -152,14 +153,36 @@ namespace G4INCL {
     // Mark pions and kaons that have been created outside their well. Such a particle never
     // enters the nucleus: it gets no nuclear potential and no Q-value correction, it takes no
     // part in the cascade, and it is emitted directly with the kinematics of the primary vertex
-    // (GENIECascadeAction::afterNPVAvatarUserAction() does the emission). This must be decided
-    // before the particles are put into the potential.
+    // (GENIECascadeAction::afterNPVAvatarUserAction() and Nucleus::applyFinalState() do the
+    // emission). This must be decided before the particles are put into the potential.
     for(ParticleIter i=created.begin(), e=created.end(); i!=e; ++i ){
       if(((*i)->isPion() || (*i)->isKaon() || (*i)->isAntiKaon()) && (*i)->getPosition().mag() > theNucleus->getSurfaceRadius(*i)) {
         (*i)->makeParticipant();
         (*i)->setOutOfWell();
         fs->addOutgoingParticle(*i);
         INCL_DEBUG("Pion was created outside its potential well." << '\n'
+            << (*i)->print());
+      }
+    }
+
+    // Any other hadron that starts beyond the nucleus and does not come into it is emitted directly
+    // too. INCL cannot propagate it: the time of its last surface crossing is computed with its
+    // sign (IntersectionFactory), it lies in the past, and StandardPropagationModel::propagate()
+    // then returns no avatar, which ends the cascade before its first step. The formation zone
+    // of the primary vertex puts fast hadrons there, nucleons in the first place, and the hit
+    // nucleon itself (a modified particle) can be one of them.
+    // The sphere is the one INCL uses for a particle above its Fermi momentum, which is the case
+    // of the hadrons of the primary vertex once they are in the potential.
+    const double universeRadius = theNucleus->getUniverseRadius();
+    for(ParticleIter i=modifiedAndCreated.begin(), e=modifiedAndCreated.end(); i!=e; ++i ){
+      if((*i)->isOutOfWell()) continue;
+      const Intersection lastCrossing = IntersectionFactory::getLaterTrajectoryIntersection(
+          (*i)->getPosition(), (*i)->boostVector(), universeRadius);
+      if(!lastCrossing.exists || lastCrossing.time < 0.) {
+        (*i)->makeParticipant();
+        (*i)->setOutOfWell();
+        fs->addOutgoingParticle(*i);
+        INCL_DEBUG("Hadron starts outside the nucleus and does not enter it." << '\n'
             << (*i)->print());
       }
     }

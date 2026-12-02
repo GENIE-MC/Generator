@@ -110,16 +110,18 @@ namespace G4INCL {
     }
 
     // Direct emission.
-    // A pion or kaon that the primary vertex creates outside its potential well (GENIEAvatar
-    // marks it out-of-well and lists it as created AND outgoing) must not go into the cascade:
-    // it is emitted here, as it is. It is taken out of the final state, so that
+    // A hadron that the primary vertex puts outside the nucleus (GENIEAvatar marks it out-of-well
+    // and lists it as outgoing, in addition to created or modified) must not go into the cascade.
+    // A created one is emitted here, as it is. It is taken out of the final state, so that
     //  - Nucleus::applyFinalState() does not add it to the Store and then eject it, and
     //  - IPropagationModel::propagate() generates no surface/collision/decay avatar for it
     //    (propagate() makes avatars for every created particle of the final state).
     // Taking it out of `created` only is not enough: applyFinalState() would still call
     // Store::particleHasBeenEjected() for an outgoing particle that the Store does not hold,
     // which removes the wrong particle from the Store and writes past its end.
-    // Any other outgoing particle (none at present) is left to applyFinalState().
+    // The hit nucleon can be outside too. The Store holds it, so it only has to leave the
+    // modified list: applyFinalState() then ejects it as an outgoing particle (its avatars are
+    // removed, the nucleus gives up its A, Z, S) and propagate() makes no new avatar for it.
     const ParticleList outgoing = finalState->getOutgoingParticles();
 
     if(!outgoing.empty()){
@@ -132,7 +134,7 @@ namespace G4INCL {
       ParticleList emitted;
       finalState->reset(); // the final state is valid here (INCLCascadeIntranuke::fillFinalState)
       for(ParticleIter i = modified.begin(), e = modified.end(); i!=e; ++i){
-        finalState->addModifiedParticle((*i));
+        if(!outgoing.contains(*i)) finalState->addModifiedParticle((*i));
       }
       for(ParticleIter i = destroyed.begin(), e = destroyed.end(); i!=e; ++i){
         finalState->addDestroyedParticle((*i));
