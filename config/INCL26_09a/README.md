@@ -53,8 +53,20 @@ common ancestor).
    the INCL nucleus, so every hyperon event ran the cascade on the previous event's stale
    nucleus and killed the job (`BaryonNumberConservation` exit(1), or a segfault on the
    dangling hit-nucleon pointer) — ~7.5e-4 per rockbox spill.
- - `TuneGeneratorList.xml` — dropped the two charm threads (`DIS-CC-CHARM`,
+   **2026-12-02 (INCL26_09a only):** the two charm threads `QEL-CC-CHARM` and `DIS-CC-CHARM`
+   use `genie::NucleusGenerator/Default` as well, for the same reason (they had the stock
+   `VertexGenerator/Default` + `FermiMover/Default` pair; module count 8 -> 7 and 9 -> 8).
+ - `TuneGeneratorList.xml` — INCL26_07a dropped the two charm threads (`DIS-CC-CHARM`,
    `QEL-CC-CHARM`); `NGenerators` 18 -> 16, generators renumbered contiguously.
+   **2026-12-02 (INCL26_09a only):** both charm threads are back in the `Default` list
+   (`NGenerators` 18, same order as AR23_20i). INCL has no particle type for a charm hadron
+   (D0, D+, Ds+, Lambda_c+, Sigma_c and antiparticles) and GENIE does not decay them, so the
+   INCL interface emits them directly at the neutrino vertex: they leave with the momentum
+   GENIE gave them and appear in the final state with their own PDG code; the rest of the
+   hadronic system goes through the cascade as usual.
+   A spline file made for the 16-generator list has no charm splines: GENIE then stops using
+   splines for the whole job (`GEVGDriver::UseSplines`). Add them with
+   `gmkspl --event-generator-list Charm` and `gspladd`, or regenerate the set.
  - `NucDeExcitationSim.xml` — removed from the tune (2026-08-25), together with all
    `genie::NucDeExcitationSim/Default` modules in `EventGenerator.xml` (NModules decremented,
    modules renumbered).
