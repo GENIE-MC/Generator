@@ -189,11 +189,13 @@ int INCLCascadeIntranuke::doCascade(GHepRecord * evrec) const {
 
 
   // initialize INCL model
-  theINCLModel = new G4INCL::INCL(theConfig);
+  if(!theINCLModel){
+    theINCLModel = new G4INCL::INCL(theConfig);
 #ifdef __GENIE_INCL_GEANT4_ENABLED__
-  // the INCL constructor runs G4INCL::Pauli::initialize(theConfig) again
-  incl_nucleus->installPauliBlocker();
+    // the INCL constructor runs G4INCL::Pauli::initialize(theConfig) again
+    incl_nucleus->installPauliBlocker();
 #endif
+  }
   G4INCL::EventInfo result;
   // process INCL event
   result = theINCLModel->processEvent();
