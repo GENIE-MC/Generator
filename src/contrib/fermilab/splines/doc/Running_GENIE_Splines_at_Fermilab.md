@@ -147,7 +147,7 @@ gxspinit \
 | `--gversion V`, `--gqual Q` | GENIE code version and qualifiers to `setup` (required) |
 | `--electron` | electron-probe production instead of the 6 neutrino flavors |
 | `--nuflavors F1,F2,...` | only these neutrino flavors instead of all six; not with `--electron`. Names or PDG codes, mixed and in any order (`nue,nuebar`, `12,-12`, `numu,-12`); they're always used in the standard order `12 -12 14 -14 16 -16`. Duplicates, empty entries and non-neutrinos are errors. Stored as `NUFLAVORS` (PDG codes) in `define_cfg.sh`, and adds a suffix to the staging area and UPS names (see below) |
-| `--genlist L` | event generator list (default `Default`) |
+| `--genlist L` | event generator list (default `Default`). Any other list adds a suffix to the staging area and UPS names (see below) |
 | `--fetch-isotopes FILE` | isotope list (default: the one that comes with the scripts); always stored as `cfg/isotopes.cfg` |
 | `--fetch-tune-from DIR` | tune directory to ship in `cfg/` (found through `GXMLPATH` in jobs). It's named after the CMC (e.g. `AR23_20i/`), optionally with a full-tune directory below it (`AR23_20i/AR23_20i_ab_cde/`). Tunes of the form `XXX_YYY_00_000` only use the CMC configuration, so they don't need the subdirectory |
 | `--average-qe N1[,N2]` | number of seeded QE stage-3 passes to average (default `0` = none): N2 for the isotopes whose Z is in `--qe-z` (default carbon, oxygen and argon), N1 for all others; N2 defaults to N1. A typical choice is `100,1000`. Stored as `NQE` and `NQEZ` in `define_cfg.sh`. See [[#QE averaging (`--average-qe`)]] |
@@ -165,7 +165,7 @@ gxspinit \
 The staging area it creates is
 
 ```
-STAGEDIR=$TOP/GXSPL-$SVERSION-$TUNESQ-k$KNOTS-e$EMAX[-electron | -<flavors>]
+STAGEDIR=$TOP/GXSPL-$SVERSION-$TUNESQ-k$KNOTS-e$EMAX[-electron | -<flavors>][-<genlist>]
 ```
 
 With `--nuflavors`, `-<flavors>` keeps a production with only some flavors apart from the full one (the UPS qualifier and tarball name get the same suffix, with `:` in the qualifier):
@@ -177,6 +177,17 @@ nue,nuebar                          -nue-nuebar           :e1000:nue:nuebar
 nue,nuebar,numu,numubar (no tau)    -notau                :e1000:notau
 numu,nue                            -nue-numu             :e1000:nue:numu
 nutaubar                            -nutaubar             :e1000:nutaubar
+```
+
+With a `--genlist` other than `Default`, `-<genlist>` keeps the production apart from a full one in the same way. UPS accepts only letters and digits in a qualifier (`+`, `-` and `_` all mean something else to it), so everything else is dropped from the list's name, as the `_` are from the tune's. It comes after any `-electron` or `-<flavors>`:
+
+```
+--genlist                           suffix                qualifier ends with
+Default (or not given)              (none)                :e1000
+CCQE                                -CCQE                 :e1000:CCQE
+CCQE+CCMEC                          -CCQECCMEC            :e1000:CCQECCMEC
+GLRES-Mu                            -GLRESMu              :e1000:GLRESMu
+EMQE, with --electron               -electron-EMQE        :e1000:electron:EMQE
 ```
 
 The script prints the job counts and a suggested submit command when it finishes.
@@ -269,7 +280,7 @@ Each stage after initialization runs on a grid node. Every grid job takes `--sta
 | 4 | `gxsp_add_isotopes` | `gxspl-freenuc.xml`, all stage 3 files | `work-products/gxspl-NUbig.xml.gz` (`gxspl-ELECTRON.xml.gz`); with `--average-qe` instead `work-products/gxspl-NUbig-stdCCQE.xml.gz` (`gxspl-ELECTRON-stdEMQE.xml.gz`) |
 | 4q | only with `--average-qe`: `gxsp_qe_replace_big` | all stage 3s smooth files, `gxspl-NUbig-stdCCQE.xml.gz` | `work-products/gxspl-NUbig.xml.gz` |
 | 5 | `gxsp_reduce_graph` | `gxspl-NUbig.xml.gz` (uncompressed locally) | `work-products/gxspl-NUsmall.xml` (neutrinos only), `work-products/xsec_graphs.root` |
-| 6 | `gxsp_mkups` | `gxspl-freenuc.xml`, `gxspl-NUbig.xml.gz`, stage 5 outputs, plus `cfg/` | `ups/genie_xsec-<X.YY.ZZ>-noarch-$TUNESQ-k$KNOTS-e$EMAX[-electron].tar.bz2`, `work-products/README.md` |
+| 6 | `gxsp_mkups` | `gxspl-freenuc.xml`, `gxspl-NUbig.xml.gz`, stage 5 outputs, plus `cfg/` | `ups/genie_xsec-<X.YY.ZZ>-noarch-$TUNESQ-k$KNOTS-e$EMAX[-electron | -<flavors>][-<genlist>].tar.bz2`, `work-products/README.md` |
 
 The DAG layout is:
 
@@ -567,7 +578,7 @@ genie_xsec/$SVERSION/NULL/$UPSQUALDASH/data/
 ```
 
 - **Tarball name:** `genie_xsec-3.08.00-noarch-AR2320i00000-k250-e1000.tar.bz2`. This is the only place the version is written with dots (`v3_08_00` becomes `3.08.00`), because the tarball has to be named that way to be processed properly. Everything else, including the directories inside the tarball and the version file, uses `$SVERSION` with underscores.
-- **UPS qualifier:** `$TUNESQ:k$KNOTS:e$EMAX`, with `:electron` added for electron productions, or the `--nuflavors` suffix (`:nue:nuebar`, `:notau`, …) for a production with only some neutrino flavors. The directory names use dashes in place of colons (`UPSQUALDASH`).
+- **UPS qualifier:** `$TUNESQ:k$KNOTS:e$EMAX`, with `:electron` added for electron productions, or the `--nuflavors` suffix (`:nue:nuebar`, `:notau`, …) for a production with only some neutrino flavors, and then `:<genlist>` for a `--genlist` other than `Default` (letters and digits only, e.g. `:CCQECCMEC`). The directory names use dashes in place of colons (`UPSQUALDASH`).
 - **Default spline file:** the table points `GENIEXSECFILE` at `gxspl-NUsmall.xml`, or at `gxspl-ELECTRON.xml` for electrons.
 - **`GENIE_XSEC_EMAX`:** written with one decimal place (e.g. `1000.0`).
 - **`gxsp_cut_emax`:** copied from `$STAGEDIR/bin` into `data/` (executable), for users who want a spline file that stops at a lower energy; see [[#Shortening the splines `gxsp_cut_emax`|Shortening the splines: gxsp_cut_emax]].

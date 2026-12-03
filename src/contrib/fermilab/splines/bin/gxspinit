@@ -19,6 +19,10 @@
 #                            not with --electron.  Adds -<flavors> to the
 #                            staging area and UPS qualifier (-notau for
 #                            nue,nuebar,numu,numubar; nothing for all six)
+#   --genlist GENLIST        gmkspl --event-generator-list (default Default).
+#                            Any other list adds its name, with everything but
+#                            letters and digits dropped, to the staging area
+#                            and UPS qualifier (CCQE+CCMEC -> CCQECCMEC)
 #   --average-qe N1[,N2]     also run seeded QE stage-3 passes (genlist CCQE,
 #                            or EMQE for electrons) and two extra stages
 #                            that average and smooth them (3s) and put them
@@ -67,7 +71,7 @@ GXSP_ME=gxspinit
 source "${BINDIR}/gxsplib.sh" || { echo "can't source ${BINDIR}/gxsplib.sh" ; exit 1 ; }
 
 usage() {
-  sed -n '3,61p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'
+  sed -n '3,65p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'
   exit "${1:-0}"
 }
 
@@ -205,6 +209,17 @@ if [ ${ELECTRON} -eq 0 ] && [ -n "${NUTAG}" ]; then
   STAGEDIR="${STAGEDIR}-${NUTAG}"
   UPSQUAL="${UPSQUAL}:$(gxsp_nuflavors_tag "${NUFLAVORS}" :)"
   UPSQUALDASH="${UPSQUALDASH}-${NUTAG}"
+fi
+# a generator list other than Default: -CCQE, -CCQECCMEC, ... (UPS takes only
+# letters and digits in a qualifier)
+GLTAG=$(gxsp_genlist_tag "${GENLIST}")
+if [ "${GENLIST}" != "Default" ] && [ -z "${GLTAG}" ]; then
+  gxsp_die 1 "--genlist '${GENLIST}' has no letters or digits to tag the staging area with"
+fi
+if [ -n "${GLTAG}" ]; then
+  STAGEDIR="${STAGEDIR}-${GLTAG}"
+  UPSQUAL="${UPSQUAL}:${GLTAG}"
+  UPSQUALDASH="${UPSQUALDASH}-${GLTAG}"
 fi
 
 ##############################################################################

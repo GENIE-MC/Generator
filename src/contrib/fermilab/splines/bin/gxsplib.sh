@@ -103,6 +103,12 @@ gxsp_tune_cmc() {
   echo "${BASH_REMATCH[1]}${BASH_REMATCH[2]}_${BASH_REMATCH[3]}${BASH_REMATCH[4]}"
 }
 gxsp_tune_squeeze() { echo "${1//_/}" ; }
+# the staging area / UPS qualifier tag for a generator list: nothing for
+# Default, else the name with all but letters and digits dropped
+gxsp_genlist_tag() {
+  if [ -z "$1" ] || [ "$1" == "Default" ]; then return 0 ; fi
+  echo "${1//[^A-Za-z0-9]/}"
+}
 gxsp_tune_unsqueeze() {
   [[ "$1" =~ ${GXSP_TUNESQ_RE} ]] || return 1
   local m=("${BASH_REMATCH[@]}")
@@ -728,7 +734,8 @@ gxsp_strip_freenuc() {
 # gxsp_qe_replace <list>   (stdin: a big file; stdout: the same with splines
 #   replaced)  For every spline in the files named in <list> (one per line:
 #   the stage 3s smooth files), put its knots in place of those of the spline
-#   with the same name in the big file, and set its nknots.  One pass, line
+#   with the same name in the big file, and set its nknots (anything else
+#   inside that spline, such as a <kinematics> block, is kept).  One pass, line
 #   by line, so memory use is small whatever the size of the big file.  A
 #   summary goes to stderr; exits 1 if a smooth spline matches nothing (or
 #   has no knots, or two files have the same one), after writing the output.
@@ -764,18 +771,25 @@ gxsp_qe_replace() {
       close(list)
       for (s in nk) if (nk[s] == 0) { printf "gxsp_qe_replace: %s (in %s) has no knots\n", s, src[s] > "/dev/stderr" ; bad = 1 }
     }
+    # inside a replaced spline: the old <knot> lines are dropped and the new
+    # knots go where the first old one was; any other line (e.g. a
+    # <kinematics> block) is kept
+    function newknots(   k) {
+      if (pend) for (k = 1 ; k <= nk[rep] ; k++) print "\t<knot> <E> " KE[rep, k] " </E> <xsec> " KX[rep, k] " </xsec> </knot>"
+      pend = 0
+    }
     skip && index($0, "</spline>") {
-      skip = 0
+      skip = 0 ; newknots()
       if (nbase != nk[rep]) { nmis++ ; if (nmis <= 5) printf "gxsp_qe_replace: %s: %d knots replaced by %d\n", rep, nbase, nk[rep] > "/dev/stderr" }
       print ; next
     }
-    skip { if (index($0, "<knot>")) nbase++ ; next }
+    skip && index($0, "<knot>") { newknots() ; nbase++ ; next }
+    skip { print ; next }
     index($0, "<spline ") && match($0, /name="[^"]*"/) {
       nm = substr($0, RSTART + 6, RLENGTH - 7)
       if (nm in nk) {
         line = $0 ; sub(/nknots="[0-9]*"/, "nknots=\"" nk[nm] "\"", line) ; print line
-        for (k = 1 ; k <= nk[nm] ; k++) print "\t<knot> <E> " KE[nm, k] " </E> <xsec> " KX[nm, k] " </xsec> </knot>"
-        found[nm]++ ; nbig++ ; skip = 1 ; rep = nm ; nbase = 0
+        found[nm]++ ; nbig++ ; skip = 1 ; rep = nm ; nbase = 0 ; pend = 1
         next
       }
     }
