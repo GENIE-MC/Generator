@@ -451,7 +451,7 @@ TClonesArray * AGCharmPythiaBaseHadro2023::Hadronize(
     new ((*particle_list)[1]) GHepParticle (kPdgHadronicBlob,kIStNucleonTarget,
             -1,-1,2,2, p4R.Px(),p4R.Py(),p4R.Pz(),p4R.E(), 0,0,0,0);
     new ((*particle_list)[2]) GHepParticle (fs_nucleon_pdg,kIStStableFinalState,
-            1,1,-1,-1, p4R.Px(),p4R.Py(),p4R.Pz(),p4R.E(), 0,0,0,0);
+            1,-1,-1,-1, p4R.Px(),p4R.Py(),p4R.Pz(),p4R.E(), 0,0,0,0);
 
     return particle_list;
   }
@@ -692,7 +692,7 @@ TClonesArray * AGCharmPythiaBaseHadro2023::Hadronize(
         int pdgc = pd[i];
         TLorentzVector * p4d = fPhaseSpaceGenerator.GetDecay(i);
         new ( (*particle_list)[rpos+i] ) GHepParticle(
-           pdgc,kIStStableFinalState,1,1,-1,-1,p4d->Px(),p4d->Py(),p4d->Pz(),p4d->Energy(),
+           pdgc,kIStStableFinalState,1,-1,-1,-1,p4d->Px(),p4d->Py(),p4d->Pz(),p4d->Energy(),
            0,0,0,0);
      }
   }
