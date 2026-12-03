@@ -47,6 +47,7 @@
 
 #include "Framework/Algorithm/AlgFactory.h"
 #include "Framework/Conventions/Constants.h"
+#include "Framework/Conventions/Units.h"
 #include "Framework/Interaction/Interaction.h"
 #include "Framework/Messenger/Messenger.h"
 #include "Framework/ParticleData/PDGCodes.h"
@@ -58,8 +59,8 @@
 #include "Framework/Utils/Style.h"
 #include "Physics/DeepInelastic/XSection/DISStructureFunc.h"
 #include "Physics/DeepInelastic/XSection/DISStructureFuncModelI.h"
-#include "Physics/NuclearState/NuclearModelI.h"
 #include "Physics/Hadronization/AGKYLowW2019.h"
+#include "Physics/NuclearState/NuclearModelI.h"
 
 using namespace genie;
 using namespace genie::utils;
@@ -68,12 +69,12 @@ using namespace genie::constants;
 // globals
 std::string gOptSF = "";                  // --structure-func argument
 std::string gOptOutFile = "sf_comp.root"; // -o argument
-std::pair<double, double> Q2range = {1e-1, 1e2};
+std::pair<double, double> Q2range = {1e-1, 1};
 std::pair<double, double> xRange = {1e-5, 1};
 std::vector<std::string> vsfset;
 std::vector<const DISStructureFuncModelI *> gSFAlgList;
 std::string hadModel = "AGKYLowW2019/Default";
-const AGKYLowW2019 *    fHadronizationModel; 
+const AGKYLowW2019 *fHadronizationModel;
 const NuclearModelI *FermiMom;
 int target = kPdgTgtDeuterium;
 int probe = kPdgNuMu;
@@ -81,7 +82,7 @@ bool includeHadSup = true;
 unsigned int n = 100;
 double e = 1.;
 std::string interac = "CC";
-std::string fermiMotion = "";
+std::string fermiMotion = "LocalFGM/Default";
 
 double fSin48w = TMath::Power(TMath::Sin(0.501716712132), 4);
 // function prototypes
@@ -155,30 +156,27 @@ void MakePlots(void) {
         targetDir = modelDir->mkdir(Form("%d", t));
 
       TH2D *hF1 = new TH2D("F1", "F1;x;Q^{2} [GeV^{2}]", n, x_arr, n, Q2_arr);
-
       TH2D *hF2 = new TH2D("F2", "F2;x;Q^{2} [GeV^{2}]", n, x_arr, n, Q2_arr);
-
       TH2D *hF3 = new TH2D("F3", "F3;x;Q^{2} [GeV^{2}]", n, x_arr, n, Q2_arr);
-
       TH2D *hF4 = new TH2D("F4", "F4;x;Q^{2} [GeV^{2}]", n, x_arr, n, Q2_arr);
-
       TH2D *hF5 = new TH2D("F5", "F5;x;Q^{2} [GeV^{2}]", n, x_arr, n, Q2_arr);
 
-      TH2D *hF6 = new TH2D("F6", "F6;x;Q^{2} [GeV^{2}]", n, x_arr, n, Q2_arr);
+      TH2D *hXSec =
+          new TH2D("dsigma", "d^2#sigma/dxdQ2;x;Q^{2} [10^{-38}cm^{2}GeV^{2}]",
+                   n, x_arr, n, Q2_arr);
 
-      TH2D *hXSec = new TH2D("dsigma", "d^2#sigma/dxdQ2;x;Q^{2} [GeV^{2}]", n,
-                             x_arr, n, Q2_arr);
-
-      TH1D *hdsdx = new TH1D("dsigmadx", "Differential cross section;x;#int d^2#sigma/dxdQ2 dQ2", n, x_arr);
+      TH1D *hdsdx =
+          new TH1D("dsigmadx",
+                   "Differential cross section;x; d#sigma/dx [10^{-38}cm^{2}]",
+                   n, x_arr);
 
       for (unsigned int nx = 0; nx < n; nx++) {
 
-        const double x = TMath::Sqrt(x_arr[nx] * x_arr[nx + 1]);
+        const double x = (x_arr[nx] + x_arr[nx + 1]) / 2;
         double dsdx = 0;
         for (unsigned int nq = 0; nq < n; nq++) {
 
-          const double Q2 = TMath::Sqrt(Q2_arr[nq] * Q2_arr[nq + 1]);
-  
+          const double Q2 = (Q2_arr[nq] + Q2_arr[nq + 1]) / 2;
 
           Interaction *interaction = nullptr;
           if (interac == "CC") {
@@ -201,34 +199,38 @@ void MakePlots(void) {
 
           kinematics::XQ2toWY(e, interaction->InitState().Tgt().HitNucMass(), W,
                               Q2, x, y);
-          if (W < kNucleonMass+kPionMass && includeHadSup){
-            continue;
-          }
+
           interaction->KinePtr()->SetW(W);
           interaction->KinePtr()->Sety(y);
 
           sf.Calculate(interaction);
-          double R = 1;
-          if (includeHadSup) {
-            TH1D *mprob = fHadronizationModel->MultiplicityProb(interaction, "+LowMultSuppr");
-            R = mprob ? mprob->Integral("width") : 0;
-            delete mprob;
-          }
+
           const double F1 = sf.F1();
           const double F2 = sf.F2();
           const double F3 = sf.F3();
           const double F4 = sf.F4();
           const double F5 = sf.F5();
-          const double F6 = sf.F6();
 
+          
+
+          hF1->Fill(x, Q2, F1);
+          hF2->Fill(x, Q2, F2);
+          hF3->Fill(x, Q2, F3);
+          hF4->Fill(x, Q2, F4);
+          hF5->Fill(x, Q2, F5);
+          if (!std::isfinite(y) || !std::isfinite(W) || y <= 0. || y >= 1. ||
+              W < kNeutronMass + kPionMass) {
+              delete interaction;
+            continue;
+          }
+          double R = 1;
+          if (includeHadSup) {
+            TH1D *mprob = fHadronizationModel->MultiplicityProb(
+                interaction, "+LowMultSuppr");
+            R = mprob ? mprob->Integral("width") : 0;
+            delete mprob;
+          }
           const double xs = XSec(interaction, &sf);
-
-          hF1  ->Fill(x, Q2, F1 * R);
-          hF2  ->Fill(x, Q2, F2 * R);
-          hF3  ->Fill(x, Q2, F3 * R);
-          hF4  ->Fill(x, Q2, F4 * R);
-          hF5  ->Fill(x, Q2, F5 * R);
-          hF6  ->Fill(x, Q2, F6 * R);
           hXSec->Fill(x, Q2, xs * R);
           dsdx += xs * R * (Q2_arr[nq + 1] - Q2_arr[nq]);
           delete interaction;
@@ -243,7 +245,6 @@ void MakePlots(void) {
       hF3->Write();
       hF4->Write();
       hF5->Write();
-      hF6->Write();
       hXSec->Write();
 
       hdsdx->Write();
@@ -253,7 +254,6 @@ void MakePlots(void) {
       delete hF3;
       delete hF4;
       delete hF5;
-      delete hF6;
       delete hXSec;
       delete hdsdx;
     }
@@ -305,12 +305,15 @@ double XSec(const Interaction *interaction, const DISStructureFunc *fDISSF) {
   term4 *= fDISSF->F4();
   term5 *= fDISSF->F5();
 
-  double xsec = front_factor * (term1 + term2 + term3 + term4 + term5) * kinematics::Jacobian(interaction, kPSxyfE, kPSxQ2fE);
+  double xsec = front_factor * (term1 + term2 + term3 + term4 + term5) *
+                kinematics::Jacobian(interaction, kPSxyfE, kPSxQ2fE)
+                // * kinematics::Jacobian(interaction, kPSxQ2fE, kPSlog10xlog10Q2fE) 
+                / units::cm2;
   const Target &targ = init_state.Tgt();
   int nucpdgc = targ.HitNucPdg();
   int NNucl = (pdg::IsProton(nucpdgc)) ? targ.Z() : targ.N();
   xsec *= NNucl;
-  return xsec;
+  return std::max(0., xsec);
 }
 
 void GetCommandLineArgs(int argc, char **argv) {
