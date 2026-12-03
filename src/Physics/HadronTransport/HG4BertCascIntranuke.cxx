@@ -405,6 +405,7 @@ void HG4BertCascIntranuke::TransportHadrons(GHepRecord * evrec) const
 
     GHepParticle * sp = new GHepParticle(*p);
     sp->SetFirstMother(icurr);
+    sp->SetLastMother(-1);  // in case mother had 2 mothers
 
     if ( ! this->CanRescatter(sp) ) {
       sp->SetStatus(kIStStableFinalState);
@@ -619,6 +620,7 @@ void HG4BertCascIntranuke::TransportHadrons(GHepRecord * evrec) const
   if(!has_remnant){
     GHepParticle * sp = new GHepParticle(*evrec->Particle(inucl));
     sp->SetFirstMother(inucl);
+    sp->SetLastMother(-1);  // in case mother had 2 mothers
     sp->SetStatus(kIStStableFinalState);
     evrec->AddParticle(*sp);
     delete sp;

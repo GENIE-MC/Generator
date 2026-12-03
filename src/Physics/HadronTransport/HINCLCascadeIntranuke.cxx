@@ -585,6 +585,7 @@ std::vector<int> Postion_evrec,num_of_AZexception;
 
     // Set clone's mom to be the hadron that was cloned
     sp->SetFirstMother(icurr);
+    sp->SetLastMother(-1);  // in case mother had 2 mothers
 
     // Check whether the particle can be rescattered
     if ( ! this->CanRescatter(sp) ) {
