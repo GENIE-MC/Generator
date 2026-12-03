@@ -201,9 +201,6 @@ double QPMDISPXSec::XSec(const Interaction *interaction,
   else if( proc_info.IsWeakNC() )  xsec *= fNCScale;
   else if( proc_info.IsEM() )  xsec *= fEMScale;
   
-  // Subtract the inclusive charm production cross section if charm was used
-  // in the total CCDIS calculation. This is accounted in a separate algorithm
-  // If it was not used, do not substract.
   return xsec;
 }
 //____________________________________________________________________________
