@@ -285,8 +285,8 @@ int INCLCascadeIntranuke::doCascade(GHepRecord * evrec) const {
     // add final states from de-excitation to GHEP Event Record
     for(int i=n_outgoing; i<result.nParticles; ++i) {
       INCLCascadeIntranuke::AddINCLParticle(i, result, evrec, n_outgoing + 2);
-      if(i == (result.nParticles - 1) && ( pdg > 1000000000 && pdg%10000/10 > 4)){
-        evrec->Particle(i)->SetStatus(kIStFinalStateNuclearRemnant);
+      if(result.A[i] > minRemnantSize){
+        evrec->Particle(evrec->GetEntries() - 1)->SetStatus(kIStFinalStateNuclearRemnant);
       }
     }
   }
