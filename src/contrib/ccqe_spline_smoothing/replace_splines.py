@@ -8,7 +8,9 @@ construct_representative_spline.py).
 Splines are matched by their full name only.  For every match, the base
 spline's knots are replaced by the revision spline's knots, and its nknots
 attribute is set to the new number of knots (GENIE reads exactly nknots
-knots).  Everything else in the base file is copied unchanged.
+knots).  The new knots go where the base spline's first knot was; anything
+else inside the base spline (such as a <kinematics> block) is kept, and
+everything else in the base file is copied unchanged.
 
 The base file is read line by line (it can be several GB, .xml or .xml.gz),
 so memory use stays small; only the revision files are held in memory.  It
@@ -100,16 +102,29 @@ def main():
     base_tune = None
     tmp = args.outpath + ".tmp"
     with open_text(args.base, "r") as fin, open_text(tmp, "w", gz=args.outpath.endswith(".gz")) as fout:
-        skip, nbase, cur = False, 0, None
+        skip, nbase, cur, pending = False, 0, None, False
+
+        def write_knots():
+            # the new knots, once, where the base spline's first knot was
+            nonlocal pending
+            if pending:
+                for e, x in revs[cur][2]:
+                    fout.write(f"\t<knot> <E> {e:>10} </E> <xsec> {x} </xsec> </knot>\n")
+                pending = False
+
         for line in fin:
             if skip:
                 if "</spline>" in line:
                     skip = False
+                    write_knots()
                     if nbase != len(revs[cur][2]):
                         nk_changed.append((cur, nbase, len(revs[cur][2])))
                     fout.write(line)
                 elif "<knot>" in line:
+                    write_knots()
                     nbase += 1
+                else:
+                    fout.write(line)     # e.g. a <kinematics> block
                 continue
             if base_tune is None and "<genie_tune" in line:
                 m = TUNE_RE.search(line)
@@ -120,10 +135,8 @@ def main():
                     cur = m.group(1)
                     knots = revs[cur][2]
                     fout.write(NKNOTS_RE.sub(f'nknots="{len(knots)}"', line))
-                    for e, x in knots:
-                        fout.write(f"\t<knot> <E> {e:>10} </E> <xsec> {x} </xsec> </knot>\n")
                     found[cur] = found.get(cur, 0) + 1
-                    skip, nbase = True, 0
+                    skip, nbase, pending = True, 0, True
                     continue
             fout.write(line)
         if skip:
