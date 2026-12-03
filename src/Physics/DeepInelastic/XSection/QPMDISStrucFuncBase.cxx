@@ -109,6 +109,9 @@ void QPMDISStrucFuncBase::LoadConfig(void)
 
   //-- Use 2016 SF relation corrections
   GetParam( "Use2016Corrections", fUse2016Corrections ) ;
+  if (!fUse2016Corrections){
+    LOG("DISSF", pWARN) << "Running any Bodek Yang model without Use2016Corrections true is not recomended and will be removed in a future version";
+  }
 
   //-- Set min for relation between 2xF1 and F2
   GetParam( "LowQ2CutoffF1F2", fLowQ2CutoffF1F2 ) ;
