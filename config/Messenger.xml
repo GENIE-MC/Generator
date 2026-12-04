@@ -253,6 +253,7 @@
   <priority msgstream="gevgen_numi">         NOTICE </priority>
   <priority msgstream="gevgen_hadron">       NOTICE </priority>
   <priority msgstream="gvldtest">            NOTICE </priority>
+  <priority msgstream="gsfcomp">            NOTICE </priority>
   <priority msgstream="grwght1scan">         INFO   </priority>
   <priority msgstream="gtune">               INFO   </priority>
   <priority msgstream="gntpc">               WARN   </priority>
