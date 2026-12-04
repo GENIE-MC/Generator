@@ -9,6 +9,7 @@
 //____________________________________________________________________________
 
 #include <cstdlib>
+#include <cstdint>
 
 #include <TSystem.h>
 
@@ -21,6 +22,9 @@
 #endif
 #ifdef __GENIE_PYTHIA8_ENABLED__
 #include "Framework/Utils/Pythia8Singleton.h"
+#endif
+#ifdef __GENIE_GEANT4_INTERFACE_ENABLED__
+#include "Geant4/Randomize.hh"
 #endif
 
 using namespace genie::controls;
@@ -125,6 +129,26 @@ bool RandomGen::IsInitialized()
 //____________________________________________________________________________
 void RandomGen::SetSeed(long int seed)
 {
+  // GENIE-MC/Generator/#580 notes large seeds > 9e8 behave weirdly with Pythia8.
+  // This is probably HepJames related..?
+  // We probably want to fold all large seeds down... Doing that.
+  long int maxseed = static_cast<long int>(9e8);
+  if (seed < 0) {
+    LOG("Rndm", pWARN)
+      << "Multiplying negative input seed: " << seed << " by -1 to enforce positivity."
+      << " You might want to check your seeding.";
+    seed *= -1;
+  }
+  long int pseed = (seed > maxseed) ? 1 + (seed - 1) % maxseed : seed;
+  if( pseed != seed ) {
+    LOG("Rndm", pWARN)
+      << "Folding large random number seed: " << seed << " down to: " << pseed;
+    seed = pseed;
+  }
+  if(seed == 0) { // CLHEP random doesn't like this. Make a unique seed
+    TRandom3 trndm(0); seed = 1 + trndm.Integer(maxseed-1);
+  }
+
   LOG("Rndm", pNOTICE)
      << "Setting random number seed: " << seed;
 
@@ -154,11 +178,15 @@ void RandomGen::SetSeed(long int seed)
   Pythia8::Pythia* gPythia = Pythia8Singleton::Instance()->Pythia8();
   gPythia->readString("ProcessLevel:all = off");
   gPythia->readString("Print:quiet = on");
-  gPythia->readString("Random::setSeed = on");
+  gPythia->readString("Random:setSeed = on");
   gPythia->settings.mode("Random:seed",seed);
   gPythia->init();
 #endif
+#ifdef __GENIE_GEANT4_INTERFACE_ENABLED__
+  G4Random::setTheSeed(seed);
+#endif
 
+  /*
   LOG("Rndm", pINFO) << "RndKine  seed = " << this->RndKine ().GetSeed();
   LOG("Rndm", pINFO) << "RndHadro seed = " << this->RndHadro().GetSeed();
   LOG("Rndm", pINFO) << "RndDec   seed = " << this->RndDec  ().GetSeed();
@@ -171,11 +199,16 @@ void RandomGen::SetSeed(long int seed)
   LOG("Rndm", pINFO) << "RndNum   seed = " << this->RndNum  ().GetSeed();
   LOG("Rndm", pINFO) << "RndGen   seed = " << this->RndGen  ().GetSeed();
   LOG("Rndm", pINFO) << "gRandom  seed = " << gRandom->GetSeed();
+  */
+  LOG("Rndm", pINFO) << "GENIE RndGen, RndKine,... seed = " << fCurrSeed;
 #ifdef __GENIE_PYTHIA6_ENABLED__
   LOG("Rndm", pINFO) << "PYTHIA6  seed = " << pythia6->GetMRPY(1);
 #endif
 #ifdef __GENIE_PYTHIA8_ENABLED__
   LOG("Rndm", pINFO) << "PYTHIA8 seed = " << gPythia->settings.mode("Random:seed");
+#endif
+#ifdef __GENIE_GEANT4_INTERFACE_ENABLED__
+  LOG("Rndm", pINFO) << "G4Random seed = " << G4Random::getTheSeed();
 #endif
 }
 //____________________________________________________________________________
