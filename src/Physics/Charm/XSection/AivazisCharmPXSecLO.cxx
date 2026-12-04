@@ -95,7 +95,7 @@ double AivazisCharmPXSecLO::XSec(
   if(xi<=0 || xi>1) return 0;
 
   //----- Calculate the PDFs
-  fPDF  -> Reset();
+  fPDF->Reset();
   fPDF->Calculate(xi, Q2);    // <-- calculate
 
   //----- proton pdfs
