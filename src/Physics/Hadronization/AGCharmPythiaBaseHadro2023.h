@@ -57,7 +57,7 @@ protected:
   virtual ~AGCharmPythiaBaseHadro2023();
 
 protected:
-  void           LoadConfig          (void);
+  virtual void   LoadConfig          (void);
   void           Initialize          (void)                                    const ;
 
   bool fKeepHadronizationHistory; ///< also record the hadrons PYTHIA decayed while hadronizing the remnant
