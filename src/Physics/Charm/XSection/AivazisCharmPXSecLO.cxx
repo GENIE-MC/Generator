@@ -211,6 +211,7 @@ void AivazisCharmPXSecLO::LoadConfig(void)
   // load PDF set
   fPDFModel = dynamic_cast<const PDFModelI *> (this->SubAlg("PDF-Set"));
   assert(fPDFModel);
+  fPDF  = new PDF();
   fPDF->SetModel(fPDFModel);  // <-- attach algorithm
   // load XSec Integrator
   fXSecIntegrator =
