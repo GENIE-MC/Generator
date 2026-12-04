@@ -130,7 +130,7 @@ double QPMDISPXSec::XSec(const Interaction *interaction,
 #ifdef __GENIE_LOW_LEVEL_MESG_ENABLED__
   LOG("DISPXSec", pNOTICE)
     << "DIS d2xsec/dxdy terms:\n"
-    << "  Q2      = " << interaction->Kine().Q2() << "\n"
+    << "  Q2      = " << Q2 << "\n"
     << "  x       = " << x << "\n"
     << "  y       = " << y << "\n"
     << "  E       = " << E << "\n"

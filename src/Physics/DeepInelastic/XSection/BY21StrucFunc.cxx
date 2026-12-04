@@ -163,7 +163,7 @@ double BY21StrucFunc::ScalingVar(const Interaction * interaction, double Mf ) co
   LOG("BodekYang", pDEBUG) << "Q2 at scaling var calculation = " << myQ2;
 #endif
 
-  double a  = TMath::Power( 2 * interaction->InitState().GetTgtP4()->M() * x, 2 ) / myQ2;
+  double a  = TMath::Power( 2 * interaction->InitState().Tgt().HitNucMass() * x, 2 ) / myQ2;
   // target can be off shell
   double Mf2 = TMath::Power( Mf, 2 ) ; // Accounts for slow rescaling
   double xw =  2*x*(myQ2+Mf2+fB) / (myQ2*(1.+TMath::Sqrt(1+a)) + 2*fA*x);

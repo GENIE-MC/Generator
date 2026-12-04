@@ -162,12 +162,12 @@ void MakePlots(void) {
       TH2D *hF5 = new TH2D("F5", "F5;x;Q^{2} [GeV^{2}]", n, x_arr, n, Q2_arr);
 
       TH2D *hXSec =
-          new TH2D("dsigma", "d^2#sigma/dxdQ2;x;Q^{2} [10^{-38}cm^{2}GeV^{2}]",
+          new TH2D("dsigma", "d^2#sigma/dxdQ2;x;Q^{2} [cm^{2}GeV^{2}]",
                    n, x_arr, n, Q2_arr);
 
       TH1D *hdsdx =
           new TH1D("dsigmadx",
-                   "Differential cross section;x; d#sigma/dx [10^{-38}cm^{2}]",
+                   "Differential cross section;x; d#sigma/dx [cm^{2}]",
                    n, x_arr);
 
       for (unsigned int nx = 0; nx < n; nx++) {
@@ -202,27 +202,24 @@ void MakePlots(void) {
 
           interaction->KinePtr()->SetW(W);
           interaction->KinePtr()->Sety(y);
-
+          if (!std::isfinite(y) || !std::isfinite(W) || y <= 0. || y >= 1. ||
+              W < kNeutronMass + kPionMass) {
+              delete interaction;
+            continue;
+          }
           sf.Calculate(interaction);
-
           const double F1 = sf.F1();
           const double F2 = sf.F2();
           const double F3 = sf.F3();
           const double F4 = sf.F4();
           const double F5 = sf.F5();
 
-          
-
           hF1->Fill(x, Q2, F1);
           hF2->Fill(x, Q2, F2);
           hF3->Fill(x, Q2, F3);
           hF4->Fill(x, Q2, F4);
           hF5->Fill(x, Q2, F5);
-          if (!std::isfinite(y) || !std::isfinite(W) || y <= 0. || y >= 1. ||
-              W < kNeutronMass + kPionMass) {
-              delete interaction;
-            continue;
-          }
+
           double R = 1;
           if (includeHadSup) {
             TH1D *mprob = fHadronizationModel->MultiplicityProb(
@@ -307,7 +304,6 @@ double XSec(const Interaction *interaction, const DISStructureFunc *fDISSF) {
 
   double xsec = front_factor * (term1 + term2 + term3 + term4 + term5) *
                 kinematics::Jacobian(interaction, kPSxyfE, kPSxQ2fE)
-                // * kinematics::Jacobian(interaction, kPSxQ2fE, kPSlog10xlog10Q2fE) 
                 / units::cm2;
   const Target &targ = init_state.Tgt();
   int nucpdgc = targ.HitNucPdg();
@@ -382,23 +378,17 @@ void GetCommandLineArgs(int argc, char **argv) {
   }
   if (!parser.OptionExists("Q2") && !parser.OptionExists('x') &&
       parser.OptionExists('e')) {
-
-    Range1D_t WLim = (interac == "EM")
-                         ? kinematics::electromagnetic::InelWLim(
-                               e, kElectronMass, kNucleonMass)
-                         : kinematics::InelWLim(
-                               e, kNucleonMass,
-                               PDGLibrary::Instance()
-                                   ->Find(pdg::Neutrino2ChargedLepton(probe))
-                                   ->Mass());
-    Range1D_t Q2Lim = (interac == "EM")
-                          ? kinematics::electromagnetic::InelQ2Lim(
-                                e, kElectronMass, kNucleonMass)
-                          : kinematics::InelQ2Lim(
-                                e, kNucleonMass,
-                                PDGLibrary::Instance()
-                                    ->Find(pdg::Neutrino2ChargedLepton(probe))
-                                    ->Mass());
+    Interaction *interaction = nullptr;
+    if (interac == "CC") {
+      interaction = Interaction::DISCC(target, kPdgProton, probe, e);
+    } else if (interac == "NC") {
+      interaction = Interaction::DISNC(target, kPdgProton, probe, e);
+    } else if (interac == "EM") {
+      interaction = Interaction::DISEM(target, kPdgProton, probe, e);
+    }
+    const KPhaseSpace & kps = interaction->PhaseSpace();
+    Range1D_t WLim  = kps.WLim();
+    Range1D_t Q2Lim = kps.Q2Lim();
     Q2range = {Q2Lim.min, Q2Lim.max};
     xRange = {
         std::max(Q2Lim.min / (WLim.max * WLim.max -
@@ -412,7 +402,7 @@ void GetCommandLineArgs(int argc, char **argv) {
         << "Q2 was not set and x was not set. I will calculate the "
            "structure functions for the whole kinematic phasespace: x = ("
         << xRange.first << ", " << xRange.second << "), Q2 = (" << Q2range.first
-        << ", " << Q2range.second << ")";
+        << ", " << Q2range.second << "), W = (" << WLim.min << ", " << WLim.max << ")";
   }
 }
 
