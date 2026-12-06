@@ -183,6 +183,17 @@ int main(int argc, char ** argv)
   // Get the specified INTRANUKE model
   const EventRecordVisitorI * intranuke = GetIntranuke();
 
+  // The INCL++ cascade ends with an excited nuclear remnant: a second step de-excites it
+  const EventRecordVisitorI * deexciter = 0;
+#ifdef __GENIE_INCL_ENABLED__
+  if ( gOptMode.compare("HINCL") == 0 ) {
+    AlgFactory * algf = AlgFactory::Instance();
+    deexciter = dynamic_cast<const EventRecordVisitorI *> (
+        algf->GetAlgorithm("genie::NuclearDeExciter","Default"));
+    assert(deexciter);
+  }
+#endif
+
   // Initialize an Ntuple Writer to save GHEP records into a ROOT tree
   NtpWriter ntpw(kNFGHEP, gOptRunNu, gOptRanSeed);
   ntpw.CustomizeFilenamePrefix(gOptEvFilePrefix);
@@ -207,6 +218,7 @@ int main(int argc, char ** argv)
 
       // generate full h+A event
       intranuke->ProcessEventRecord(evrec);
+      if(deexciter) deexciter->ProcessEventRecord(evrec);
 
       // print generated events
       LOG("gevgen_hadron", pNOTICE ) << *evrec;

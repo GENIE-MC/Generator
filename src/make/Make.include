@@ -173,21 +173,27 @@ endif
 
 INCL_LIBRARIES =
 INCL_INCLUDES  =
+INCLXXDEEX_LIBRARIES =
+INCLXXDEEX_INCLUDES  =
 
 ifeq ($(strip $(GOPT_ENABLE_INCL)),YES)
 
 # INCL++ is the one shipped inside Geant4. Its headers are Geant4's and must be compiled
 # exactly as Geant4 compiled them: none of the switches of an INCL++ built on its own
 # (INCL_ROOT_USE, INCL_DEEXCITATION_*, ...) may be defined, they change the layout of
-# G4INCL::Config. The INCL++ de-excitation codes come from the INCLXXDeEx external.
+# G4INCL::Config.
 INCL_G4CONFIG  := $(GOPT_WITH_GEANT4_LIB)/../bin/geant4-config
 INCL_G4CFLAGS  := $(shell $(INCL_G4CONFIG) --cflags-without-gui )
-INCL_INCLUDES  := $(shell $(GOPT_WITH_INCL_DEEX)/bin/inclxx-deex-config --cflags ) $(filter -I%,$(INCL_G4CFLAGS))
+INCL_INCLUDES  := $(filter -I%,$(INCL_G4CFLAGS))
 INCL_DFLAGS    := $(filter -D%,$(INCL_G4CFLAGS))
 # geant4-config lists every Geant4 library; --as-needed keeps only the ones actually used
 # (the one holding INCL++, particles, global, CLHEP) as dependencies of the GENIE libraries.
-INCL_LIBRARIES := $(shell $(GOPT_WITH_INCL_DEEX)/bin/inclxx-deex-config --libs ) \
-                  -Wl,--as-needed $(shell $(INCL_G4CONFIG) --libs-without-gui ) -Wl,--no-as-needed
+INCL_LIBRARIES := -Wl,--as-needed $(shell $(INCL_G4CONFIG) --libs-without-gui ) -Wl,--no-as-needed
+
+# The de-excitation codes (ABLA++, ABLA07, GEMINI++, SMM, Fermi break-up) come from the
+# INCLXXDeEx external. Only Physics/NuclearDeExcitation is built against it.
+INCLXXDEEX_INCLUDES  := $(shell $(GOPT_WITH_INCL_DEEX)/bin/inclxx-deex-config --cflags )
+INCLXXDEEX_LIBRARIES := $(shell $(GOPT_WITH_INCL_DEEX)/bin/inclxx-deex-config --libs )
 
 endif
 

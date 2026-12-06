@@ -75,7 +75,6 @@ private:
 
   // const SecondNucleonEmissionI *  fSecondEmitter ; 
 
-  std::string expandEnvironmentPath(const std::string& path);
 
   // this flag only used for QEL XSec calculation;
   mutable bool flag_isRadius = false;

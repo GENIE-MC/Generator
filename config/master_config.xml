@@ -16,6 +16,7 @@
    <config alg="genie::UnstableParticleDecayer">         UnstableParticleDecayer.xml         </config>
    <config alg="genie::PauliBlocker">                    PauliBlocker.xml                    </config>
    <config alg="genie::NucDeExcitationSim">              NucDeExcitationSim.xml              </config>
+   <config alg="genie::NuclearDeExciter">                NuclearDeExciter.xml                </config>
    <config alg="genie::NucBindEnergyAggregator">         NucBindEnergyAggregator.xml         </config>
    <config alg="genie::InitialStateAppender">            InitialStateAppender.xml            </config>
    <config alg="genie::VertexGenerator">                 VertexGenerator.xml                 </config>

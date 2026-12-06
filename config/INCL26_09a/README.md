@@ -31,7 +31,10 @@ common ancestor).
  - **GENIE nuclear de-excitation photons OFF** — `genie::NucDeExcitationSim` is removed from every
    event-generation thread and its config file dropped from the tune (2026-08-25; on 2026-08-24 it was
    first disabled via `DoCarbon` = `DoArgon` = false, but stock GENIE always de-excites O16, so removal
-   is the complete fix). Nuclear de-excitation after the cascade is left entirely to INCL's ABLAXX.
+   is the complete fix). Nuclear de-excitation after the cascade is left entirely to ABLA++
+   (`ABLAXX`), run by `genie::NuclearDeExciter/Default`: the INCL cascade ends with the excited
+   remnant, and that module, the step right after `genie::HadronTransporter/Default` in every
+   thread, de-excites it. The code is chosen in `config/NuclearDeExciter.xml`.
 
 ## Files changed relative to AR23_20i
 

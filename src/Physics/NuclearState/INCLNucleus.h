@@ -51,9 +51,6 @@
 #include "G4INCLRootFinder.hh"
 #include "G4INCLParticleTable.hh"
 
-// The INCL++ de-excitation codes come from the INCLXXDeEx external
-#include "INCLXXDeEx/DeExcitation.hh"
-
 
 namespace genie {
 
@@ -81,24 +78,34 @@ namespace genie {
       std::shared_ptr<G4INCL::Cluster>  getHitNNCluster();
       double getMaxUniverseRadius() {return maxUniverseRadius_;}
 
+      //============================================================
+      // Hand-over from the cascade (genie::INCLCascadeIntranuke) to the de-excitation of the
+      // remnant (genie::NuclearDeExciter), which is the next step of the event. The event
+      // record cannot carry all a de-excitation code needs (the spin of the remnant, its
+      // excitation energy as INCL++ computed it, A, Z and S of a nucleus GENIE has no particle
+      // for), so the cascade leaves the event block of INCL++ here.
+      struct CascadeResult {
+        G4INCL::EventInfo info;   ///< event block of INCL++ at the end of the cascade
+        int remnantIndex;         ///< record index of the remnant before de-excitation; -1: nothing to de-excite
+        int minRemnantSize;       ///< de-excitation products with more nucleons are nuclear remnants
+      };
+      /// Called by the cascade at the end of an event it has processed.
+      void setCascadeResult(const G4INCL::EventInfo & info, int remnantIndex, int minRemnantSize);
+      /// Called by the de-excitation module when it has used the result, and by the cascade
+      /// at the start of an event.
+      void clearCascadeResult() { hasCascadeResult_ = false; }
+      bool hasCascadeResult() const { return hasCascadeResult_; }
+      CascadeResult & getCascadeResult() { return cascadeResult_; }
+
 
       // void setHitParticle(const int pdg, TVector3 &posi);
       void setHitNNCluster(const int pdg1, const int pdg2, TVector3 &posi);
 
       // set INCL configurations
       void setINCLXXDataFilePath(std::string str){ INCLXXDataFilePath_ = str; }
-      void setABLAXXDataFilePath(std::string str){ ablaxxDataFilePath_ = str; }
-      void setABLA07DataFilePath(std::string str){ abla07DataFilePath_ = str; }
-      void setGEMINIXXDataFilePath(std::string str){ geminixxDataFilePath_ = str; }
-      // The INCL++ inside Geant4 is built without de-excitation: its G4INCL::DeExcitationType
-      // only knows "none" and its Config has no de-excitation settings. The code is therefore
-      // chosen by name ("ABLAXX", "ABLA07", "GEMINIXX") and run through the INCLXXDeEx external.
-      void setDeExcitationModel(const std::string & name);
       // Geant4's Config has no setter for the Pauli type: install the blocker asked for in the
       // GENIE configuration directly (to be called after every G4INCL::Pauli::initialize).
       void installPauliBlocker();
-      inclxxdeex::Model getDeExcitationModel() const { return deExcitationModel_; }
-      const inclxxdeex::Settings & getDeExcitationSettings() const { return deExcitationSettings_; }
       void setPotentialType(G4INCL::PotentialType type) { potentialType_ = type; }
       void setPauliType(G4INCL::PauliType type) { pauliType_ = type; }
 
@@ -160,12 +167,10 @@ namespace genie {
       double hadronizationTime_;
 
       std::string INCLXXDataFilePath_;
-      std::string abla07DataFilePath_;
-      std::string ablaxxDataFilePath_;
-      std::string geminixxDataFilePath_;
 
-      inclxxdeex::Model    deExcitationModel_ = inclxxdeex::Model::None;
-      inclxxdeex::Settings deExcitationSettings_;
+      CascadeResult cascadeResult_;
+      bool hasCascadeResult_ = false;
+
       G4INCL::PotentialType potentialType_;
       G4INCL::PauliType pauliType_;
 

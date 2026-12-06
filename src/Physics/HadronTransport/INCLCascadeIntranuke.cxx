@@ -40,9 +40,7 @@
 #include "Framework/ParticleData/PDGCodes.h"
 #include "Framework/ParticleData/PDGLibrary.h"
 #include "Physics/NuclearState/NucleusGenI.h"
-
-// The de-excitation codes are reached through the INCLXXDeEx external (header included by
-// INCLNucleus.h).
+#include "Physics/NuclearState/INCLUtils.h"
 
 // --------------------------------------Include for GENIE---------------------
 // GENIE
@@ -111,35 +109,6 @@ void INCLCascadeIntranuke::LoadConfig(void)
 }
 
 //______________________________________________________________________________
-// a helper function to add final state from INCL hadron nucleus scattering to GENIE GHEP Event Record.
-void INCLCascadeIntranuke::AddINCLParticle(int i, G4INCL::EventInfo &result, GHepRecord * evrec, int first_mother, int second_mother) const {
-  double EKin  = result.EKin[i];
-  double px  = result.px[i];
-  double py  = result.py[i];
-  double pz  = result.pz[i];
-  int pdg = result.PDGCode[i];
-  //short origin = result.origin[i];
-  double mass = ((px*px + py*py + pz*pz) - EKin * EKin) / (2.0 * EKin);
-  double E = EKin + mass;
-
-  TLorentzVector p4(px* units::MeV / units::GeV,
-      py * units::MeV / units::GeV, 
-      pz * units::MeV / units::GeV, 
-      E * units::MeV / units::GeV);
-  TLorentzVector x4(0,0,0,0);
-  if(pdg > 1000){
-    if(pdg != 2212 && pdg != 2112 && pdg != 3122){
-      int S = pdg / 1000000;
-      int pdg_no_s = pdg % 1000000;
-      int A = pdg_no_s % 1000;
-      int Z = pdg_no_s / 1000;
-      pdg = genie::pdg::IonPdgCode( A , Z, S, 0);
-      pdg = this->INCLPDG_to_GHEPPDG(pdg, A, Z, S);
-    }
-  }
-  evrec->AddParticle(pdg, kIStStableFinalState, first_mother, second_mother, -1, -1, p4, x4);
-}
-//______________________________________________________________________________
 int INCLCascadeIntranuke::doCascade(GHepRecord * evrec) const {
 
   // do hadron nucleus cascade 
@@ -177,7 +146,7 @@ int INCLCascadeIntranuke::doCascade(GHepRecord * evrec) const {
     int n_outgoing = 0;
     // add INCL final states from cascade to GHEP Event Record
     for(int i=0; i<result.nParticles; ++i) {
-      INCLCascadeIntranuke::AddINCLParticle(i, result, evrec, 0, 1);
+      utils::incl::AddParticle(i, result, evrec, 0, 1);
       n_outgoing++;
     }
 
@@ -209,27 +178,9 @@ int INCLCascadeIntranuke::doCascade(GHepRecord * evrec) const {
     TLorentzVector p4posi(0,0,0,0);
     evrec->AddParticle(PreDeExPDG, kIStPreDeExNuclearRemnant, 1, -1, -1, -1, p4mom, p4posi);
 
-    // running de-excitation model
-
-    // The INCL++ de-excitation codes, through the INCLXXDeEx external.
-    // One object per event: the codes read the target from the Config when built.
-    if(incl_nucleus->getDeExcitationModel() == inclxxdeex::Model::None){
-      LOG("INCLCascadeIntranuke", pERROR) << "No set up for de-excitation after INCL FSI!!!";
-      exit(1);
-    }
-    {
-      inclxxdeex::DeExcitation theDeExcitation(incl_nucleus->getDeExcitationModel(), *theConfig,
-                                               incl_nucleus->getDeExcitationSettings());
-      theDeExcitation.deExcite(&result);
-    }
-
-    // add final states from de-excitation to GHEP Event Record
-    for(int i=n_outgoing; i<result.nParticles; ++i) {
-      INCLCascadeIntranuke::AddINCLParticle(i, result, evrec, n_outgoing + 2);
-      if(result.A[i] > minRemnantSize){
-        evrec->Particle(evrec->GetEntries() - 1)->SetStatus(kIStFinalStateNuclearRemnant);
-      }
-    }
+    // The cascade ends here. The remnant is de-excited by the next step of the event,
+    // genie::NuclearDeExciter, which gets the event block of INCL++ through INCLNucleus.
+    incl_nucleus->setCascadeResult(result, n_outgoing + 2, minRemnantSize);
   }
   return 0;
 }
@@ -237,6 +188,21 @@ int INCLCascadeIntranuke::doCascade(GHepRecord * evrec) const {
 
 void INCLCascadeIntranuke::ProcessEventRecord(GHepRecord * evrec)  const {
   LOG("INCLCascadeIntranuke", pINFO) << "Start with this event";
+
+  // The cascade hands its result to genie::NuclearDeExciter, which de-excites the remnant
+  // and clears the result. One that is still there was never used.
+  INCLNucleus * handover = INCLNucleus::Instance();
+  if(handover->hasCascadeResult()){
+    static bool warned = false;
+    if(!warned){
+      LOG("INCLCascadeIntranuke", pWARN)
+        << "The nuclear remnant of the previous event was left excited: no genie::NuclearDeExciter"
+        << " step followed the cascade. Put it right after genie::HadronTransporter in the event"
+        << " generation thread. (This message is printed once.)";
+      warned = true;
+    }
+    handover->clearCascadeResult();
+  }
 
   fGMode = evrec->EventGenerationMode();
   if(fGMode == kGMdHadronNucleus || fGMode == kGMdPhotonNucleus){
@@ -345,6 +311,7 @@ void INCLCascadeIntranuke::ProcessEventRecord(GHepRecord * evrec)  const {
     // decayMe() phase-space decayed the target remnant (Z==0 or N==0): the pre-de-excitation
     // entry and every nucleon are already in the record; nothing is left to de-excite.
     LOG("INCLCascadeIntranuke", pINFO) << "Target remnant fully decayed by decayMe(); skipping the remnant/de-excitation block";
+    incl_nucleus->setCascadeResult(theEventInfo, -1, minRemnantSize);
   }
   else{
   // Get the 4-momentum of excited remnant
@@ -378,72 +345,11 @@ void INCLCascadeIntranuke::ProcessEventRecord(GHepRecord * evrec)  const {
   evrec->AddParticle(PreDeExPDG, kIStPreDeExNuclearRemnant, rem_mom_id, -1, -1, -1, p4ex, p4posi);
 
 
-  // processing the deexcitation
-  // The INCL++ de-excitation codes, through the INCLXXDeEx external.
-  // One object per event: the codes read the target from the Config when built.
-  if(incl_nucleus->getDeExcitationModel() == inclxxdeex::Model::None){
-    LOG("INCLCascadeIntranuke", pERROR) << "No set up for de-excitation after INCL FSI!!!";
-    exit(1);
-  }
-  {
-    inclxxdeex::DeExcitation theDeExcitation(incl_nucleus->getDeExcitationModel(), *theConfig,
-                                             incl_nucleus->getDeExcitationSettings());
-    theDeExcitation.deExcite(&theEventInfo);
-  }
-
-  // particle from de-excitation
-  const int remnant_id = evrec->GetEntries() - 1;
-  if(theEventInfo.nParticles > n_outgoing){
-    for(int i = n_outgoing; i < theEventInfo.nParticles; i++){
-      LOG("INCLCascadeIntranuke", pDEBUG) << "Final State Particles INCL PDG: " << theEventInfo.PDGCode[i];
-      int depdg = this->INCLPDG_to_GHEPPDG(theEventInfo.PDGCode[i], theEventInfo.A[i], theEventInfo.Z[i], theEventInfo.S[i]);
-      LOG("INCLCascadeIntranuke", pDEBUG) << "Final State Particles GENIE PDG: " << depdg;
-      TParticlePDG * p = PDGLibrary::Instance()->Find(depdg);
-
-      double p2 = theEventInfo.px[i]*theEventInfo.px[i]
-        + theEventInfo.py[i]*theEventInfo.py[i]
-        + theEventInfo.pz[i]*theEventInfo.pz[i];
-      double EKin = theEventInfo.EKin[i];
-      double mass = (p2 - EKin*EKin) / (2.0 * EKin);
-
-      double M = p->Mass();
-      if(std::fabs(mass * units::MeV / units::GeV - M) > 0.05){
-        LOG("INCLCascadeIntranuke", pERROR) << " particle from de-excitation is unphysical for (" << depdg << "), mass = " << mass/1000. << "(" << M <<")"; 
-      }
-      double E = (EKin + mass) * units::MeV / units::GeV;
-      TLorentzVector p4de(theEventInfo.px[i] * units::MeV / units::GeV,
-          theEventInfo.py[i] * units::MeV / units::GeV,
-          theEventInfo.pz[i] * units::MeV / units::GeV, 
-          E);
-
-      EGHepStatus ptype;
-      if(theEventInfo.A[i] > minRemnantSize){
-        ptype = kIStFinalStateNuclearRemnant;
-      } else {
-        ptype = kIStStableFinalState;
-      }
-      evrec->AddParticle(depdg, ptype, remnant_id, -1, -1, -1, p4de, TLorentzVector(0,0,0,0));
-    }
-  }
-  else{
-    int rem_pdg = genie::pdg::IonPdgCode( incl_target->getA(),
-        incl_target->getZ(),
-        std::abs(incl_target->getS()),
-        0 );
-    TParticlePDG * p = PDGLibrary::Instance()->Find(rem_pdg);
-    double M = p->Mass();
-    Rem_E = sqrt(Rem_p2/1000000. + M*M);
-    TLorentzVector p4rem(Rem_px, Rem_py, Rem_pz, Rem_E);
-    evrec->AddParticle(rem_pdg, kIStFinalStateNuclearRemnant, remnant_id, -1, -1, -1, p4rem, TLorentzVector(0,0,0,0));
-  }
+  // The cascade ends here. The remnant is de-excited by the next step of the event,
+  // genie::NuclearDeExciter, which gets the event block of INCL++ through INCLNucleus.
+  incl_nucleus->setCascadeResult(theEventInfo, evrec->GetEntries() - 1, minRemnantSize);
   } // end if(!fRemnantFullyDecayed)
 
-  // check the baryon number conservation
-  // FIXME: we don't consider any beyond SM in INCL FSI
-  bool is_conservation = this->BaryonNumberConservation(evrec);
-  if(!is_conservation){
-    exit(1);
-  }
   LOG("INCLCascadeIntranuke", pINFO) << "Done with this event";
 }
 
@@ -654,33 +560,6 @@ void INCLCascadeIntranuke::rescaleOutgoingForRecoil() const {
   }
 }
 
-int INCLCascadeIntranuke::INCLPDG_to_GHEPPDG(int pdg, int A, int Z, int S) const{
-  // Convert the INCL pdg id to GHep pdg id
-  TDatabasePDG * fDatabasePDG = TDatabasePDG::Instance();
-  TParticlePDG * p = fDatabasePDG->GetParticle(pdg);
-  // pdg code is not in the data base
-  if(!p){     
-    // It is a nucleus, using A, Z, S to construct the nucleus ID.
-    if(A != 0){  
-      int ion_pdg =  genie::pdg::IonPdgCode( A , Z, std::abs(S), 0 );
-      TParticlePDG *ion = fDatabasePDG->GetParticle(ion_pdg);
-      // the hyper-nuclei is not in the database, add a temp one 
-      if(S != 0 && !ion){ 
-        PDGLibrary *pdg_library = PDGLibrary::Instance();
-        pdg_library->AddHypernucleus(ion_pdg);
-      }
-      return ion_pdg;
-    }
-    else{
-      LOG("INCLCascadeIntranuke", pERROR) << "Particle is not identified: pdg = " << pdg << "; A, Z, S => " 
-        << A << " " << Z << " " << S;
-      exit(1);
-    }
-  }
-  else{ // find the pdg code in database, return it.
-    return pdg;
-  }
-}
 
 
 
@@ -813,51 +692,6 @@ void INCLCascadeIntranuke::DecayResonance(GHepRecord *evrec) const{
   }
 }
 
-bool INCLCascadeIntranuke::BaryonNumberConservation(GHepRecord *evrec) const {
-  int final_C = 0, final_A = 0;
-  Target *tgt = evrec->Summary()->InitStatePtr()->TgtPtr();
-  // GHepParticle::Charge() is in |e|/3 (TParticlePDG convention), Target::Charge() in +e
-  int inital_C = evrec->Probe()->Charge()/3. + tgt->Charge();
-  int target_A = tgt->A();
-  LOG("INCLCascadeIntranuke", pINFO) << "Inital states charge and A: " << inital_C << " " << target_A;
-  TObjArrayIter piter(evrec);
-  GHepParticle * p = nullptr;
-  while ( (p = (GHepParticle *) piter.Next() ) ) {
-    // the code of the particles in primary neutrino interaction
-    std::string particle_class = std::string(PDGLibrary::Instance()->Find(p->Pdg())->ParticleClass());
-    if(p->Status() == kIStStableFinalState || p->Status() == kIStFinalStateNuclearRemnant){
-      if(genie::pdg::IsNeutronOrProton(p->Pdg())){
-        final_A++;
-      }
-      else if(genie::pdg::IsBaryonResonance(p->Pdg())){
-        final_A++;
-      }
-      else if(particle_class.find("Baryon") != std::string::npos){
-        if(p->Pdg() < 0){
-          final_A--;
-        }
-        else{
-          final_A++;
-        }
-      }
-      else if(genie::pdg::IsIon(p->Pdg())){
-        final_A+=p->A();
-      }
-      final_C += p->Charge()/3;
-      LOG("INCLCascadeIntranuke", pINFO) << "PDG and Charge: " << p->Pdg() << "  " << p->Charge() << "  " << p->A() << "  " << final_A << "  " << final_C;
-    }
-  }
-  LOG("INCLCascadeIntranuke", pINFO) << "Final states charge and A: " << final_C << " " << final_A;
-  if(inital_C != final_C || target_A != final_A){
-    evrec->Print(std::cout);
-    LOG("INCLCascadeIntranuke", pFATAL) << "Violating charge number and baryon number!";
-    LOG("INCLCascadeIntranuke", pFATAL) << "Inital states charge and A: " << inital_C << " " << target_A;
-    LOG("INCLCascadeIntranuke", pFATAL) << "Final states charge and A: " << final_C << " " << final_A;
-    exit(1);
-    return false;
-  }
-  return true;
-}
 
 #include "INCLPostCascade.icc"
 

@@ -7,13 +7,6 @@ Configurable Parameters:
 .............................................................................................................
 Name                          Type    Optional   Comment                                           Default
 inclxx-data-dir               string  yes        data files of INCL model                          ${INCLXX_DATA_DIR}/data
-inclxx-ablaxx-dir             string  yes        data files of ablaxx model                        ${INCLXX_DATA_DIR}/data
-inclxx-abla07-dir             string  yes        data files of abla07 model                        ${INCLXX_DATA_DIR}/data
-inclxx-geminixx-dir           string  yes        data files of geminixx model                      ${INCLXX_DATA_DIR}/data
-inclxx-de-excitation          string  yes        options for deexcitation model                    ABLA07
-                                                 - ABLA07
-                                                 - ABLAXX
-                                                 - GEMINIXX
 inclxx-potential              string  yes        options for potential energy                      IsospinEnergyPotential
                                                  - IsospinEnergyPotential 
                                                  - IsospinEnergySmoothPotential 
@@ -47,10 +40,6 @@ cluster-algorithm             string  yes        cluster-algorithm              
 <alg_conf>
   <param_set name="Default">
     <param type="string" name="inclxx-data-dir"    >   ${INCLXX_DATA_DIR}/data </param>
-    <param type="string" name="inclxx-ablaxx-dir"  >   ${INCLXX_DATA_DIR}/de-excitation/ablaxx/upstream/data/G4ABLA3.0/ </param>
-    <param type="string" name="inclxx-abla07-dir"  >   ${INCLXX_DATA_DIR}/de-excitation/abla07/upstream/tables/ </param>
-    <param type="string" name="inclxx-geminixx-dir">   ${INCLXX_DATA_DIR}/de-excitation/geminixx/upstream/ </param>
-    <param type="string" name="inclxx-de-excitation" > ABLAXX </param>
     <param type="string" name="inclxx-potential" > IsospinEnergyPotential </param>
     <param type="string" name="inclxx-pauli-block" > StrictStatisticalPauli </param>
     <param type="string" name="local-energy-BB" > first-collision </param>

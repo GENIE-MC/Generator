@@ -95,7 +95,6 @@
 #include "G4GenericIon.hh"
 #include "G4EnvironmentUtils.hh"   // G4FindDataDir
 #include "Randomize.hh"
-#include <stdexcept>
 
 
 using std::cout;
@@ -144,13 +143,6 @@ void INCLNucleus::configure(){
 
   theConfig_->init();
   theConfig_->setINCLXXDataFilePath(INCLXXDataFilePath_);
-  // Geant4's G4INCL::Config has no de-excitation members: these settings go to the INCLXXDeEx
-  // external. Everything not set here keeps the default of the INCL++ de-excitation codes
-  // (ABLA++ parameters, Fermi break-up limits).
-  deExcitationSettings_ = inclxxdeex::Settings();
-  deExcitationSettings_.ablaxxDataFilePath   = ablaxxDataFilePath_;
-  deExcitationSettings_.abla07DataFilePath   = abla07DataFilePath_;
-  deExcitationSettings_.geminixxDataFilePath = geminixxDataFilePath_;
   theConfig_->setPotentialType(potentialType_);
   // (Geant4's Config has no setter for the Pauli type: it is applied by installPauliBlocker() below)
   theConfig_->setLocalEnergyBBType(localEnergyTypeBB_);
@@ -220,26 +212,14 @@ void INCLNucleus::initGeant4(){
   const long seed = RandomGen::Instance()->GetSeed();
   G4Random::setTheSeed(seed);
   LOG("INCLNucleus", pNOTICE)
-    << "INCL++ from Geant4: particle tables constructed, Geant4 random engine seeded with the GENIE seed " << seed
-    << "; de-excitation through INCLXXDeEx " << inclxxdeex::version()
-    << " (INCL++ source: " << inclxxdeex::inclxxSourceId() << ")";
+    << "INCL++ from Geant4: particle tables constructed, Geant4 random engine seeded with the GENIE seed " << seed;
 }
 //____________________________________________________________________________
-void INCLNucleus::setDeExcitationModel(const std::string & name){
-  inclxxdeex::Model model = inclxxdeex::Model::None;
-  try {
-    model = inclxxdeex::modelFromName(name);
-  }
-  catch(const std::invalid_argument & e){
-    LOG("INCLNucleus", pFATAL) << e.what();
-    exit(1);
-  }
-  if(!inclxxdeex::isAvailable(model)){
-    LOG("INCLNucleus", pFATAL)
-      << "The de-excitation code " << name << " was not built into the INCLXXDeEx library in use";
-    exit(1);
-  }
-  deExcitationModel_ = model;
+void INCLNucleus::setCascadeResult(const G4INCL::EventInfo & info, int remnantIndex, int minRemnantSize){
+  cascadeResult_.info = info;
+  cascadeResult_.remnantIndex = remnantIndex;
+  cascadeResult_.minRemnantSize = minRemnantSize;
+  hasCascadeResult_ = true;
 }
 //____________________________________________________________________________
 void INCLNucleus::installPauliBlocker(){

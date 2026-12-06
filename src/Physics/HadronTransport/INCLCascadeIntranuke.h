@@ -43,7 +43,6 @@ namespace genie {
 
       bool IsInNucleus(const GHepParticle * p) const;
       int  doCascade(GHepRecord * event_rec) const;
-      void AddINCLParticle(int i, G4INCL::EventInfo &result, GHepRecord * event_rec, int first_mother = -1, int second_mother = -1) const;
 
       mutable int            fRemnA;         ///< remnant nucleus A
       mutable int            fRemnZ;         ///< remnant nucleus Z
@@ -67,8 +66,6 @@ namespace genie {
       void PreparePrimaryVertex(GHepRecord * event_rec) const;
       void DecayResonance(GHepRecord * event_rec) const;
 
-      bool BaryonNumberConservation(GHepRecord * event_rec) const;
-
       // INCL method
       void postCascade(G4INCL::FinalState * finalState) const;
       //void postCascadeEventRecord(GHepRecord * event_rec, G4INCL::FinalState * finalState, int pre, int post) const;
@@ -85,8 +82,8 @@ namespace genie {
       mutable double temfin;
       mutable int minRemnantSize;
       /// Set by decayMe() when the target remnant itself was phase-space decayed (Z==0 or N==0):
-      /// all its nucleons are already in the record, so ProcessEventRecord() skips the
-      /// remnant/de-excitation block. Reset at the start of every event.
+      /// all its nucleons are already in the record, so ProcessEventRecord() writes no remnant
+      /// and nothing is left to de-excite. Reset at the start of every event.
       mutable bool fRemnantFullyDecayed;
       std::unique_ptr<G4INCL::GENIECascadeAction> cascadeAction;
       std::shared_ptr<G4INCL::IAvatar> fillFinalState(GHepRecord * event_rec, G4INCL::FinalState * finalState, std::vector<G4INCL::GENIEParticleRecord> *eventRecord) const;
@@ -142,8 +139,6 @@ namespace genie {
        */
       bool decayMe(G4INCL::FinalState * finalState) const ;
 
-
-      int INCLPDG_to_GHEPPDG(int pdg, int A, int Z, int S) const;
 
       /// \brief Class to adjust remnant recoil
       class RecoilFunctor : public G4INCL::RootFunctor {

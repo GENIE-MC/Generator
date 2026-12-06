@@ -20,9 +20,7 @@
 
 #include "Framework/Conventions/GBuild.h"
 #ifdef __GENIE_INCL_ENABLED__
-#include <cstdlib>  // For getenv
 #include <string>
-#include <regex>
 
 #include <TLorentzVector.h>
 #include <TVector3.h>
@@ -54,6 +52,7 @@
 #include "Framework/Utils/KineUtils.h"
 #include "Physics/NuclearState/NuclearUtils.h"
 #include "Physics/NuclearState/INCLNucleus.h"
+#include "Physics/NuclearState/INCLUtils.h"
 
 using namespace genie;
 using namespace genie::constants;
@@ -443,48 +442,12 @@ void NucleusGenINCL::Configure(string config)
 void NucleusGenINCL::LoadConfig(void)
 {
 
+  // The de-excitation of the remnant the cascade leaves is a step of its own,
+  // genie::NuclearDeExciter, with its own configuration.
   std::string inclxxpath;
   GetParamDef( "inclxx-data-dir", inclxxpath, std::string(""));
-  LOG("NucleusGenINCL", pINFO) << this->expandEnvironmentPath(inclxxpath);
+  LOG("NucleusGenINCL", pINFO) << utils::incl::ExpandEnvironmentPath(inclxxpath);
 
-  std::string ablaxxpath;
-  GetParamDef( "inclxx-ablaxx-dir", ablaxxpath, std::string(""));
-  LOG("NucleusGenINCL", pINFO) << this->expandEnvironmentPath(ablaxxpath);
-
-  std::string abla07path;
-  GetParamDef( "inclxx-abla07-dir", abla07path, std::string(""));
-  LOG("NucleusGenINCL", pINFO) << this->expandEnvironmentPath(abla07path);
-
-  std::string geminixxpath;
-  GetParamDef( "inclxx-geminixx-dir", geminixxpath, std::string(""));
-  LOG("NucleusGenINCL", pINFO) << this->expandEnvironmentPath(geminixxpath);
-
-  std::string deExType;
-  // The INCL++ inside Geant4 is built without de-excitation: its G4INCL::DeExcitationType has
-  // no ABLA07 / ABLAXX / GEMINIXX enumerators. The code is identified by its name instead and
-  // run through the INCLXXDeEx external (see INCLNucleus::setDeExcitationModel).
-  const std::string kDeExABLA07 = "ABLA07", kDeExABLAXX = "ABLAXX", kDeExGEMINIXX = "GEMINIXX";
-  std::string deExcitationType = kDeExABLA07;
-  GetParamDef( "inclxx-de-excitation", deExType, std::string(""));
-  LOG("NucleusGenINCL", pINFO) << "inclxx-de-excitation : " << deExType;
-  if(!deExType.compare("ABLA07")){
-    deExcitationType = kDeExABLA07;
-  } else if(!deExType.compare("ABLAXX")) {
-    deExcitationType = kDeExABLAXX;
-  } else if(!deExType.compare("GEMINIXX")) {
-    deExcitationType = kDeExGEMINIXX;
-  } else {
-    std::stringstream ss;
-    ss<< "########################################################\n"
-      << "###              WARNING WARNING WARNING             ###\n"
-      << "###                                                  ###\n"
-      << "### You are running the code without any coupling to ###\n"
-      << "###              a de-excitation model!              ###\n"
-      << "###    Results will be INCOMPLETE and UNPHYSICAL!    ###\n"
-      << "###    Are you sure this is what you want to do?     ###\n"
-      << "########################################################\n";
-    LOG("NucleusGenINCL", pWARN) << '\n' << ss.str();
-  }
   G4INCL::PotentialType potentialType = G4INCL::IsospinEnergyPotential;
   std::string potentialType_str;
   GetParamDef( "inclxx-potential", potentialType_str, std::string(""));
@@ -574,11 +537,7 @@ void NucleusGenINCL::LoadConfig(void)
   }
 
   INCLNucleus *incl_nucleus = INCLNucleus::Instance();
-  incl_nucleus->setINCLXXDataFilePath(this->expandEnvironmentPath(inclxxpath));
-  incl_nucleus->setABLAXXDataFilePath(this->expandEnvironmentPath(ablaxxpath));
-  incl_nucleus->setABLA07DataFilePath(this->expandEnvironmentPath(abla07path));
-  incl_nucleus->setGEMINIXXDataFilePath(this->expandEnvironmentPath(geminixxpath));
-  incl_nucleus->setDeExcitationModel(deExcitationType);
+  incl_nucleus->setINCLXXDataFilePath(utils::incl::ExpandEnvironmentPath(inclxxpath));
   incl_nucleus->setPotentialType(potentialType);
   incl_nucleus->setPauliType(pauliType);
 
@@ -592,28 +551,5 @@ void NucleusGenINCL::LoadConfig(void)
   incl_nucleus->configure();
 }
 //____________________________________________________________________________
-
-std::string NucleusGenINCL::expandEnvironmentPath(const std::string& path){
-  std::regex env_var_pattern(R"(\$\{([^}]+)\})"); // Regex to match $VAR_NAME
-  std::smatch match;
-
-  std::string expanded_path = path;
-
-  while (std::regex_search(expanded_path, match, env_var_pattern)) {
-    std::string env_var = match[1].str(); // Extract variable name
-    const char* env_value = std::getenv(env_var.c_str());
-
-    if (env_value) {
-      expanded_path.replace(match.position(0), match.length(0), env_value);
-    } else {
-      LOG("NucleusGenINCL", pERROR) << "Warning: Environment variable " << env_var << " is not set!";
-      expanded_path.replace(match.position(0), match.length(0), ""); // Remove unresolved variables
-    }
-  }
-
-  return expanded_path;
-}
-
-
 
 #endif // end  __GENIE_INCL_ENABLED__
