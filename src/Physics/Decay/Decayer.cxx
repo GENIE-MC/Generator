@@ -25,7 +25,6 @@
 #include "Physics/Decay/Decayer.h"
 
 #ifdef __GENIE_INCL_ENABLED__
-#include "G4INCLParticleSpecies.hh"
 #include "Framework/ParticleData/PDGUtils.h"  
 #endif
 
@@ -35,12 +34,11 @@ using std::ostringstream;
 
 using namespace genie;
 
-#ifdef __GENIE_INCL_GEANT4_ENABLED__
+#ifdef __GENIE_INCL_ENABLED__
 //___________________________________________________________________________
 // Can INCL++ propagate a particle with this PDG code?
-// With INCL++ standalone the question is asked through G4INCL::ParticleSpecies(int pdg), a
-// constructor added by the GENIE fork of INCL++; the INCL++ inside Geant4 does not have it.
-// This is the same list of codes as in that constructor.
+// These are the PDG codes of the particle types of INCL++ (G4INCL::ParticleType); nuclei and
+// anti-nuclei are its Composite and antiComposite types.
 static bool INCLKnowsPdgCode(int pdg)
 {
   switch(pdg) {
@@ -147,12 +145,7 @@ bool Decayer::IsUnstable(int pdg_code) const
       //                              -> force-decay before INCL.
       //   3. Fundamental particle (|pdg|<100), ion, or user-disabled
       //                              -> leave alone.
-#ifdef __GENIE_INCL_GEANT4_ENABLED__
       bool incl_can_propagate  = INCLKnowsPdgCode(pdg_code);
-#else
-      G4INCL::ParticleSpecies pSpec(pdg_code);
-      bool incl_can_propagate  = (pSpec.theType != G4INCL::UnknownParticle);
-#endif
       bool is_fundamental      = std::abs(pdg_code) < 100;  // leptons, gauge bosons, etc.
       bool is_ion              = pdg::IsIon(pdg_code);
       bool user_disabled_decay = fParticlesNotToDecay.ExistsInPDGCodeList(pdg_code);

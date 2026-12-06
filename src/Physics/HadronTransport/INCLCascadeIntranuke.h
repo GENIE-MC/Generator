@@ -17,7 +17,6 @@ using std::string;
 namespace G4INCL {
   class Config;
   class INCL;
-  class IDeExcitation;
 }
 
 namespace genie {

@@ -18,10 +18,6 @@
 #include "G4INCLCascade.hh"
 #include "G4INCLConfigEnums.hh"
 #include "G4INCLParticle.hh"
-#ifndef __GENIE_INCL_GEANT4_ENABLED__
-// signal handler (for Linux and GCC); INCL++ standalone only
-#include "G4INCLSignalHandling.hh"
-#endif
 
 
 #include "G4INCLPauliBlocking.hh"
@@ -45,33 +41,8 @@
 #include "Framework/ParticleData/PDGLibrary.h"
 #include "Physics/NuclearState/NucleusGenI.h"
 
-// With INCL++ from Geant4 (__GENIE_INCL_GEANT4_ENABLED__) the de-excitation codes are reached
-// through the INCLXXDeEx external (header included by INCLNucleus.h); the INCL++ standalone
-// interface classes below do not exist there.
-#ifndef __GENIE_INCL_GEANT4_ENABLED__
-// Generic de-excitation interface
-#include "G4INCLIDeExcitation.hh"
-#endif
-
-// ABLA v3p de-excitation
-#ifdef INCL_DEEXCITATION_ABLAXX
-#include "G4INCLAblaInterface.hh"
-#endif
-
-// ABLA07 de-excitation
-#ifdef INCL_DEEXCITATION_ABLA07
-#include "G4INCLAbla07Interface.hh"
-#endif
-
-// SMM de-excitation
-#ifdef INCL_DEEXCITATION_SMM
-#include "G4INCLSMMInterface.hh"
-#endif
-
-// GEMINIXX de-excitation
-#ifdef INCL_DEEXCITATION_GEMINIXX
-#include "G4INCLGEMINIXXInterface.hh"
-#endif
+// The de-excitation codes are reached through the INCLXXDeEx external (header included by
+// INCLNucleus.h).
 
 // --------------------------------------Include for GENIE---------------------
 // GENIE
@@ -191,10 +162,8 @@ int INCLCascadeIntranuke::doCascade(GHepRecord * evrec) const {
   // initialize INCL model
   if(!theINCLModel){
     theINCLModel = new G4INCL::INCL(theConfig);
-#ifdef __GENIE_INCL_GEANT4_ENABLED__
     // the INCL constructor runs G4INCL::Pauli::initialize(theConfig) again
     incl_nucleus->installPauliBlocker();
-#endif
   }
   G4INCL::EventInfo result;
   // process INCL event
@@ -242,9 +211,8 @@ int INCLCascadeIntranuke::doCascade(GHepRecord * evrec) const {
 
     // running de-excitation model
 
-#ifdef __GENIE_INCL_GEANT4_ENABLED__
-    // INCL++ from Geant4: the same INCL++ standalone codes, through the INCLXXDeEx external.
-    // As below, one object per event: the codes read the target from the Config when built.
+    // The INCL++ de-excitation codes, through the INCLXXDeEx external.
+    // One object per event: the codes read the target from the Config when built.
     if(incl_nucleus->getDeExcitationModel() == inclxxdeex::Model::None){
       LOG("INCLCascadeIntranuke", pERROR) << "No set up for de-excitation after INCL FSI!!!";
       exit(1);
@@ -254,33 +222,6 @@ int INCLCascadeIntranuke::doCascade(GHepRecord * evrec) const {
                                                incl_nucleus->getDeExcitationSettings());
       theDeExcitation.deExcite(&result);
     }
-#else
-    switch(theConfig->getDeExcitationType()){
-      case G4INCL::DeExcitationABLAXX:
-        {
-          std::unique_ptr<G4INCL::IDeExcitation> theDeExcitation = std::make_unique<G4INCLAblaInterface>(theConfig);
-          theDeExcitation->deExcite(&result);
-          break;
-        }
-      case G4INCL::DeExcitationABLA07:
-        {
-          std::unique_ptr<G4INCL::IDeExcitation> theDeExcitation = std::make_unique<ABLA07CXX::Abla07Interface>(theConfig);
-          theDeExcitation->deExcite(&result);
-          break;
-        }
-      case G4INCL::DeExcitationGEMINIXX:
-        {
-          std::unique_ptr<G4INCL::IDeExcitation> theDeExcitation = std::make_unique<G4INCLGEMINIXXInterface>(theConfig);
-          theDeExcitation->deExcite(&result);
-          break;
-        }
-      default:
-        {
-          // FIXME: error message
-          exit(1);
-        }
-    }
-#endif
 
     // add final states from de-excitation to GHEP Event Record
     for(int i=n_outgoing; i<result.nParticles; ++i) {
@@ -438,9 +379,8 @@ void INCLCascadeIntranuke::ProcessEventRecord(GHepRecord * evrec)  const {
 
 
   // processing the deexcitation
-#ifdef __GENIE_INCL_GEANT4_ENABLED__
-  // INCL++ from Geant4: the same INCL++ standalone codes, through the INCLXXDeEx external.
-  // As below, one object per event: the codes read the target from the Config when built.
+  // The INCL++ de-excitation codes, through the INCLXXDeEx external.
+  // One object per event: the codes read the target from the Config when built.
   if(incl_nucleus->getDeExcitationModel() == inclxxdeex::Model::None){
     LOG("INCLCascadeIntranuke", pERROR) << "No set up for de-excitation after INCL FSI!!!";
     exit(1);
@@ -450,33 +390,6 @@ void INCLCascadeIntranuke::ProcessEventRecord(GHepRecord * evrec)  const {
                                              incl_nucleus->getDeExcitationSettings());
     theDeExcitation.deExcite(&theEventInfo);
   }
-#else
-  switch(theConfig->getDeExcitationType()){
-    case G4INCL::DeExcitationABLAXX:
-      {
-        std::unique_ptr<G4INCL::IDeExcitation> theDeExcitation = std::make_unique<G4INCLAblaInterface>(theConfig);
-        theDeExcitation->deExcite(&theEventInfo);
-        break;
-      }
-    case G4INCL::DeExcitationABLA07:
-      {
-        std::unique_ptr<G4INCL::IDeExcitation> theDeExcitation = std::make_unique<ABLA07CXX::Abla07Interface>(theConfig);
-        theDeExcitation->deExcite(&theEventInfo);
-        break;
-      }
-    case G4INCL::DeExcitationGEMINIXX:
-      {
-        std::unique_ptr<G4INCL::IDeExcitation> theDeExcitation = std::make_unique<G4INCLGEMINIXXInterface>(theConfig);
-        theDeExcitation->deExcite(&theEventInfo);
-        break;
-      }
-    default:
-      {
-        LOG("INCLCascadeIntranuke", pERROR) << "No set up for de-excitation after INCL FSI!!!";
-        exit(1);
-      }
-  }
-#endif
 
   // particle from de-excitation
   const int remnant_id = evrec->GetEntries() - 1;

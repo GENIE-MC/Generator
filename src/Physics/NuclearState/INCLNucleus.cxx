@@ -26,7 +26,6 @@
 
 #include <TSystem.h>
 #include <TNtupleD.h>
-#include <TRandom3.h>
 #include <TTree.h>
 // GENIE headers
 #include "Framework/Messenger/Messenger.h"
@@ -74,61 +73,14 @@
 #include "G4INCLParticleTable.hh"
 #include "G4INCLKinematicsUtils.hh"
 
-#ifndef __GENIE_INCL_GEANT4_ENABLED__
-// The headers in this block exist only in INCL++ standalone (signal handling, event output,
-// de-excitation interface); the INCL++ shipped with Geant4 has none of them.
-
-// signal handler (for Linux and GCC)
-#include "G4INCLSignalHandling.hh"
-
-// For I/O
-#include "IWriter.hh"
-#include "ASCIIWriter.hh"
-#include "ProtobufWriter.hh"
-#include "INCLTree.hh"
-#include "ROOTWriter.hh"
-#include "HDF5Writer.hh"
-#endif
-
 // For configuration
 #include "G4INCLConfig.hh"
-
-#ifndef __GENIE_INCL_GEANT4_ENABLED__
-// Generic de-excitation interface
-#include "G4INCLIDeExcitation.hh"
-#endif
-
-// ABLA v3p de-excitation
-#ifdef INCL_DEEXCITATION_ABLAXX
-#include "G4INCLAblaInterface.hh"
-#endif
-
-// ABLACXX de-excitation
-#ifdef INCL_DEEXCITATION_ABLACXX
-#include "G4INCLAblaxxInterface.hh"
-#endif
-
-// ABLA07 de-excitation
-#ifdef INCL_DEEXCITATION_ABLA07
-#include "G4INCLAbla07Interface.hh"
-#endif
-
-// SMM de-excitation
-#ifdef INCL_DEEXCITATION_SMM
-#include "G4INCLSMMInterface.hh"
-#endif
-
-// GEMINIXX de-excitation
-#ifdef INCL_DEEXCITATION_GEMINIXX
-#include "G4INCLGEMINIXXInterface.hh"
-#endif
 
 // INCL++
 #include "G4INCLConfigEnums.hh"
 
-#ifdef __GENIE_INCL_GEANT4_ENABLED__
-// INCL++ from Geant4: Pauli blockers (installed directly, see installPauliBlocker) and the
-// Geant4 services INCL++ uses in that case (particle and ion tables, random engine, data sets)
+// Pauli blockers (installed directly, see installPauliBlocker) and the Geant4 services
+// INCL++ uses (particle and ion tables, random engine, data sets)
 #include "G4INCLPauliStrictStandard.hh"
 #include "G4INCLPauliStandard.hh"
 #include "G4INCLPauliStrict.hh"
@@ -144,7 +96,6 @@
 #include "G4EnvironmentUtils.hh"   // G4FindDataDir
 #include "Randomize.hh"
 #include <stdexcept>
-#endif
 
 
 using std::cout;
@@ -188,41 +139,24 @@ INCLNucleus * INCLNucleus::Instance()
 
 void INCLNucleus::configure(){
 
-#ifdef __GENIE_INCL_GEANT4_ENABLED__
   // Particle tables, random numbers and data sets of Geant4, before INCL++ is initialised below
   this->initGeant4();
-#endif
 
   theConfig_->init();
   theConfig_->setINCLXXDataFilePath(INCLXXDataFilePath_);
-#ifdef __GENIE_INCL_GEANT4_ENABLED__
   // Geant4's G4INCL::Config has no de-excitation members: these settings go to the INCLXXDeEx
-  // external. Everything not set here keeps the default of INCL++ standalone (ABLA++
-  // parameters, Fermi break-up limits).
+  // external. Everything not set here keeps the default of the INCL++ de-excitation codes
+  // (ABLA++ parameters, Fermi break-up limits).
   deExcitationSettings_ = inclxxdeex::Settings();
   deExcitationSettings_.ablaxxDataFilePath   = ablaxxDataFilePath_;
   deExcitationSettings_.abla07DataFilePath   = abla07DataFilePath_;
   deExcitationSettings_.geminixxDataFilePath = geminixxDataFilePath_;
-#else
-  theConfig_->setABLAXXDataFilePath(ablaxxDataFilePath_);
-  theConfig_->setcABLA07DataFilePath(abla07DataFilePath_);
-  theConfig_->setGEMINIXXDataFilePath(geminixxDataFilePath_);
-  theConfig_->setDeExcitationType(deExcitationType_);
-#endif
   theConfig_->setPotentialType(potentialType_);
-#ifndef __GENIE_INCL_GEANT4_ENABLED__
-  // (no such setters in Geant4's Config: the Pauli type is applied by installPauliBlocker()
-  //  below, and the two strings are labels that no INCL++ code reads)
-  theConfig_->setPauliType(pauliType_);
-  theConfig_->setPauliString(pauliString_);
-#endif
+  // (Geant4's Config has no setter for the Pauli type: it is applied by installPauliBlocker() below)
   theConfig_->setLocalEnergyBBType(localEnergyTypeBB_);
   theConfig_->setLocalEnergyPiType(localEnergyTypePi_);
   theConfig_->setHadronizationTime(hadronizationTime_);
   theConfig_->setClusterAlgorithm(clusterAlgorithmType_);
-#ifndef __GENIE_INCL_GEANT4_ENABLED__
-  theConfig_->setClusterAlgorithmString(clusterAlgorithmString_);
-#endif
   //theConfig_->setsrcPairConfig(true);
   std::cout << "DEBUG: " << __FILE__ << ":" << __LINE__ << " clasuter algorithm: " <<  clusterAlgorithmString_ << "  " << clusterAlgorithmType_ << std::endl;
 
@@ -232,32 +166,10 @@ void INCLNucleus::configure(){
   //theConfig_->setLocalEnergyPiType(G4INCL::NeverLocalEnergy);
 
   // initialize INCL model
-#ifndef __GENIE_INCL_GEANT4_ENABLED__
-  const bool newGenerator = !G4INCL::Random::isInitialized();
-#endif
   G4INCL::Random::initialize(theConfig_);
-#ifndef __GENIE_INCL_GEANT4_ENABLED__
-  // INCL++ standalone starts its generator from the fixed seeds of G4INCL::Config (666, 777,
-  // 1234) in every job. Seed it from the GENIE seed, once, when this call has created it (the
-  // Geant4 flavour does the equivalent in initGeant4()). The seeds go through a TRandom3:
-  // neighbouring seeds given to Ranecu directly start with almost the same random number.
-  if(newGenerator){
-    const long seed = RandomGen::Instance()->GetSeed();
-    TRandom3 scrambler(seed);
-    const int maxSeed = 2147482738;   // below the moduli of Ranecu and Ranecu3
-    G4INCL::Random::SeedVector inclSeeds;
-    for(int i = 0; i < 3; ++i) inclSeeds.push_back(1 + scrambler.Integer(maxSeed));
-    G4INCL::Random::setSeeds(inclSeeds);
-    LOG("INCLNucleus", pNOTICE)
-      << "INCL++ standalone: random generator seeded with " << inclSeeds[0] << ", " << inclSeeds[1]
-      << ", " << inclSeeds[2] << " (from the GENIE seed " << seed << ")";
-  }
-#endif
   // Select the Pauli and CDPP blocking algorithms
   G4INCL::Pauli::initialize(theConfig_);
-#ifdef __GENIE_INCL_GEANT4_ENABLED__
   this->installPauliBlocker();
-#endif
   // Set the cross-section set
   G4INCL::CrossSections::initialize(theConfig_);
   // Set the phase-space generator
@@ -276,7 +188,6 @@ void INCLNucleus::configure(){
 
 }
 
-#ifdef __GENIE_INCL_GEANT4_ENABLED__
 //____________________________________________________________________________
 void INCLNucleus::initGeant4(){
   // The INCL++ inside Geant4 takes particle masses from Geant4's particle table, nuclear masses
@@ -345,7 +256,6 @@ void INCLNucleus::installPauliBlocker(){
     case G4INCL::NoPauli:                G4INCL::Pauli::setBlocker(NULL);                            break;
   }
 }
-#endif
 
 void INCLNucleus::initialize(const Target * tgt){
 
