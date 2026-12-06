@@ -38,7 +38,7 @@ FermiMomentumTable      string   No         Table of Fermi momentum (kF) constan
   Ankowski-Benhar-Sakuda (2024) C12 proton spectral function. Identical to
   Default except C12 (Pdg=1000060120) uses pke12_2024.table, the 2024 P(|k|,E)
   fit to high-resolution NIKHEF (e,e'p) data, converted to GENIE's uniform-grid
-  format (0.025 MeV, lossless) by data/evgen/nucl/spectral_functions/convert_pke12_2024.py.
+  format (0.025 MeV, lossless).
   The table is a *proton* SF; mapping the C12 neutron (_2112) to it assumes
   isospin symmetry (N=Z=6), matching Default's same-file-for-both convention.
   -->
