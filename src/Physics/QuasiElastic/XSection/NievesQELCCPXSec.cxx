@@ -167,8 +167,10 @@ double NievesQELCCPXSec::XSec(const Interaction * interaction,
     double ElLocal = El - sign*Vc;
 
     if ( ElLocal - ml <= 0. ) {
+#ifdef __GENIE_LOW_LEVEL_MESG_ENABLED__
       LOG("Nieves", pDEBUG) << "Event should be rejected. Coulomb effects"
         << " push kinematics below threshold. Returning xsec = 0.0";
+#endif
       return 0.0;
     }
 
@@ -178,9 +180,11 @@ double NievesQELCCPXSec::XSec(const Interaction * interaction,
     // (should be around a few MeV)
     double KEl = El - ml;
     if ( KEl <= std::abs(Vc) ) {
+#ifdef __GENIE_LOW_LEVEL_MESG_ENABLED__
       LOG("Nieves", pDEBUG) << "Outgoing lepton has a very small kinetic energy."
         << " Protecting against near-singularities in the Coulomb correction"
         << " factor by returning xsec = 0.0";
+#endif
       return 0.0;
     }
 
@@ -315,11 +319,11 @@ double NievesQELCCPXSec::XSec(const Interaction * interaction,
   else if( proc_info.IsWeakNC() ) xsec_scale = fXSecNCScale;
 
   xsec *= xsec_scale ;
-
+#ifdef __GENIE_LOW_LEVEL_MESG_ENABLED__
   LOG("Nieves",pDEBUG) << "TESTING: RPA=" << fRPA
                        << ", Coulomb=" << fCoulomb
                        << ", q2 = " << q2 << ", xsec = " << xsec;
-
+#endif
   //----- The algorithm computes dxsec/dQ2 or kPSQELEvGen
   //      Check whether variable tranformation is needed
   if ( kps != kPSQELEvGen ) {

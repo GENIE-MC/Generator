@@ -750,11 +750,12 @@ void MECGenerator::SelectNSVLeptonKinematics (GHepRecord * event) const
 	  // Find out if we should use a pn initial state
 	  double myrand = rnd->RndKine().Rndm();
 	  double pnFraction = XSecPN / XSec;
+#ifdef __GENIE_LOW_LEVEL_MESG_ENABLED__
 	  LOG("MEC", pDEBUG) << "Test for pn: xsec_pn = " << XSecPN
 			     << "; xsec = " << XSec
 			     << "; pn_fraction = " << pnFraction
 			     << "; random number val = " << myrand;
-
+#endif
 	  if (myrand <= pnFraction) {
 	    // yes it is, add a PN initial state to event record
 	    event->AddParticle(kPdgClusterNP, kIStNucleonTarget,
@@ -856,8 +857,9 @@ void MECGenerator::SelectNSVLeptonKinematics (GHepRecord * event) const
 
   // Set the final-state lepton polarization
   utils::SetPrimaryLeptonPolarization( event );
-
+#ifdef __GENIE_LOW_LEVEL_MESG_ENABLED__
   LOG("MEC",pDEBUG) << "~~~ LEPTON DONE ~~~";
+#endif
 }
 //___________________________________________________________________________
 void MECGenerator::SelectSuSALeptonKinematics(GHepRecord* event) const
@@ -872,9 +874,9 @@ void MECGenerator::SelectSuSALeptonKinematics(GHepRecord* event) const
   double Q2min = genie::controls::kMinQ2Limit; // CC/NC limit
   if ( interaction->ProcInfo().IsEM() ) Q2min = genie::utils::kinematics
     ::electromagnetic::kMinQ2Limit; // EM limit
-
+#ifdef __GENIE_LOW_LEVEL_MESG_ENABLED__
   LOG("MEC", pDEBUG) << "Q2min = " << Q2min;
-
+#endif
   double Enu = interaction->InitState().ProbeE( kRfLab );
 
   int NuPDG = interaction->InitState().ProbePdg();
@@ -971,10 +973,10 @@ void MECGenerator::SelectSuSALeptonKinematics(GHepRecord* event) const
     // TODO: implement this more cleanly (throw Costh from restricted range)
     Q0 = Enu - (T + LepMass);
     Q2 = Q3*Q3 - Q0*Q0;
-
+#ifdef __GENIE_LOW_LEVEL_MESG_ENABLED__
     LOG("MEC", pDEBUG) << "T = " << T << ", Costh = " << Costh
       << ", Q2 = " << Q2;
-
+#endif
     // Don't bother doing hard work if the selected Q3 is greater than Q3Max
     // or if Q2 falls below the minimum allowed Q^2 value
     if ( Q3 < fQ3Max && Q2 >= Q2min ) {
@@ -984,9 +986,9 @@ void MECGenerator::SelectSuSALeptonKinematics(GHepRecord* event) const
 
       // decide whether to accept or reject these kinematics
       // AND set the chosen two-nucleon system
-
+#ifdef __GENIE_LOW_LEVEL_MESG_ENABLED__
       LOG("MEC", pDEBUG) << " T, Costh: " << T << ", " << Costh ;
-
+#endif
       // Get total xsec (nn+np)
       double XSec = fXSecModel->XSec( interaction, kPSTlctl );
 
@@ -1127,8 +1129,9 @@ void MECGenerator::SelectSuSALeptonKinematics(GHepRecord* event) const
 
   // -- Lepton
   event->AddParticle( pdgc, kIStStableFinalState, momidx, -1, -1, -1, p4l, v4 );
-
+#ifdef __GENIE_LOW_LEVEL_MESG_ENABLED__
   LOG("MEC", pDEBUG) << "~~~ LEPTON DONE ~~~";
+#endif
 }
 //___________________________________________________________________________
 void MECGenerator::SelectMartiniLeptonKinematics(GHepRecord* event) const
@@ -1395,9 +1398,9 @@ void MECGenerator::GenerateNSVInitialHadrons(GHepRecord * event) const
 {
     // We need a kinematic limits accept/reject loop here, so generating the
     // initial hadrons is combined with generating the recoil hadrons...
-
+#ifdef __GENIE_LOW_LEVEL_MESG_ENABLED__
     LOG("MEC",pDEBUG) << "Generate Initial Hadrons - Start";
-
+#endif
     Interaction * interaction = event->Summary();
     GHepParticle * neutrino = event->Probe();
     assert(neutrino);

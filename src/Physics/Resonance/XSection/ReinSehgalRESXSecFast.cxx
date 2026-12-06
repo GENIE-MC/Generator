@@ -65,7 +65,9 @@ double ReinSehgalRESXSecFast::Integrate(
 
   const KPhaseSpace & kps = interaction->PhaseSpace();
   if(!kps.IsAboveThreshold()) {
+#ifdef __GENIE_LOW_LEVEL_MESG_ENABLED__
      LOG("ReinSehgalRESXSecFast", pDEBUG)  << "*** Below energy threshold";
+#endif
      return 0;
   }
 

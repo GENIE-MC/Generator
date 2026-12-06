@@ -566,9 +566,6 @@ double QPMDISStrucFuncBase::R(const Interaction * interaction) const
 //____________________________________________________________________________
 void QPMDISStrucFuncBase::CalcPDFs(const Interaction * interaction) const
 {
-#ifdef __GENIE_LOW_LEVEL_MESG_ENABLED__
-  interaction->Print(std::cout);
-#endif
   // Clean-up previous calculation
   fPDF  -> Reset();
   fPDFc -> Reset();

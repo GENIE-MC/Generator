@@ -298,8 +298,9 @@ double BSKLNBaseRESPXSec2014::XSec(
   double GA  = Go * TMath::Power( 1./(1-q2/fMa2), 2);
 
   if(fGVMiniBooNE){
-
+#ifdef __GENIE_LOW_LEVEL_MESG_ENABLED__
     LOG("BSKLNBaseRESPXSec2014",pDEBUG) <<"Using new GV tuned to ANL and BNL data";
+#endif
     LOG("BSKLNBaseRESPXSec2014",pINFO) <<"fCv3= " << fCv3 << ", fCv4= " << fCv4  << ", fCv51= " <<fCv51 << ", fCv52= " << fCv52;
     double CV0 =  1./(1-q2/fMv2/4.);
     double CV3 =  fCv3 * CV0 * TMath::Power( 1-q2/fMv2,-2);
@@ -320,7 +321,9 @@ double BSKLNBaseRESPXSec2014::XSec(
     LOG("BSKLNBaseRESPXSec2014",pINFO) <<"GV= " <<GV << "  CV3= " <<CV3 << " CV4= " << CV4 << " CV5= " << CV5 << " GV3= " << GV3 << " GV1= " <<GV1;
   } else if(fGVSaritaSchwinger){
     // PhysRevD.77.053001
+#ifdef __GENIE_LOW_LEVEL_MESG_ENABLED__
     LOG("BSKLNBaseRESPXSec2014",pDEBUG) <<"Using GV Sarita-Schwinger model";
+#endif
     double CV0 =  1./(1-q2/fMv2/4.);
     double CV3 =  fCv3 * CV0 * TMath::Power( 1-q2/fMv2,-2);
     double CV4 = -1. * fCv4 * CV0 * TMath::Power( 1-q2/fMv2,-2);
@@ -339,30 +342,36 @@ double BSKLNBaseRESPXSec2014::XSec(
     if( is_EM ) GV = 0.5 * TMath::Power( 1 - q2/(Mnuc + W)/(Mnuc + W), -0.5*IR);
     GV *= TMath::Sqrt( 3 * GV3*GV3 + GV1*GV1);
 
-  } else { 
+  }
+#ifdef __GENIE_LOW_LEVEL_MESG_ENABLED__ 
+  else { 
     LOG("BSKLNBaseRESPXSec2014",pDEBUG << "Using dipole parametrization for GV") ; 
   }
-
+#endif
   if(fGAMiniBooNE){
+#ifdef __GENIE_LOW_LEVEL_MESG_ENABLED__
     LOG("BSKLNBaseRESPXSec2014",pDEBUG) << "Using new GA tuned to ANL and BNL data";
-
+#endif
     double CA5 = fCa50 * TMath::Power( 1./(1-q2/fMa2), 2);
     //  GA = 0.5 * TMath::Sqrt(3.) * TMath::Power( 1 - q2/(Mnuc + W)/(Mnuc + W), 0.5-IR) * (1- (W2 +q2 -Mnuc2)/8./Mnuc2) * CA5/fZeta;
     GA = 0.5 * TMath::Sqrt(3.) * TMath::Power( 1 - q2/(Mnuc + W)/(Mnuc + W), 0.5-IR) * (1- (W2 +q2 -Mnuc2)/8./Mnuc2) * CA5;
     LOG("BSKLNBaseRESPXSec2014",pINFO) <<"GA= " <<GA << "  CA50= " <<fCa50 << "  C5A= " <<CA5;
 
   } else if(fGASaritaSchwinger){
+#ifdef __GENIE_LOW_LEVEL_MESG_ENABLED__
     LOG("BSKLNBaseRESPXSec2014",pDEBUG) << "Using GA Rarita-Schwinger model";
-
+#endif
     double CA5 = fCa50 *  TMath::Power( 1./(1-q2/fMa2), 2) * ( 1./(1 - fcII * q2/fMb2) );
     GA = 0.5 * TMath::Sqrt(3.) * TMath::Power( 1 - q2/(Mnuc + W)/(Mnuc + W), 0.5) * TMath::Power( 1 - q2/(4*Mnuc2), -IR) * (1- (W2 +q2 -Mnuc2)/8./Mnuc2) * CA5;
 
     LOG("BSKLNBaseRESPXSec2014",pINFO) <<"GA= " <<GA << "  C5A= " <<CA5;
 
-  } else { 
+  }
+#ifdef __GENIE_LOW_LEVEL_MESG_ENABLED__
+  else { 
     LOG("BSKLNBaseRESPXSec2014",pDEBUG << "Using dipole parametrization for GA") ;
   }
-
+#endif
   if(is_EM) {
     GA = 0.; // zero the axial term for EM scattering
   }

@@ -421,9 +421,10 @@ void genie::utils::BindHitNucleon(genie::Interaction& interaction,
 
       // Deduce the binding energy from the final nucleus mass
       Eb = Mf - Mi + mNi;
-
+#ifdef __GENIE_LOW_LEVEL_MESG_ENABLED__
       LOG( "QELEvent", pDEBUG ) << "Qvalue = " << Qvalue
         << ", Q_LFG = " << Q_LFG << " at radius = " << tgt->HitNucPosition();
+#endif
     }
 
     // The (lab-frame) off-shell initial nucleon energy is the difference
@@ -443,10 +444,10 @@ void genie::utils::BindHitNucleon(genie::Interaction& interaction,
     // models (an on-shell nucleon *is* a free nucleon)
     if ( tgt->IsNucleus() ) interaction.SetBit( kIAssumeFreeNucleon );
   }
-
+#ifdef __GENIE_LOW_LEVEL_MESG_ENABLED__
   LOG( "QELEvent", pDEBUG ) << "Eb = " << Eb << ", pNi = " << p3Ni.Mag()
     << ", ENi = " << ENi;
-
+#endif
   // Update the initial nucleon lab-frame 4-momentum in the interaction with
   // its current components
   p4Ni->SetVect( p3Ni );
