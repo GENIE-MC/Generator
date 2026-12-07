@@ -69,16 +69,11 @@ void PythiaBaseHadro2019::ProcessEventRecord(GHepRecord * event) const
   // Decide the leading quark and remnant diquark PDG codes for this event
   this->MakeQuarkDiquarkAssignments(interaction);
 
-  // Copy original and set required PYTHIA decay flags
-  this->CopyOriginalDecayFlags();
-  this->SetDesiredDecayFlags();
-
-  // Call PYTHIA6 or PYTHIA8 to obtain the fragmentation products
+  // Call PYTHIA6 or PYTHIA8 to obtain the fragmentation products.
+  // Which particles PYTHIA may decay here is set by the decayers
+  // (Pythia6Decayer2023 / Pythia8Decayer2023) from CommonDecay.xml.
   //TClonesArray * particle_list = this->Hadronize(interaction);
   bool hadronized = this->Hadronize(event);
-
-  // Restore decay flags
-  this->RestoreOriginalDecayFlags();
 
   if(!hadronized) {
     LOG("PythiaHad", pWARN) << "Hadronization failed!";
@@ -365,24 +360,6 @@ void PythiaBaseHadro2019::Initialize(void)
   fLundb                  = 0.;
   fLundaDiq               = 0.;
   fKeepHadronizationHistory = false;
-  fOriDecayFlag_pi0       = false;
-  fOriDecayFlag_K0        = false;
-  fOriDecayFlag_K0b       = false;
-  fOriDecayFlag_L0        = false;
-  fOriDecayFlag_L0b       = false;
-  fOriDecayFlag_Dm        = false;
-  fOriDecayFlag_D0        = false;
-  fOriDecayFlag_Dp        = false;
-  fOriDecayFlag_Dpp       = false;
-  fReqDecayFlag_pi0       = false;
-  fReqDecayFlag_K0        = false;
-  fReqDecayFlag_K0b       = false;
-  fReqDecayFlag_L0        = false;
-  fReqDecayFlag_L0b       = false;
-  fReqDecayFlag_Dm        = false;
-  fReqDecayFlag_D0        = false;
-  fReqDecayFlag_Dp        = false;
-  fReqDecayFlag_Dpp       = false;
 }
 //____________________________________________________________________________
 void PythiaBaseHadro2019::LoadConfig(void)
@@ -404,17 +381,6 @@ void PythiaBaseHadro2019::LoadConfig(void)
   // with mother/daughter links. Off by default: the record is then
   // identical to what earlier versions produced.
   this->GetParamDef( "KeepHadronizationHistory", fKeepHadronizationHistory, true );
-
-  // Set required PYTHIA decay flags
-  fReqDecayFlag_pi0       = false; // don't decay pi0
-  fReqDecayFlag_K0        = false; // don't decay K0
-  fReqDecayFlag_K0b       = false; // don't decay \bar{K0}
-  fReqDecayFlag_L0        = false; // don't decay Lambda0
-  fReqDecayFlag_L0b       = false; // don't decay \bar{Lambda0}
-  fReqDecayFlag_Dm        = true;  // decay Delta-
-  fReqDecayFlag_D0        = true;  // decay Delta0
-  fReqDecayFlag_Dp        = true;  // decay Delta+
-  fReqDecayFlag_Dpp       = true;  // decay Delta++
 
   // Load Wcut determining the phase space area where the multiplicity prob.
   // scaling factors would be applied -if requested-

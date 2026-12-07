@@ -40,10 +40,6 @@ protected:
   virtual void Initialize                 (void);
   virtual void LoadConfig                 (void);
 
-  virtual void CopyOriginalDecayFlags     (void) const = 0;
-  virtual void SetDesiredDecayFlags       (void) const = 0;
-  virtual void RestoreOriginalDecayFlags  (void) const = 0;
-
   virtual bool Hadronize (GHepRecord* event) const = 0;
 
   // PDG codes assigned on an event-by-event basis and driving
@@ -66,27 +62,6 @@ protected:
   // Event-record options
   bool fKeepHadronizationHistory; ///< also record the hadrons PYTHIA decayed during hadronization
                                   ///< (status kIStDecayedState, linked to their decay products)
-
-  // Original PYTHIA decay flags (stored so as to be restored after hadronization)
-  mutable bool fOriDecayFlag_pi0; // pi^0
-  mutable bool fOriDecayFlag_K0;  // K^0
-  mutable bool fOriDecayFlag_K0b; // \bar{K^0}
-  mutable bool fOriDecayFlag_L0;  // \Lambda^0
-  mutable bool fOriDecayFlag_L0b; // \bar{\Lambda^0}
-  mutable bool fOriDecayFlag_Dm;  // \Delta^-
-  mutable bool fOriDecayFlag_D0;  // \Delta^0
-  mutable bool fOriDecayFlag_Dp;  // \Delta^+
-  mutable bool fOriDecayFlag_Dpp; // \Delta^++
-  // Required PYTHIA decay flags set via Configure() [fixed]
-  bool fReqDecayFlag_pi0;         // pi^0
-  bool fReqDecayFlag_K0;          // K^0
-  bool fReqDecayFlag_K0b;         // \bar{K^0}
-  bool fReqDecayFlag_L0;          // \Lambda^0
-  bool fReqDecayFlag_L0b;         // \bar{\Lambda^0}
-  bool fReqDecayFlag_Dm;          // \Delta^-
-  bool fReqDecayFlag_D0;          // \Delta^0
-  bool fReqDecayFlag_Dp;          // \Delta^+
-  bool fReqDecayFlag_Dpp;         // \Delta^++
 };
 
 }         // genie namespace
