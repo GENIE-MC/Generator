@@ -750,12 +750,6 @@ void HNIntranuke2025::ElasHN(
   bool pass = utils::intranuke2025::TwoBodyCollision(ev,pcode,tcode,scode,s2code,C3CM,
 						  p,t,fRemnA,fRemnZ,fRemnP4,kIMdHN);
 
-//#ifdef __GENIE_LOW_LEVEL_MESG_ENABLED__
-//  LOG("HNIntranuke2025",pDEBUG)
-//    << "|p3| = " << P3L << ", E3 = " << E3L;
-//  LOG("HNIntranuke2025",pDEBUG)
-//    << "|p4| = " << P4L << ", E4 = " << E4L;
-//#endif
 
   if (pass==true)
   {
@@ -892,12 +886,6 @@ void HNIntranuke2025::GammaInelasticHN(GHepRecord* ev, GHepParticle* p, INukeFat
   bool pass = utils::intranuke2025::TwoBodyCollision(ev,pcode,tcode,scode,s2code,C3CM,
 						  p,t,fRemnA,fRemnZ,fRemnP4,kIMdHN);
 
-//#ifdef __GENIE_LOW_LEVEL_MESG_ENABLED__
-//  LOG("HNIntranuke2025",pDEBUG)
-//    << "|p3| = " << P3L << ", E3 = " << E3L;
-//  LOG("HNIntranuke2025",pDEBUG)
-//    << "|p4| = " << P4L << ", E4 = " << E4L;
-//#endif
 
   if (pass==true)
   {

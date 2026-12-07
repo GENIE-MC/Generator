@@ -76,11 +76,8 @@ double ReinDFRPXSec::XSec(
 
 #ifdef __GENIE_LOW_LEVEL_MESG_ENABLED__
   LOG("ReinDFR", pDEBUG)
-    << "E = " << E << ", x = " << x << ", y = " << y << ", Q2 = " << Q2;
-  LOG("ReinDFR", pDEBUG)
-    << "Epi = " << Epi << ", s^{piN}_{tot} = " << sTot;
-//  LOG("ReinDFR", pDEBUG)
-//    << "b = " << b << ", t = [" << tmin << ", " << tmax << "]";
+    << "E = " << E << ", x = " << x << ", y = " << y << ", Q2 = " << Q2
+    << " Epi = " << Epi << ", s^{piN}_{tot} = " << sTot;
 #endif
 
   // fixme: WARNING: don't leave this in here!!!
