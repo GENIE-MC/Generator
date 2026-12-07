@@ -506,12 +506,11 @@ void HNIntranuke2018::AbsorbHN(
       ev->AddParticle(*p);
       return;
     }
-//  S3CM = TMath::Sqrt(1.0 - C3CM * C3CM);
+//  S3CM = TMath::Sqrt(1.0 - C3CM*C3CM);
 
   // Get lab energy and momenta
   E1L = p->E();
-  if (E1L < 0.001)
-    E1L = 0.001;
+  if(E1L<0.001) E1L=0.001;
 //  P1L = TMath::Sqrt(E1L * E1L - M1 * M1);
   tP1L = p->P4()->Vect();
   tP2L = tP2_1L + tP2_2L;
