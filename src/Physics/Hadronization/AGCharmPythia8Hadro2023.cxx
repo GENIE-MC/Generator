@@ -181,7 +181,7 @@ bool AGCharmPythia8Hadro2023::HadronizeRemnant (int qrkSyst1, int qrkSyst2,
 
   // from interaction->InitState().Tgt().IsNucleus();
 
-//  int mom = -1; // event->FinalStateHadronicSystemPosition();
+  int mom = -1; // event->FinalStateHadronicSystemPosition();
   const TLorentzVector vtx(0,0,0,0);
 
   for (int i=0; i<np; ++i) {
@@ -225,14 +225,15 @@ bool AGCharmPythia8Hadro2023::HadronizeRemnant (int qrkSyst1, int qrkSyst2,
 
       // handle gammas, and leptons that might come from internal pythia decay
       // mark them as final state particles
-//      bool is_gamma = (particle_pdg_code == kPdgGamma);
-//      bool is_nu    = pdg::IsNeutralLepton(particle_pdg_code);
-//      bool is_lchg  = pdg::IsChargedLepton(particle_pdg_code);
-//      bool not_hadr = is_gamma || is_nu || is_lchg;
-//      if (not_hadr) { ist = kIStStableFinalState; }
+      bool is_gamma = (particle_pdg_code == kPdgGamma);
+      bool is_nu    = pdg::IsNeutralLepton(particle_pdg_code);
+      bool is_lchg  = pdg::IsChargedLepton(particle_pdg_code);
+      bool not_hadr = is_gamma || is_nu || is_lchg;
+      if (not_hadr) { ist = kIStStableFinalState; }
 
-      int mother1 = -1;
+      int mother1 = mom;
       int mother2 = -1;
+
       int daughter1 = -1;
       int daughter2 = -1;
 
