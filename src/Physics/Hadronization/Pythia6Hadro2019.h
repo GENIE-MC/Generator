@@ -50,10 +50,6 @@ private:
 
   bool Hadronize (GHepRecord* event) const;
 
-  void CopyOriginalDecayFlags     (void) const;
-  void SetDesiredDecayFlags       (void) const;
-  void RestoreOriginalDecayFlags  (void) const;
-
   void LoadConfig (void);
   void Initialize (void);
 
