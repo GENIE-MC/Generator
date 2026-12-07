@@ -83,6 +83,7 @@ unsigned int n = 100;
 double e = 1.;
 std::string interac = "CC";
 std::string fermiMotion = "LocalFGM/Default";
+int nFermiSamples = 100;
 
 double fSin48w = TMath::Power(TMath::Sin(0.501716712132), 4);
 // function prototypes
@@ -149,7 +150,8 @@ void MakePlots(void) {
       modelDir = fout->mkdir(vsfset[im].c_str());
 
     for (unsigned int t : freeTarget) {
-
+      double MN   = PDGLibrary::Instance()->Find(t)->Mass();
+      double MNuc = PDGLibrary::Instance()->Find(target)->Mass();
       TDirectory *targetDir = modelDir->GetDirectory(Form("%d", t));
 
       if (!targetDir)
@@ -169,11 +171,15 @@ void MakePlots(void) {
           new TH1D("dsigmadx",
                    "Differential cross section;x; d#sigma/dx [cm^{2}]",
                    n, x_arr);
-
+      TH1D *hdsdxWFM =
+          new TH1D("dsigmadxWFermi",
+                   "Differential cross section with Fermi;x; d#sigma/dx [cm^{2}]",
+                   n, x_arr);
       for (unsigned int nx = 0; nx < n; nx++) {
 
         const double x = (x_arr[nx] + x_arr[nx + 1]) / 2;
         double dsdx = 0;
+        double dsdxwFM = 0;
         for (unsigned int nq = 0; nq < n; nq++) {
 
           const double Q2 = (Q2_arr[nq] + Q2_arr[nq + 1]) / 2;
@@ -228,11 +234,32 @@ void MakePlots(void) {
             delete mprob;
           }
           const double xs = XSec(interaction, &sf);
+          double xs_wFermi = 0;
           hXSec->Fill(x, Q2, xs * R);
           dsdx += xs * R * (Q2_arr[nq + 1] - Q2_arr[nq]);
+          Target *tgt = interaction->InitStatePtr()->TgtPtr();
+          TLorentzVector * p4 = tgt->HitNucP4Ptr();
+          int nAccepted = 0;
+          for (int i = 0 ; i < nFermiSamples && !(!FermiMom); i++) {
+            if(!FermiMom->GenerateNucleon(*tgt)){continue;}
+            TVector3 p3 = FermiMom->Momentum3();
+            double Erem    = FermiMom->RemovalEnergy();
+            double Mres = MNuc - MN + Erem;
+            double p2 = p3.Mag2();
+            double EN = MNuc - sqrt(Mres * Mres + p2);
+            p4->SetPx( p3.Px() );
+            p4->SetPy( p3.Py() );
+            p4->SetPz( p3.Pz() );
+            p4->SetE ( EN      );
+            sf.Calculate(interaction);
+            xs_wFermi += XSec(interaction, &sf);
+            nAccepted++;
+          }
+          dsdxwFM += xs_wFermi / nAccepted * R * (Q2_arr[nq + 1] - Q2_arr[nq]);
           delete interaction;
         }
         hdsdx->Fill(x, dsdx);
+        hdsdxWFM->Fill(x, dsdxwFM);
       }
 
       targetDir->cd();
@@ -245,7 +272,7 @@ void MakePlots(void) {
       hXSec->Write();
 
       hdsdx->Write();
-
+      hdsdxWFM->Write();
       delete hF1;
       delete hF2;
       delete hF3;
@@ -253,6 +280,7 @@ void MakePlots(void) {
       delete hF5;
       delete hXSec;
       delete hdsdx;
+      delete hdsdxWFM;
     }
   }
 
@@ -332,6 +360,9 @@ void GetCommandLineArgs(int argc, char **argv) {
   }
   if (parser.OptionExists('n')) {
     n = parser.ArgAsInt('n');
+  }
+  if (parser.OptionExists('m')) {
+    nFermiSamples = parser.ArgAsInt('m');
   }
   if (parser.OptionExists('t')) {
     target = parser.ArgAsInt('t');

@@ -83,7 +83,10 @@ Generator-%d                alg     No
      <param type="int" name="NGenerators">   1                                  </param>
      <param type="alg" name="Generator-0">   genie::EventGenerator/DIS-CC-CHARM </param>
   </param_set>
-
+  <param_set name="CCDISNoCharm">
+     <param type="int" name="NGenerators">   1                                  </param>
+     <param type="alg" name="Generator-0">   genie::EventGenerator/DIS-CC       </param>
+  </param_set>
   <param_set name="CharmCCQE">
      <param type="int" name="NGenerators">   1                                  </param>
      <param type="alg" name="Generator-0">   genie::EventGenerator/QEL-CC-CHARM </param>
