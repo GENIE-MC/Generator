@@ -211,7 +211,9 @@ bool AGCharmPythia8Hadro2023::HadronizeRemnant (int qrkSyst1, int qrkSyst2,
     int particle_pdg_code      = fEvent[i].id();
     int pythia_particle_status = fEvent[i].status();
 
+#ifdef __GENIE_LOW_LEVEL_MESG_ENABLED__
     GHepParticle* bremn = 0; // boosted remnant
+#endif
 
     // sanity check
     if (pythia_particle_status > 0 ) {
@@ -295,24 +297,29 @@ bool AGCharmPythia8Hadro2023::HadronizeRemnant (int qrkSyst1, int qrkSyst2,
       // create GHepParticle
 
       list_pos[i] = rpos;
-      bremn = new ((*particle_list)[rpos++]) GHepParticle(
-                                                          particle_pdg_code, // pdg
-                                                          ist,               // status
-                                                          mother1,           // first parent
-                                                          mother2,           // second parent
-                                                          daughter1,         // first daughter
-                                                          daughter2,         // second daughter
-                                                          p4.Px(),           // px
-                                                          p4.Py(),           // py
-                                                          p4.Pz(),           // pz
-                                                          p4.Energy(),       // e
-                                                          vtx.X(),           // x
-                                                          vtx.Y(),           // y
-                                                          vtx.Z(),           // z
-                                                          vtx.T()            // t
-                                                          );
+#ifdef __GENIE_LOW_LEVEL_MESG_ENABLED__
+      bremn =
+#endif
+        new ((*particle_list)[rpos++]) GHepParticle(
+                                                    particle_pdg_code, // pdg
+                                                    ist,               // status
+                                                    mother1,           // first parent
+                                                    mother2,           // second parent
+                                                    daughter1,         // first daughter
+                                                    daughter2,         // second daughter
+                                                    p4.Px(),           // px
+                                                    p4.Py(),           // py
+                                                    p4.Pz(),           // pz
+                                                    p4.Energy(),       // e
+                                                    vtx.X(),           // x
+                                                    vtx.Y(),           // y
+                                                    vtx.Z(),           // z
+                                                    vtx.T()            // t
+                                                    );
 
-      //std::cout << "bremn " << rpos-1 << "||" << *bremn << std::endl;
+#ifdef __GENIE_LOW_LEVEL_MESG_ENABLED__
+      LOG("Pythia8Had", pDEBUG) << "bremn " << rpos-1 << "||" << *bremn;
+#endif
 
     } // if (copy)
   } // loop over particles in pythia event record
