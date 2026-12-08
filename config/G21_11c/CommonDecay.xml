@@ -1,0 +1,192 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+
+<!--
+***************************************************************************************************
+This file defines parameters sets for parameters which are common between algorithms and therefore
+has to be the same for those parameters to be meaningful.
+This is file is read from the AlgConfigPool and the parameters set are expected to be used by the
+algorithms to configure these common parameters.
+
+Author:
+Costas Andreopoulos <c.andreopoulos \at cern.ch>
+University of Liverpool
+
+and
+Marco Roda <marco.roda \at liverpool.ac.uk>
+University of Liverpool
+***************************************************************************************************
+-->
+
+
+
+<common_Decay_list>
+
+  <param_set name="DecayFlags"> 
+
+     <!--
+	     Pi0's: Decays inhibited by default, as per popular request
+     -->
+     <param type="bool" name="DecayParticleWithCode=111">   false </param>  <!--  pi^{0}            -->
+
+     <!--
+	     Charmed hadrons: Not decayed by default.
+	     Switch on charm decays if your detector doesn't see charm hadron tracks and
+	     your detector simulation doesn't want to handle these decays.
+     -->
+     <param type="bool" name="DecayParticleWithCode=411">   false </param>  <!--  D^{+}             -->
+     <param type="bool" name="DecayParticleWithCode=-411">  false </param>  <!--  D^{-}             -->
+     <param type="bool" name="DecayParticleWithCode=421">   false </param>  <!--  D^{0}             -->
+     <param type="bool" name="DecayParticleWithCode=-421">  false </param>  <!--  \bar{D^{0}}       -->
+     <param type="bool" name="DecayParticleWithCode=431">   false </param>  <!--  D_{s}^{+}         -->
+     <param type="bool" name="DecayParticleWithCode=-431">  false </param>  <!--  D_{s}^{-}         -->
+     <param type="bool" name="DecayParticleWithCode=4122">  false </param>  <!--  Lambda_{c}^{+}    -->
+     <param type="bool" name="DecayParticleWithCode=4112">  false </param>  <!--  Sigma_{c}^{0}     -->
+     <param type="bool" name="DecayParticleWithCode=4212">  false </param>  <!--  Sigma_{c}^{+}     -->
+     <param type="bool" name="DecayParticleWithCode=4222">  false </param>  <!--  Sigma_{c}^{++}    -->
+
+     <!--
+	     Taus: Not decayed by default.
+	     Switch on tau decays if your detector doesn't see tau tracks and
+	     your detector simulation doesn't want to handle these decays.
+     -->
+     <param type="bool" name="DecayParticleWithCode=15">    false </param>  <!--  tau^{-}           -->
+     <param type="bool" name="DecayParticleWithCode=-15">   false </param>  <!--  tau^{+}           -->
+
+     <!--
+	     G21_11c (this file is the tune's copy of config/CommonDecay.xml; only the flags below
+	     and those of eta and eta' further down differ from it).
+
+	     Hadrons that live much longer than a nuclear crossing: Not decayed.
+	     The decayer and the hadronizer share one Pythia, so a flag set to false also stops the
+	     hadronizer from decaying the particle at the neutrino vertex: it is handed to the INCL
+	     cascade as it is. It also means that GENIE does not decay it after the hadron transport.
+	     Particle and antiparticle need one line each.
+
+	     Not in this list, although they also outlive the nucleus:
+	     - K_{S}^{0}: the INCL interface turns K_{S}^{0} and K_{L}^{0} both into K^{0}, so a
+	       phi -> K_{S}^{0} K_{L}^{0} would leave a nucleus with two units of strangeness.
+	     - omega (see below).
+     -->
+     <param type="bool" name="DecayParticleWithCode=3222">  false </param>  <!--  Sigma^{+}         -->
+     <param type="bool" name="DecayParticleWithCode=3212">  false </param>  <!--  Sigma^{0}         -->
+     <param type="bool" name="DecayParticleWithCode=3112">  false </param>  <!--  Sigma^{-}         -->
+     <param type="bool" name="DecayParticleWithCode=3322">  false </param>  <!--  Xi^{0}            -->
+     <param type="bool" name="DecayParticleWithCode=3312">  false </param>  <!--  Xi^{-}            -->
+     <param type="bool" name="DecayParticleWithCode=-3222"> false </param>  <!--  \bar{Sigma^{+}}   -->
+     <param type="bool" name="DecayParticleWithCode=-3212"> false </param>  <!--  \bar{Sigma^{0}}   -->
+     <param type="bool" name="DecayParticleWithCode=-3112"> false </param>  <!--  \bar{Sigma^{-}}   -->
+     <param type="bool" name="DecayParticleWithCode=-3322"> false </param>  <!--  \bar{Xi^{0}}      -->
+     <param type="bool" name="DecayParticleWithCode=-3312"> false </param>  <!--  \bar{Xi^{-}}      -->
+
+     <!--
+	     Standard particles that get decayed by GENIE
+	     G21_11c: eta and eta^{prime} are not in that group any more (false, see above): they
+	     are handed to the INCL cascade, and those that leave the nucleus stay in the final state.
+	     The omega is still decayed (by Pythia at the vertex): an omega that leaves the nucleus is
+	     decayed by the INCL interface, which does not record its daughters as final-state particles.
+     -->
+     <param type="bool" name="DecayParticleWithCode=221">    false </param>  <!-- eta                -->
+     <param type="bool" name="DecayParticleWithCode=331">    false </param>  <!-- eta^{prime}        -->
+     <param type="bool" name="DecayParticleWithCode=113">    true  </param>  <!-- rho^{0}            -->
+     <param type="bool" name="DecayParticleWithCode=213">    true  </param>  <!-- rho^{+}            -->
+     <param type="bool" name="DecayParticleWithCode=-213">   true  </param>  <!-- rho^{-}            -->
+     <param type="bool" name="DecayParticleWithCode=223">    true  </param>  <!-- omega              -->
+     <param type="bool" name="DecayParticleWithCode=333">    true  </param>  <!-- phi                -->
+     <param type="bool" name="DecayParticleWithCode=1114">   true  </param>  <!-- P33(1232) Delta-   -->
+     <param type="bool" name="DecayParticleWithCode=2114">   true  </param>  <!-- P33(1232) Delta0   -->
+     <param type="bool" name="DecayParticleWithCode=2214">   true  </param>  <!-- P33(1232) Delta+   -->
+     <param type="bool" name="DecayParticleWithCode=2224">   true  </param>  <!-- P33(1232) Delta++  -->
+     <param type="bool" name="DecayParticleWithCode=102112"> true  </param>  <!-- S11(1535) N0       -->
+     <param type="bool" name="DecayParticleWithCode=102212"> true  </param>  <!-- S11(1535) N+       -->
+     <param type="bool" name="DecayParticleWithCode=102114"> true  </param>  <!-- D13(1520) N0       -->
+     <param type="bool" name="DecayParticleWithCode=102214"> true  </param>  <!-- D13(1520) N+       -->
+     <param type="bool" name="DecayParticleWithCode=132112"> true  </param>  <!-- S11(1650) N0       -->
+     <param type="bool" name="DecayParticleWithCode=132212"> true  </param>  <!-- S11(1650) N+       -->
+     <param type="bool" name="DecayParticleWithCode=112114"> true  </param>  <!-- D13(1700) N0       -->
+     <param type="bool" name="DecayParticleWithCode=112214"> true  </param>  <!-- D13(1700) N+       -->
+     <param type="bool" name="DecayParticleWithCode=102116"> true  </param>  <!-- D15(1675) N0       -->
+     <param type="bool" name="DecayParticleWithCode=102216"> true  </param>  <!-- D15(1675) N+       -->
+     <param type="bool" name="DecayParticleWithCode=111112"> true  </param>  <!-- S31(1620) Delta-   -->
+     <param type="bool" name="DecayParticleWithCode=112112"> true  </param>  <!-- S31(1620) Delta0   -->
+     <param type="bool" name="DecayParticleWithCode=112212"> true  </param>  <!-- S31(1620) Delta+   -->
+     <param type="bool" name="DecayParticleWithCode=112222"> true  </param>  <!-- S31(1620) Delta++  -->
+     <param type="bool" name="DecayParticleWithCode=121114"> true  </param>  <!-- D33(1700) Delta-   -->
+     <param type="bool" name="DecayParticleWithCode=122114"> true  </param>  <!-- D33(1700) Delta0   -->
+     <param type="bool" name="DecayParticleWithCode=122214"> true  </param>  <!-- D33(1700) Delta+   -->
+     <param type="bool" name="DecayParticleWithCode=122224"> true  </param>  <!-- D33(1700) Delta++  -->
+     <param type="bool" name="DecayParticleWithCode=202112"> true  </param>  <!-- P11(1440) N0       -->
+     <param type="bool" name="DecayParticleWithCode=202212"> true  </param>  <!-- P11(1440) N+       -->
+     <param type="bool" name="DecayParticleWithCode=211114"> true  </param>  <!-- P33(1600) Delta-   -->
+     <param type="bool" name="DecayParticleWithCode=212114"> true  </param>  <!-- P33(1600) Delta0  -->
+     <param type="bool" name="DecayParticleWithCode=212214"> true  </param>  <!-- P33(1600) Delta+  -->
+     <param type="bool" name="DecayParticleWithCode=212224"> true  </param>  <!-- P33(1600) Delta++  -->
+     <param type="bool" name="DecayParticleWithCode=202114"> true  </param>  <!-- P13(1720) N0       -->
+     <param type="bool" name="DecayParticleWithCode=202214"> true  </param>  <!-- P13(1720) N+       -->
+     <param type="bool" name="DecayParticleWithCode=202116"> true  </param>  <!-- F15(1680) N0       -->
+     <param type="bool" name="DecayParticleWithCode=202216"> true  </param>  <!-- F15(1680) N+       -->
+     <param type="bool" name="DecayParticleWithCode=221112"> true  </param>  <!-- P31(1910) Delta-   -->
+     <param type="bool" name="DecayParticleWithCode=222112"> true  </param>  <!-- P31(1910) Delta0   -->
+     <param type="bool" name="DecayParticleWithCode=222212"> true  </param>  <!-- P31(1910) Delta+   -->
+     <param type="bool" name="DecayParticleWithCode=222222"> true  </param>  <!-- P31(1910) Delta++  -->
+     <param type="bool" name="DecayParticleWithCode=221114"> true  </param>  <!-- P33(1920) Delta-   -->
+     <param type="bool" name="DecayParticleWithCode=222114"> true  </param>  <!-- P33(1920) Delta0   -->
+     <param type="bool" name="DecayParticleWithCode=222214"> true  </param>  <!-- P33(1920) Delta+   -->
+     <param type="bool" name="DecayParticleWithCode=222224"> true  </param>  <!-- P33(1920) Delta++  -->
+     <param type="bool" name="DecayParticleWithCode=211116"> true  </param>  <!-- F35(1905) Delta-   -->
+     <param type="bool" name="DecayParticleWithCode=212116"> true  </param>  <!-- F35(1905) Delta0   -->
+     <param type="bool" name="DecayParticleWithCode=212216"> true  </param>  <!-- F35(1905) Delta+   -->
+     <param type="bool" name="DecayParticleWithCode=212226"> true  </param>  <!-- F35(1905) Delta++  -->
+     <param type="bool" name="DecayParticleWithCode=201118"> true  </param>  <!-- F37(1950) Delta-   -->
+     <param type="bool" name="DecayParticleWithCode=202118"> true  </param>  <!-- F37(1950) Delta0   -->
+     <param type="bool" name="DecayParticleWithCode=202218"> true  </param>  <!-- F37(1950) Delta+   -->
+     <param type="bool" name="DecayParticleWithCode=202228"> true  </param>  <!-- F37(1950) Delta++  -->
+     <param type="bool" name="DecayParticleWithCode=212112"> true  </param>  <!-- P11(1710) N0       -->
+     <param type="bool" name="DecayParticleWithCode=212212"> true  </param>  <!-- P11(1710) N+       -->
+     <param type="bool" name="DecayParticleWithCode=212118"> true  </param>  <!-- F17(1970) N0       -->
+     <param type="bool" name="DecayParticleWithCode=212218"> true  </param>  <!-- F17(1970) N+       -->
+     <param type="bool" name="DecayParticleWithCode=-24">   false </param>  <!-- W- from Glashow Resonance reactions -->
+
+     <!--
+	    For particles to be decayed, all decay channels are open.
+	    To (un)inhibit specific decay channels use as many of following configuration options as is
+	    needed specifying the particle PDG code and the inhibited ROOT's TDecayChannel id associated
+	    with PDGLibrary (which uses ROOT's TDatabasePDG underneath)
+	    To print out the decay channel ids for any particle, use
+	        $GENIE/src/contrib/misc/print_decay_channel.C
+
+	    <param type="bool" name="InhibitDecay/Particle=15,Channel=0">  true  </param>
+	    <param type="bool" name="InhibitDecay/Particle=15,Channel=1">  true  </param>
+	    <param type="bool" name="InhibitDecay/Particle=15,Channel=2">  false </param>
+	    <param type="bool" name="InhibitDecay/Particle=15,Channel=12"> false </param>
+	    <param type="bool" name="InhibitDecay/Particle=-15,Channel=0">  true  </param>
+	    <param type="bool" name="InhibitDecay/Particle=-15,Channel=1">  false  </param>
+	    <param type="bool" name="InhibitDecay/Particle=-15,Channel=2">  true  </param>
+	    <param type="bool" name="InhibitDecay/Particle=-15,Channel=12"> false </param>
+	    ...
+	    ...
+            IMPORTANT NOTE: the PDGLibrary (TDatabasePDG) is typically populated from
+                $GENIE/data/evgen/catalogues/pdg/genie_pdg_table.txt
+            while Pythia8 gets its particle information from $PYTHIA8DATA/ParticleData.xml
+            These (often) do _not_ match up in various ways.   In particular the list of decay channels
+            from PDGLibrary to Pythia8 is not 1-to-1.  What this means is that there are some channels
+            one can attempt to access via "InhibitDecay" that won't affect Pythia8, and there are some
+            Pythia8 decay channels that can't be manipulated via "InhibitDecay".  For some combinations
+            it might be more productive to turn _off_ all decays, and then turn on selected channels or
+            vice versa.
+            In particular for the tau the GENIE table has 53 channels, of which only 16 can be mapped to
+            one of Pythia8's 37 decay channels.  Take note of WARN messages that might indicate a missing map.
+
+            For Pythia8 one can use also use:
+                <param type="bool" name="PrintParticleDecayChannels=15"> true </param>
+            to print out the mapping for a particular particle.  This will print the
+            PDGLibrary view and a Pythia8 view of the decay channels.
+            For Pythia8 the "onMode" values mean:
+               0: decay channel is off
+               1: decay channel is on for both particle and antiparticle
+               2: on  for particle / off for antiparticle (if p=pbar acts as "on" )
+               3: off for particle / on  for antiparticle (if p=pbar acts as "off")
+
+     -->
+  </param_set>
+
+</common_Decay_list>

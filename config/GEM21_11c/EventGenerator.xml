@@ -25,21 +25,23 @@ XSecModel                   alg     Yes  Cross section model used at the thread 
 
   <param_set name="NucleonDecay">
      <param type="string" name="VldContext"> </param>
-     <param type="int"    name="NModules">   4                                                    </param>
+     <param type="int"    name="NModules">   5                                                    </param>
      <param type="alg"    name="Module-0">   genie::NucleonDecayPrimaryVtxGenerator/Default       </param>
      <param type="alg"    name="Module-1">   genie::UnstableParticleDecayer/BeforeHadronTransport </param>
      <param type="alg"    name="Module-2">   genie::HadronTransporter/Default                     </param>
-     <param type="alg"    name="Module-3">   genie::UnstableParticleDecayer/AfterHadronTransport  </param>
+     <param type="alg"    name="Module-3">   genie::NuclearDeExciter/Default                      </param>
+     <param type="alg"    name="Module-4">   genie::UnstableParticleDecayer/AfterHadronTransport  </param>
      <param type="alg"    name="ILstGen">    genie::DummyInteractionListGenerator/Default         </param>
   </param_set>
 
   <param_set name="NNBarOsc">
      <param type="string" name="VldContext"> </param>
-     <param type="int"    name="NModules">   4                                                    </param>
+     <param type="int"    name="NModules">   5                                                    </param>
      <param type="alg"    name="Module-0">   genie::NNBarOscPrimaryVtxGenerator/Default           </param>
      <param type="alg"    name="Module-1">   genie::UnstableParticleDecayer/BeforeHadronTransport </param>
      <param type="alg"    name="Module-2">   genie::HadronTransporter/Default                     </param>
-     <param type="alg"    name="Module-3">   genie::UnstableParticleDecayer/AfterHadronTransport  </param>
+     <param type="alg"    name="Module-3">   genie::NuclearDeExciter/Default                      </param>
+     <param type="alg"    name="Module-4">   genie::UnstableParticleDecayer/AfterHadronTransport  </param>
      <param type="alg"    name="ILstGen">    genie::NNBarOscDummyInteractionListGenerator/Default </param>
   </param_set>
 
@@ -48,7 +50,7 @@ XSecModel                   alg     Yes  Cross section model used at the thread 
 
   <param_set name="DMELv0">
      <param type="string" name="VldContext"> </param>
-     <param type="int"    name="NModules">   12                                                    </param>
+     <param type="int"    name="NModules">   13                                                    </param>
      <param type="alg"    name="Module-0">   genie::InitialStateAppender/Default                   </param>
      <param type="alg"    name="Module-1">   genie::VertexGenerator/Default                        </param>
      <param type="alg"    name="Module-2">   genie::FermiMover/Default                             </param>
@@ -59,14 +61,15 @@ XSecModel                   alg     Yes  Cross section model used at the thread 
      <param type="alg"    name="Module-7">   genie::UnstableParticleDecayer/BeforeHadronTransport  </param>
      <param type="alg"    name="Module-8">   genie::NucDeExcitationSim/Default                     </param>
      <param type="alg"    name="Module-9">   genie::HadronTransporter/Default                      </param>
-     <param type="alg"    name="Module-10">  genie::NucBindEnergyAggregator/Default                </param>
-     <param type="alg"    name="Module-11">  genie::UnstableParticleDecayer/AfterHadronTransport   </param>
+     <param type="alg"    name="Module-10">  genie::NuclearDeExciter/Default                       </param>
+     <param type="alg"    name="Module-11">  genie::NucBindEnergyAggregator/Default                </param>
+     <param type="alg"    name="Module-12">  genie::UnstableParticleDecayer/AfterHadronTransport   </param>
      <param type="alg"    name="ILstGen">    genie::DMELInteractionListGenerator/DM-Default        </param>
   </param_set>
 
   <param_set name="DMELv2">
      <param type="string" name="VldContext"> </param>
-     <param type="int"    name="NModules">   12                                                    </param>
+     <param type="int"    name="NModules">   13                                                    </param>
      <param type="alg"    name="Module-0">   genie::InitialStateAppender/Default                   </param>
      <param type="alg"    name="Module-1">   genie::VertexGenerator/Default                        </param>
      <param type="alg"    name="Module-2">   genie::FermiMover/Default                             </param>
@@ -77,14 +80,15 @@ XSecModel                   alg     Yes  Cross section model used at the thread 
      <param type="alg"    name="Module-7">   genie::UnstableParticleDecayer/BeforeHadronTransport  </param>
      <param type="alg"    name="Module-8">   genie::NucDeExcitationSim/Default                     </param>
      <param type="alg"    name="Module-9">   genie::HadronTransporter/Default                      </param>
-     <param type="alg"    name="Module-10">  genie::NucBindEnergyAggregator/Default                </param>
-     <param type="alg"    name="Module-11">  genie::UnstableParticleDecayer/AfterHadronTransport   </param>
+     <param type="alg"    name="Module-10">  genie::NuclearDeExciter/Default                       </param>
+     <param type="alg"    name="Module-11">  genie::NucBindEnergyAggregator/Default                </param>
+     <param type="alg"    name="Module-12">  genie::UnstableParticleDecayer/AfterHadronTransport   </param>
      <param type="alg"    name="ILstGen">    genie::DMELInteractionListGenerator/DM-Default        </param>
   </param_set>
 
   <param_set name="DMDISv0">
      <param type="string" name="VldContext"> </param>
-     <param type="int"    name="NModules">   10                                                    </param>
+     <param type="int"    name="NModules">   11                                                    </param>
      <param type="alg"    name="Module-0">   genie::InitialStateAppender/Default                   </param>
      <param type="alg"    name="Module-1">   genie::VertexGenerator/Default                        </param>
      <param type="alg"    name="Module-2">   genie::FermiMover/Default                             </param>
@@ -93,14 +97,15 @@ XSecModel                   alg     Yes  Cross section model used at the thread 
      <param type="alg"    name="Module-5">   genie::DISHadronicSystemGenerator/Default             </param>
      <param type="alg"    name="Module-6">   genie::NucDeExcitationSim/Default                     </param>
      <param type="alg"    name="Module-7">   genie::HadronTransporter/Default                      </param>
-     <param type="alg"    name="Module-8">   genie::NucBindEnergyAggregator/Default                </param>
-     <param type="alg"    name="Module-9">   genie::UnstableParticleDecayer/AfterHadronTransport   </param>
+     <param type="alg"    name="Module-8">   genie::NuclearDeExciter/Default                       </param>
+     <param type="alg"    name="Module-9">   genie::NucBindEnergyAggregator/Default                </param>
+     <param type="alg"    name="Module-10">  genie::UnstableParticleDecayer/AfterHadronTransport   </param>
      <param type="alg"    name="ILstGen">    genie::DMDISInteractionListGenerator/DM-Default       </param>
   </param_set>
 
     <param_set name="DMDISv2">
      <param type="string" name="VldContext"> </param>
-     <param type="int"    name="NModules">   10                                                    </param>
+     <param type="int"    name="NModules">   11                                                    </param>
      <param type="alg"    name="Module-0">   genie::InitialStateAppender/Default                   </param>
      <param type="alg"    name="Module-1">   genie::VertexGenerator/Default                        </param>
      <param type="alg"    name="Module-2">   genie::FermiMover/Default                             </param>
@@ -109,8 +114,9 @@ XSecModel                   alg     Yes  Cross section model used at the thread 
      <param type="alg"    name="Module-5">   genie::DISHadronicSystemGenerator/Default             </param>
      <param type="alg"    name="Module-6">   genie::NucDeExcitationSim/Default                     </param>
      <param type="alg"    name="Module-7">   genie::HadronTransporter/Default                      </param>
-     <param type="alg"    name="Module-8">   genie::NucBindEnergyAggregator/Default                </param>
-     <param type="alg"    name="Module-9">   genie::UnstableParticleDecayer/AfterHadronTransport   </param>
+     <param type="alg"    name="Module-8">   genie::NuclearDeExciter/Default                       </param>
+     <param type="alg"    name="Module-9">   genie::NucBindEnergyAggregator/Default                </param>
+     <param type="alg"    name="Module-10">  genie::UnstableParticleDecayer/AfterHadronTransport   </param>
      <param type="alg"    name="ILstGen">    genie::DMDISInteractionListGenerator/DM-Default       </param>
   </param_set>
 
@@ -121,15 +127,16 @@ XSecModel                   alg     Yes  Cross section model used at the thread 
 
   <param_set name="QEL-CC">
      <param type="string" name="VldContext"> </param>
-     <param type="int"    name="NModules">   8                                                    </param>
+     <param type="int"    name="NModules">   9                                                    </param>
      <param type="alg"    name="Module-0">   genie::InitialStateAppender/Default                  </param>
      <param type="alg"    name="Module-1">   genie::VertexGenerator/Default                       </param>
      <param type="alg"    name="Module-2">   genie::QELEventGeneratorSM/Default                   </param>
      <param type="alg"    name="Module-3">   genie::UnstableParticleDecayer/BeforeHadronTransport </param>
      <param type="alg"    name="Module-4">   genie::NucDeExcitationSim/Default                    </param>
      <param type="alg"    name="Module-5">   genie::HadronTransporter/Default                     </param>
-     <param type="alg"    name="Module-6">   genie::NucBindEnergyAggregator/Default               </param>
-     <param type="alg"    name="Module-7">   genie::UnstableParticleDecayer/AfterHadronTransport  </param>
+     <param type="alg"    name="Module-6">   genie::NuclearDeExciter/Default                      </param>
+     <param type="alg"    name="Module-7">   genie::NucBindEnergyAggregator/Default               </param>
+     <param type="alg"    name="Module-8">   genie::UnstableParticleDecayer/AfterHadronTransport  </param>
      <param type="alg"    name="ILstGen">    genie::QELInteractionListGenerator/CC-Default        </param>
    </param_set>
    -->
@@ -142,7 +149,7 @@ XSecModel                   alg     Yes  Cross section model used at the thread 
   <!--
   <param_set name="QEL-CC">
      <param type="string" name="VldContext"> </param>
-     <param type="int"    name="NModules">   9                                                    </param>
+     <param type="int"    name="NModules">   10                                                   </param>
      <param type="alg"    name="Module-0">   genie::InitialStateAppender/Default                  </param>
      <param type="alg"    name="Module-1">   genie::VertexGenerator/Default                       </param>
      <param type="alg"    name="Module-2">   genie::QELEventGenerator/Default                     </param>
@@ -150,8 +157,9 @@ XSecModel                   alg     Yes  Cross section model used at the thread 
      <param type="alg"    name="Module-4">   genie::UnstableParticleDecayer/BeforeHadronTransport </param>
      <param type="alg"    name="Module-5">   genie::NucDeExcitationSim/Default                    </param>
      <param type="alg"    name="Module-6">   genie::HadronTransporter/Default                     </param>
-     <param type="alg"    name="Module-7">   genie::NucBindEnergyAggregator/Default               </param>
-     <param type="alg"    name="Module-8">   genie::UnstableParticleDecayer/AfterHadronTransport  </param>
+     <param type="alg"    name="Module-7">   genie::NuclearDeExciter/Default                      </param>
+     <param type="alg"    name="Module-8">   genie::NucBindEnergyAggregator/Default               </param>
+     <param type="alg"    name="Module-9">   genie::UnstableParticleDecayer/AfterHadronTransport  </param>
      <param type="alg"    name="ILstGen">    genie::QELInteractionListGenerator/CC-Default        </param>
    </param_set>
    -->
@@ -159,20 +167,21 @@ XSecModel                   alg     Yes  Cross section model used at the thread 
    <!-- CCQE generator for SuSA-1p1h which is loosely based on the MEC-CC generator -->
    <param_set name="QEL-CC">
       <param type="string" name="VldContext"> </param>
-      <param type="int"    name="NModules">   7                                                    </param>
+      <param type="int"    name="NModules">   8                                                    </param>
       <param type="alg"    name="Module-0">   genie::InitialStateAppender/Default                  </param>
       <param type="alg"    name="Module-1">   genie::VertexGenerator/Default                       </param>
       <param type="alg"    name="Module-2">   genie::QELEventGeneratorSuSA/Default            </param>
       <param type="alg"    name="Module-3">   genie::UnstableParticleDecayer/BeforeHadronTransport </param>
       <param type="alg"    name="Module-4">   genie::NucDeExcitationSim/Default                    </param>
       <param type="alg"    name="Module-5">   genie::HadronTransporter/Default                     </param>
-      <param type="alg"    name="Module-6">   genie::UnstableParticleDecayer/AfterHadronTransport  </param>
+      <param type="alg"    name="Module-6">   genie::NuclearDeExciter/Default                      </param>
+      <param type="alg"    name="Module-7">   genie::UnstableParticleDecayer/AfterHadronTransport  </param>
       <param type="alg"    name="ILstGen">    genie::QELInteractionListGenerator/CC-Default        </param>
   </param_set>
 
   <param_set name="QEL-NC">
      <param type="string" name="VldContext"> </param>
-     <param type="int"    name="NModules">   12                                                   </param>
+     <param type="int"    name="NModules">   13                                                   </param>
      <param type="alg"    name="Module-0">   genie::InitialStateAppender/Default                  </param>
      <param type="alg"    name="Module-1">   genie::VertexGenerator/Default                       </param>
      <param type="alg"    name="Module-2">   genie::FermiMover/Default                            </param>
@@ -183,29 +192,31 @@ XSecModel                   alg     Yes  Cross section model used at the thread 
      <param type="alg"    name="Module-7">   genie::UnstableParticleDecayer/BeforeHadronTransport </param>
      <param type="alg"    name="Module-8">   genie::NucDeExcitationSim/Default                    </param>
      <param type="alg"    name="Module-9">   genie::HadronTransporter/Default                     </param>
-     <param type="alg"    name="Module-10">  genie::NucBindEnergyAggregator/Default               </param>
-     <param type="alg"    name="Module-11">  genie::UnstableParticleDecayer/AfterHadronTransport  </param>
+     <param type="alg"    name="Module-10">  genie::NuclearDeExciter/Default                      </param>
+     <param type="alg"    name="Module-11">  genie::NucBindEnergyAggregator/Default               </param>
+     <param type="alg"    name="Module-12">  genie::UnstableParticleDecayer/AfterHadronTransport  </param>
      <param type="alg"    name="ILstGen">    genie::QELInteractionListGenerator/NC-Default        </param>
   </param_set>
 
    <!-- EMQE generator for SuSA-1p1h which is loosely based on the MEC-CC generator -->
    <param_set name="QEL-EM">
       <param type="string" name="VldContext"> </param>
-      <param type="int"    name="NModules">   7                                                    </param>
+      <param type="int"    name="NModules">   8                                                    </param>
       <param type="alg"    name="Module-0">   genie::InitialStateAppender/Default                  </param>
       <param type="alg"    name="Module-1">   genie::VertexGenerator/Default                       </param>
       <param type="alg"    name="Module-2">   genie::QELEventGeneratorSuSA/Default            </param>
       <param type="alg"    name="Module-3">   genie::UnstableParticleDecayer/BeforeHadronTransport </param>
       <param type="alg"    name="Module-4">   genie::NucDeExcitationSim/Default                    </param>
       <param type="alg"    name="Module-5">   genie::HadronTransporter/Default                     </param>
-      <param type="alg"    name="Module-6">   genie::UnstableParticleDecayer/AfterHadronTransport  </param>
+      <param type="alg"    name="Module-6">   genie::NuclearDeExciter/Default                      </param>
+      <param type="alg"    name="Module-7">   genie::UnstableParticleDecayer/AfterHadronTransport  </param>
       <param type="alg"    name="ILstGen">    genie::QELInteractionListGenerator/EM-Default        </param>
   </param_set>
 
   <!-- "old" style QEL-EM event generation...
   <param_set name="QEL-EM">
      <param type="string" name="VldContext"> </param>
-     <param type="int"    name="NModules">   12                                                   </param>
+     <param type="int"    name="NModules">   13                                                   </param>
      <param type="alg"    name="Module-0">   genie::InitialStateAppender/Default                  </param>
      <param type="alg"    name="Module-1">   genie::VertexGenerator/Default                       </param>
      <param type="alg"    name="Module-2">   genie::FermiMover/Default                            </param>
@@ -216,15 +227,16 @@ XSecModel                   alg     Yes  Cross section model used at the thread 
      <param type="alg"    name="Module-7">   genie::UnstableParticleDecayer/BeforeHadronTransport </param>
      <param type="alg"    name="Module-8">   genie::NucDeExcitationSim/Default                    </param>
      <param type="alg"    name="Module-9">   genie::HadronTransporter/Default                     </param>
-     <param type="alg"    name="Module-10">  genie::NucBindEnergyAggregator/Default               </param>
-     <param type="alg"    name="Module-11">  genie::UnstableParticleDecayer/AfterHadronTransport  </param>
+     <param type="alg"    name="Module-10">  genie::NuclearDeExciter/Default                      </param>
+     <param type="alg"    name="Module-11">  genie::NucBindEnergyAggregator/Default               </param>
+     <param type="alg"    name="Module-12">  genie::UnstableParticleDecayer/AfterHadronTransport  </param>
      <param type="alg"    name="ILstGen">    genie::QELInteractionListGenerator/EM-Default        </param>
   </param_set>
   -->
 
   <param_set name="QEL-CC-LAMBDA">
      <param type="string" name="VldContext"> </param>
-     <param type="int"    name="NModules">   9                                                    </param>
+     <param type="int"    name="NModules">   10                                                   </param>
      <param type="alg"    name="Module-0">   genie::InitialStateAppender/Default                  </param>
      <param type="alg"    name="Module-1">   genie::VertexGenerator/Default                       </param>
      <param type="alg"    name="Module-2">   genie::FermiMover/Default                            </param>
@@ -233,13 +245,14 @@ XSecModel                   alg     Yes  Cross section model used at the thread 
      <param type="alg"    name="Module-5">   genie::QELHadronicSystemGenerator/Default            </param>
      <param type="alg"    name="Module-6">   genie::NucDeExcitationSim/Default                    </param>
      <param type="alg"    name="Module-7">   genie::HadronTransporter/Default                     </param>
-     <param type="alg"    name="Module-8">   genie::UnstableParticleDecayer/AfterHadronTransport  </param>
+     <param type="alg"    name="Module-8">   genie::NuclearDeExciter/Default                      </param>
+     <param type="alg"    name="Module-9">   genie::UnstableParticleDecayer/AfterHadronTransport  </param>
      <param type="alg"    name="ILstGen">    genie::QELInteractionListGenerator/CC-Lambda-Default  </param>
   </param_set>
 
   <param_set name="DIS-CC">
      <param type="string" name="VldContext"> </param>
-     <param type="int"    name="NModules">   10                                                   </param>
+     <param type="int"    name="NModules">   11                                                   </param>
      <param type="alg"    name="Module-0">   genie::InitialStateAppender/Default                  </param>
      <param type="alg"    name="Module-1">   genie::VertexGenerator/Default                       </param>
      <param type="alg"    name="Module-2">   genie::FermiMover/Default                            </param>
@@ -248,14 +261,15 @@ XSecModel                   alg     Yes  Cross section model used at the thread 
      <param type="alg"    name="Module-5">   genie::DISHadronicSystemGenerator/Default            </param>
      <param type="alg"    name="Module-6">   genie::NucDeExcitationSim/Default                    </param>
      <param type="alg"    name="Module-7">   genie::HadronTransporter/Default                     </param>
-     <param type="alg"    name="Module-8">   genie::NucBindEnergyAggregator/Default               </param>
-     <param type="alg"    name="Module-9">   genie::UnstableParticleDecayer/AfterHadronTransport  </param>
+     <param type="alg"    name="Module-8">   genie::NuclearDeExciter/Default                      </param>
+     <param type="alg"    name="Module-9">   genie::NucBindEnergyAggregator/Default               </param>
+     <param type="alg"    name="Module-10">  genie::UnstableParticleDecayer/AfterHadronTransport  </param>
      <param type="alg"    name="ILstGen">    genie::DISInteractionListGenerator/CC-Default        </param>
   </param_set>
 
   <param_set name="DIS-NC">
      <param type="string" name="VldContext"> </param>
-     <param type="int"    name="NModules">   10                                                   </param>
+     <param type="int"    name="NModules">   11                                                   </param>
      <param type="alg"    name="Module-0">   genie::InitialStateAppender/Default                  </param>
      <param type="alg"    name="Module-1">   genie::VertexGenerator/Default                       </param>
      <param type="alg"    name="Module-2">   genie::FermiMover/Default                            </param>
@@ -264,14 +278,15 @@ XSecModel                   alg     Yes  Cross section model used at the thread 
      <param type="alg"    name="Module-5">   genie::DISHadronicSystemGenerator/Default            </param>
      <param type="alg"    name="Module-6">   genie::NucDeExcitationSim/Default                    </param>
      <param type="alg"    name="Module-7">   genie::HadronTransporter/Default                     </param>
-     <param type="alg"    name="Module-8">   genie::NucBindEnergyAggregator/Default               </param>
-     <param type="alg"    name="Module-9">   genie::UnstableParticleDecayer/AfterHadronTransport  </param>
+     <param type="alg"    name="Module-8">   genie::NuclearDeExciter/Default                      </param>
+     <param type="alg"    name="Module-9">   genie::NucBindEnergyAggregator/Default               </param>
+     <param type="alg"    name="Module-10">  genie::UnstableParticleDecayer/AfterHadronTransport  </param>
      <param type="alg"    name="ILstGen">    genie::DISInteractionListGenerator/NC-Default        </param>
   </param_set>
 
   <param_set name="DIS-EM">
      <param type="string" name="VldContext"> </param>
-     <param type="int"    name="NModules">   10                                                   </param>
+     <param type="int"    name="NModules">   11                                                   </param>
      <param type="alg"    name="Module-0">   genie::InitialStateAppender/Default                  </param>
      <param type="alg"    name="Module-1">   genie::VertexGenerator/Default                       </param>
      <param type="alg"    name="Module-2">   genie::FermiMover/Default                            </param>
@@ -280,14 +295,15 @@ XSecModel                   alg     Yes  Cross section model used at the thread 
      <param type="alg"    name="Module-5">   genie::DISHadronicSystemGenerator/Default            </param>
      <param type="alg"    name="Module-6">   genie::NucDeExcitationSim/Default                    </param>
      <param type="alg"    name="Module-7">   genie::HadronTransporter/Default                     </param>
-     <param type="alg"    name="Module-8">   genie::NucBindEnergyAggregator/Default               </param>
-     <param type="alg"    name="Module-9">   genie::UnstableParticleDecayer/AfterHadronTransport  </param>
+     <param type="alg"    name="Module-8">   genie::NuclearDeExciter/Default                      </param>
+     <param type="alg"    name="Module-9">   genie::NucBindEnergyAggregator/Default               </param>
+     <param type="alg"    name="Module-10">  genie::UnstableParticleDecayer/AfterHadronTransport  </param>
      <param type="alg"    name="ILstGen">    genie::DISInteractionListGenerator/EM-Default        </param>
   </param_set>
 
   <param_set name="RES-CC">
      <param type="string" name="VldContext"> </param>
-     <param type="int"    name="NModules">   10                                                    </param>
+     <param type="int"    name="NModules">   11                                                    </param>
      <param type="alg"    name="Module-0">   genie::InitialStateAppender/Default                   </param>
      <param type="alg"    name="Module-1">   genie::VertexGenerator/Default                        </param>
      <param type="alg"    name="Module-2">   genie::FermiMover/Default                             </param>
@@ -296,14 +312,15 @@ XSecModel                   alg     Yes  Cross section model used at the thread 
      <param type="alg"    name="Module-5">   genie::RESHadronicSystemGenerator/Default             </param>
      <param type="alg"    name="Module-6">   genie::NucDeExcitationSim/Default                     </param>
      <param type="alg"    name="Module-7">   genie::HadronTransporter/Default                      </param>
-     <param type="alg"    name="Module-8">   genie::NucBindEnergyAggregator/Default                </param>
-     <param type="alg"    name="Module-9">   genie::UnstableParticleDecayer/AfterHadronTransport   </param>
+     <param type="alg"    name="Module-8">   genie::NuclearDeExciter/Default                       </param>
+     <param type="alg"    name="Module-9">   genie::NucBindEnergyAggregator/Default                </param>
+     <param type="alg"    name="Module-10">  genie::UnstableParticleDecayer/AfterHadronTransport   </param>
      <param type="alg"    name="ILstGen">    genie::RESInteractionListGenerator/CC-Default         </param>
   </param_set>
 
   <param_set name="RES-NC">
      <param type="string" name="VldContext"> </param>
-     <param type="int"    name="NModules">   10                                                    </param>
+     <param type="int"    name="NModules">   11                                                    </param>
      <param type="alg"    name="Module-0">   genie::InitialStateAppender/Default                   </param>
      <param type="alg"    name="Module-1">   genie::VertexGenerator/Default                        </param>
      <param type="alg"    name="Module-2">   genie::FermiMover/Default                             </param>
@@ -312,14 +329,15 @@ XSecModel                   alg     Yes  Cross section model used at the thread 
      <param type="alg"    name="Module-5">   genie::RESHadronicSystemGenerator/Default             </param>
      <param type="alg"    name="Module-6">   genie::NucDeExcitationSim/Default                     </param>
      <param type="alg"    name="Module-7">   genie::HadronTransporter/Default                      </param>
-     <param type="alg"    name="Module-8">   genie::NucBindEnergyAggregator/Default                </param>
-     <param type="alg"    name="Module-9">   genie::UnstableParticleDecayer/AfterHadronTransport   </param>
+     <param type="alg"    name="Module-8">   genie::NuclearDeExciter/Default                       </param>
+     <param type="alg"    name="Module-9">   genie::NucBindEnergyAggregator/Default                </param>
+     <param type="alg"    name="Module-10">  genie::UnstableParticleDecayer/AfterHadronTransport   </param>
      <param type="alg"    name="ILstGen">    genie::RESInteractionListGenerator/NC-Default         </param>
   </param_set>
 
   <param_set name="RES-EM">
      <param type="string" name="VldContext"> </param>
-     <param type="int"    name="NModules">   10                                                    </param>
+     <param type="int"    name="NModules">   11                                                    </param>
      <param type="alg"    name="Module-0">   genie::InitialStateAppender/Default                   </param>
      <param type="alg"    name="Module-1">   genie::VertexGenerator/Default                        </param>
      <param type="alg"    name="Module-2">   genie::FermiMover/Default                             </param>
@@ -328,14 +346,15 @@ XSecModel                   alg     Yes  Cross section model used at the thread 
      <param type="alg"    name="Module-5">   genie::RESHadronicSystemGenerator/Default             </param>
      <param type="alg"    name="Module-6">   genie::NucDeExcitationSim/Default                     </param>
      <param type="alg"    name="Module-7">   genie::HadronTransporter/Default                      </param>
-     <param type="alg"    name="Module-8">   genie::NucBindEnergyAggregator/Default                </param>
-     <param type="alg"    name="Module-9">   genie::UnstableParticleDecayer/AfterHadronTransport   </param>
+     <param type="alg"    name="Module-8">   genie::NuclearDeExciter/Default                       </param>
+     <param type="alg"    name="Module-9">   genie::NucBindEnergyAggregator/Default                </param>
+     <param type="alg"    name="Module-10">  genie::UnstableParticleDecayer/AfterHadronTransport   </param>
      <param type="alg"    name="ILstGen">    genie::RESInteractionListGenerator/EM-Default         </param>
   </param_set>
 
   <param_set name="QEL-CC-CHARM">
      <param type="string" name="VldContext"> </param>
-     <param type="int"    name="NModules">   9                                                    </param>
+     <param type="int"    name="NModules">   10                                                   </param>
      <param type="alg"    name="Module-0">   genie::InitialStateAppender/Default                  </param>
      <param type="alg"    name="Module-1">   genie::VertexGenerator/Default                       </param>
      <param type="alg"    name="Module-2">   genie::FermiMover/Default                            </param>
@@ -344,13 +363,14 @@ XSecModel                   alg     Yes  Cross section model used at the thread 
      <param type="alg"    name="Module-5">   genie::QELHadronicSystemGenerator/Default            </param>
      <param type="alg"    name="Module-6">   genie::NucDeExcitationSim/Default                    </param>
      <param type="alg"    name="Module-7">   genie::HadronTransporter/Default                     </param>
-     <param type="alg"    name="Module-8">   genie::UnstableParticleDecayer/AfterHadronTransport  </param>
+     <param type="alg"    name="Module-8">   genie::NuclearDeExciter/Default                      </param>
+     <param type="alg"    name="Module-9">   genie::UnstableParticleDecayer/AfterHadronTransport  </param>
      <param type="alg"    name="ILstGen">    genie::QELInteractionListGenerator/CC-Charm-Default  </param>
   </param_set>
 
   <param_set name="DIS-CC-SINGLEK">
      <param type="string" name="VldContext"> </param>
-     <param type="int"    name="NModules">   10                                                   </param>
+     <param type="int"    name="NModules">   11                                                   </param>
      <param type="alg"    name="Module-0">   genie::InitialStateAppender/Default                  </param>
      <param type="alg"    name="Module-1">   genie::VertexGenerator/Default                       </param>
      <param type="alg"    name="Module-2">   genie::FermiMover/NucOnShell                         </param>
@@ -360,14 +380,15 @@ XSecModel                   alg     Yes  Cross section model used at the thread 
      <param type="alg"    name="Module-6">   genie::PauliBlocker/Default                          </param>
      <param type="alg"    name="Module-7">   genie::NucDeExcitationSim/Default                    </param>
      <param type="alg"    name="Module-8">   genie::HadronTransporter/Default                     </param>
-     <param type="alg"    name="Module-9">   genie::UnstableParticleDecayer/AfterHadronTransport  </param>
+     <param type="alg"    name="Module-9">   genie::NuclearDeExciter/Default                      </param>
+     <param type="alg"    name="Module-10">  genie::UnstableParticleDecayer/AfterHadronTransport  </param>
      <param type="alg"    name="ILstGen">    genie::SKInteractionListGenerator/Default            </param>
   </param_set>
 
 
   <param_set name="DIS-CC-CHARM">
      <param type="string" name="VldContext"> </param>
-     <param type="int"    name="NModules">   10                                                   </param>
+     <param type="int"    name="NModules">   11                                                   </param>
      <param type="alg"    name="Module-0">   genie::InitialStateAppender/Default                  </param>
      <param type="alg"    name="Module-1">   genie::VertexGenerator/Default                       </param>
      <param type="alg"    name="Module-2">   genie::FermiMover/Default                            </param>
@@ -376,8 +397,9 @@ XSecModel                   alg     Yes  Cross section model used at the thread 
      <param type="alg"    name="Module-5">   genie::DISHadronicSystemGenerator/Charm              </param>
      <param type="alg"    name="Module-6">   genie::NucDeExcitationSim/Default                    </param>
      <param type="alg"    name="Module-7">   genie::HadronTransporter/Default                     </param>
-     <param type="alg"    name="Module-8">   genie::NucBindEnergyAggregator/Default               </param>
-     <param type="alg"    name="Module-9">   genie::UnstableParticleDecayer/AfterHadronTransport  </param>
+     <param type="alg"    name="Module-8">   genie::NuclearDeExciter/Default                      </param>
+     <param type="alg"    name="Module-9">   genie::NucBindEnergyAggregator/Default               </param>
+     <param type="alg"    name="Module-10">  genie::UnstableParticleDecayer/AfterHadronTransport  </param>
      <param type="alg"    name="ILstGen">    genie::DISInteractionListGenerator/CC-Charm-Default  </param>
   </param_set>
 
@@ -416,52 +438,56 @@ XSecModel                   alg     Yes  Cross section model used at the thread 
 
   <param_set name="AM-NUGAMMA">
      <param type="string" name="VldContext"> </param>
-     <param type="int"    name="NModules">   6                                                   </param>
+     <param type="int"    name="NModules">   7                                                   </param>
      <param type="alg"    name="Module-0">   genie::InitialStateAppender/Default                 </param>
      <param type="alg"    name="Module-1">   genie::VertexGenerator/Default                      </param>
      <param type="alg"    name="Module-2">   genie::FermiMover/Default                           </param>
      <param type="alg"    name="Module-3">   genie::AMNuGammaGenerator/Default                   </param>
      <param type="alg"    name="Module-4">   genie::HadronTransporter/Default                    </param>
-     <param type="alg"    name="Module-5">   genie::UnstableParticleDecayer/AfterHadronTransport </param>
+     <param type="alg"    name="Module-5">   genie::NuclearDeExciter/Default                     </param>
+     <param type="alg"    name="Module-6">   genie::UnstableParticleDecayer/AfterHadronTransport </param>
      <param type="alg"    name="ILstGen">    genie::AMNuGammaInteractionListGenerator/Default    </param>
   </param_set>
 
   <param_set name="MEC-CC">
      <param type="string" name="VldContext"> </param>
-     <param type="int"    name="NModules">   5                                                   </param>
+     <param type="int"    name="NModules">   6                                                   </param>
      <param type="alg"    name="Module-0">   genie::InitialStateAppender/Default                 </param>
      <param type="alg"    name="Module-1">   genie::VertexGenerator/Default                      </param>
      <param type="alg"    name="Module-2">   genie::MECGenerator/Default                         </param>
      <param type="alg"    name="Module-3">   genie::HadronTransporter/Default                    </param>
-     <param type="alg"    name="Module-4">   genie::UnstableParticleDecayer/AfterHadronTransport </param>
+     <param type="alg"    name="Module-4">   genie::NuclearDeExciter/Default                     </param>
+     <param type="alg"    name="Module-5">   genie::UnstableParticleDecayer/AfterHadronTransport </param>
      <param type="alg"    name="ILstGen">    genie::MECInteractionListGenerator/CC-Default       </param>
   </param_set>
 
   <param_set name="MEC-NC">
      <param type="string" name="VldContext"> </param>
-     <param type="int"    name="NModules">   5                                                   </param>
+     <param type="int"    name="NModules">   6                                                   </param>
      <param type="alg"    name="Module-0">   genie::InitialStateAppender/Default                 </param>
      <param type="alg"    name="Module-1">   genie::VertexGenerator/Default                      </param>
      <param type="alg"    name="Module-2">   genie::MECGenerator/Default                         </param>
      <param type="alg"    name="Module-3">   genie::HadronTransporter/Default                    </param>
-     <param type="alg"    name="Module-4">   genie::UnstableParticleDecayer/AfterHadronTransport </param>
+     <param type="alg"    name="Module-4">   genie::NuclearDeExciter/Default                     </param>
+     <param type="alg"    name="Module-5">   genie::UnstableParticleDecayer/AfterHadronTransport </param>
      <param type="alg"    name="ILstGen">    genie::MECInteractionListGenerator/NC-Default       </param>
   </param_set>
 
   <param_set name="MEC-EM">
      <param type="string" name="VldContext"> </param>
-     <param type="int"    name="NModules">   5                                                   </param>
+     <param type="int"    name="NModules">   6                                                   </param>
      <param type="alg"    name="Module-0">   genie::InitialStateAppender/Default                 </param>
      <param type="alg"    name="Module-1">   genie::VertexGenerator/Default                      </param>
      <param type="alg"    name="Module-2">   genie::MECGenerator/Default                         </param>
      <param type="alg"    name="Module-3">   genie::HadronTransporter/Default                    </param>
-     <param type="alg"    name="Module-4">   genie::UnstableParticleDecayer/AfterHadronTransport </param>
+     <param type="alg"    name="Module-4">   genie::NuclearDeExciter/Default                     </param>
+     <param type="alg"    name="Module-5">   genie::UnstableParticleDecayer/AfterHadronTransport </param>
      <param type="alg"    name="ILstGen">    genie::MECInteractionListGenerator/EM-Default       </param>
   </param_set>
 
   <param_set name="DFR-CC">
      <param type="string" name="VldContext"> </param>
-     <param type="int"    name="NModules">   9                                                   </param>
+     <param type="int"    name="NModules">   10                                                  </param>
      <param type="alg"    name="Module-0">   genie::InitialStateAppender/Default                 </param>
      <param type="alg"    name="Module-1">   genie::VertexGenerator/Default                      </param>
      <param type="alg"    name="Module-2">   genie::FermiMover/NucOnShell                        </param>
@@ -470,13 +496,14 @@ XSecModel                   alg     Yes  Cross section model used at the thread 
      <param type="alg"    name="Module-5">   genie::DFRHadronicSystemGenerator/Default           </param>
      <param type="alg"    name="Module-6">   genie::UnstableParticleDecayer/BeforeHadronTransport</param>
      <param type="alg"    name="Module-7">   genie::HadronTransporter/Default                    </param>
-     <param type="alg"    name="Module-8">   genie::UnstableParticleDecayer/AfterHadronTransport </param>
+     <param type="alg"    name="Module-8">   genie::NuclearDeExciter/Default                     </param>
+     <param type="alg"    name="Module-9">   genie::UnstableParticleDecayer/AfterHadronTransport </param>
      <param type="alg"    name="ILstGen">    genie::DFRInteractionListGenerator/CC-Default       </param>
   </param_set>
 
   <param_set name="DFR-NC">
      <param type="string" name="VldContext"> </param>
-     <param type="int"    name="NModules">   9                                                   </param>
+     <param type="int"    name="NModules">   10                                                  </param>
      <param type="alg"    name="Module-0">   genie::InitialStateAppender/Default                 </param>
      <param type="alg"    name="Module-1">   genie::VertexGenerator/Default                      </param>
      <param type="alg"    name="Module-2">   genie::FermiMover/NucOnShell                        </param>
@@ -485,7 +512,8 @@ XSecModel                   alg     Yes  Cross section model used at the thread 
      <param type="alg"    name="Module-5">   genie::DFRHadronicSystemGenerator/Default           </param>
      <param type="alg"    name="Module-6">   genie::UnstableParticleDecayer/BeforeHadronTransport</param>
      <param type="alg"    name="Module-7">   genie::HadronTransporter/Default                    </param>
-     <param type="alg"    name="Module-8">   genie::UnstableParticleDecayer/AfterHadronTransport </param>
+     <param type="alg"    name="Module-8">   genie::NuclearDeExciter/Default                     </param>
+     <param type="alg"    name="Module-9">   genie::UnstableParticleDecayer/AfterHadronTransport </param>
      <param type="alg"    name="ILstGen">    genie::DFRInteractionListGenerator/NC-Default       </param>
   </param_set>
 
@@ -521,7 +549,7 @@ XSecModel                   alg     Yes  Cross section model used at the thread 
 
   <param_set name="RSPP-CC">
      <param type="string" name="VldContext"> </param>
-     <param type="int"    name="NModules">   10                                                   </param>
+     <param type="int"    name="NModules">   11                                                   </param>
      <param type="alg"    name="Module-0">   genie::InitialStateAppender/Default                  </param>
      <param type="alg"    name="Module-1">   genie::VertexGenerator/Default                       </param>
      <param type="alg"    name="Module-2">   genie::FermiMover/Default                            </param>
@@ -530,15 +558,16 @@ XSecModel                   alg     Yes  Cross section model used at the thread 
      <param type="alg"    name="Module-5">   genie::RSPPResonanceSelector/Default                 </param>
      <param type="alg"    name="Module-6">   genie::RSPPHadronicSystemGenerator/Default           </param>
      <param type="alg"    name="Module-7">   genie::HadronTransporter/Default                     </param>
-     <param type="alg"    name="Module-8">   genie::NucBindEnergyAggregator/Default               </param>
-     <param type="alg"    name="Module-9">   genie::UnstableParticleDecayer/AfterHadronTransport  </param>
+     <param type="alg"    name="Module-8">   genie::NuclearDeExciter/Default                      </param>
+     <param type="alg"    name="Module-9">   genie::NucBindEnergyAggregator/Default               </param>
+     <param type="alg"    name="Module-10">  genie::UnstableParticleDecayer/AfterHadronTransport  </param>
      <param type="alg"    name="ILstGen">    genie::RSPPInteractionListGenerator/CC-Default       </param>
      <param type="alg"    name="XSecModel">  genie::ReinSehgalSPPPXSec/Default                    </param>
   </param_set>
 
   <param_set name="RSPP-NC">
      <param type="string" name="VldContext"> </param>
-     <param type="int"    name="NModules">   10                                                   </param>
+     <param type="int"    name="NModules">   11                                                   </param>
      <param type="alg"    name="Module-0">   genie::InitialStateAppender/Default                  </param>
      <param type="alg"    name="Module-1">   genie::VertexGenerator/Default                       </param>
      <param type="alg"    name="Module-2">   genie::FermiMover/Default                            </param>
@@ -547,8 +576,9 @@ XSecModel                   alg     Yes  Cross section model used at the thread 
      <param type="alg"    name="Module-5">   genie::RSPPResonanceSelector/Default                 </param>
      <param type="alg"    name="Module-6">   genie::RSPPHadronicSystemGenerator/Default           </param>
      <param type="alg"    name="Module-7">   genie::HadronTransporter/Default                     </param>
-     <param type="alg"    name="Module-8">   genie::NucBindEnergyAggregator/Default               </param>
-     <param type="alg"    name="Module-9">   genie::UnstableParticleDecayer/AfterHadronTransport  </param>
+     <param type="alg"    name="Module-8">   genie::NuclearDeExciter/Default                      </param>
+     <param type="alg"    name="Module-9">   genie::NucBindEnergyAggregator/Default               </param>
+     <param type="alg"    name="Module-10">  genie::UnstableParticleDecayer/AfterHadronTransport  </param>
      <param type="alg"    name="ILstGen">    genie::RSPPInteractionListGenerator/NC-Default       </param>
      <param type="alg"    name="XSecModel">  genie::ReinSehgalSPPPXSec/Default                    </param>
   </param_set>
@@ -556,7 +586,7 @@ XSecModel                   alg     Yes  Cross section model used at the thread 
   <!-- Boosted Dark Matter Event Generation -->
     <param_set name="DMEL">
      <param type="string" name="VldContext"> </param>
-     <param type="int"    name="NModules">   12                                                    </param>
+     <param type="int"    name="NModules">   13                                                    </param>
      <param type="alg"    name="Module-0">   genie::InitialStateAppender/Default                  </param>
      <param type="alg"    name="Module-1">   genie::VertexGenerator/Default                       </param>
      <param type="alg"    name="Module-2">   genie::FermiMover/Default                            </param>
@@ -567,14 +597,15 @@ XSecModel                   alg     Yes  Cross section model used at the thread 
      <param type="alg"    name="Module-7">   genie::UnstableParticleDecayer/BeforeHadronTransport </param>
      <param type="alg"    name="Module-8">   genie::NucDeExcitationSim/Default                    </param>
      <param type="alg"    name="Module-9">   genie::HadronTransporter/Default                     </param>
-     <param type="alg"    name="Module-10">  genie::NucBindEnergyAggregator/Default               </param>
-     <param type="alg"    name="Module-11">  genie::UnstableParticleDecayer/AfterHadronTransport  </param>
+     <param type="alg"    name="Module-10">  genie::NuclearDeExciter/Default                      </param>
+     <param type="alg"    name="Module-11">  genie::NucBindEnergyAggregator/Default               </param>
+     <param type="alg"    name="Module-12">  genie::UnstableParticleDecayer/AfterHadronTransport  </param>
      <param type="alg"    name="ILstGen">    genie::DMELInteractionListGenerator/DM-Default        </param>
   </param_set>
 
   <param_set name="DMDIS">
      <param type="string" name="VldContext"> </param>
-     <param type="int"    name="NModules">   10                                                    </param>
+     <param type="int"    name="NModules">   11                                                    </param>
      <param type="alg"    name="Module-0">   genie::InitialStateAppender/Default                  </param>
      <param type="alg"    name="Module-1">   genie::VertexGenerator/Default                       </param>
      <param type="alg"    name="Module-2">   genie::FermiMover/Default                            </param>
@@ -583,8 +614,9 @@ XSecModel                   alg     Yes  Cross section model used at the thread 
      <param type="alg"    name="Module-5">   genie::DISHadronicSystemGenerator/Default            </param>
      <param type="alg"    name="Module-6">   genie::NucDeExcitationSim/Default                    </param>
      <param type="alg"    name="Module-7">   genie::HadronTransporter/Default                     </param>
-     <param type="alg"    name="Module-8">   genie::NucBindEnergyAggregator/Default               </param>
-     <param type="alg"    name="Module-9">   genie::UnstableParticleDecayer/AfterHadronTransport  </param>
+     <param type="alg"    name="Module-8">   genie::NuclearDeExciter/Default                      </param>
+     <param type="alg"    name="Module-9">   genie::NucBindEnergyAggregator/Default               </param>
+     <param type="alg"    name="Module-10">  genie::UnstableParticleDecayer/AfterHadronTransport  </param>
      <param type="alg"    name="ILstGen">    genie::DMDISInteractionListGenerator/DM-Default        </param>
   </param_set>
 

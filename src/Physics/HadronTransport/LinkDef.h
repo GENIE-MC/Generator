@@ -23,13 +23,13 @@
 #pragma link C++ class genie::Intranuke2025;
 #pragma link C++ class genie::HAIntranuke2018;
 #pragma link C++ class genie::HNIntranuke2018;
-#pragma link C++ class genie::HAIntranuke2025;
-#pragma link C++ class genie::HNIntranuke2025;
+#pragma link C++ class genie::HAIntranuke2015;
+#pragma link C++ class genie::HNIntranuke2015;
 
 #pragma link C++ class genie::CascadeReweight;
 
 #ifdef __GENIE_INCL_ENABLED__
-#pragma link C++ class genie::HINCLCascadeIntranuke;
+#pragma link C++ class genie::INCLCascadeIntranuke;
 #endif
 
 #ifdef __GENIE_GEANT4_INTERFACE_ENABLED__

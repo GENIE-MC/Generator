@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+
+<!--
+Configuration for the de-excitation of the nuclear remnant (genie::NuclearDeExciter)
+
+The intranuclear cascade of INCL++ (genie::INCLCascadeIntranuke) ends with an excited remnant.
+This algorithm, placed right after genie::HadronTransporter in an event generation thread,
+hands the remnant to one of the de-excitation codes of the INCLXXDeEx external and adds the
+products to the event record. Remnants with A <= 16 and Z <= 8 go to Fermi break-up whichever
+code is chosen.
+
+Configurable Parameters:
+.............................................................................................................
+Name                          Type    Optional   Comment                                           Default
+Model                         string  no         the de-excitation code:
+                                                 - ABLAXX
+                                                 - ABLA07
+                                                 - GEMINIXX
+                                                 - SMM
+ABLAXX-DataDir                string  yes        directory of the ABLA++ tables
+ABLA07-DataDir                string  yes        directory of the ABLA07 tables, with a trailing /
+GEMINIXX-DataDir              string  yes        directory holding tbl/ and tl/ of GEMINI++,
+                                                 with a trailing /
+.............................................................................................................
+The directories may contain ${NAME}: it is replaced by the environment variable NAME.
+INCLXX_DATA_DIR is set by thisinclxxdeex.sh of the INCLXXDeEx installation.
+-->
+
+<alg_conf>
+
+  <param_set name="Default">
+    <param type="string" name="Model"            > ABLAXX </param>
+    <param type="string" name="ABLAXX-DataDir"   > ${INCLXX_DATA_DIR}/de-excitation/ablaxx/upstream/data/G4ABLA3.0/ </param>
+    <param type="string" name="ABLA07-DataDir"   > ${INCLXX_DATA_DIR}/de-excitation/abla07/upstream/tables/ </param>
+    <param type="string" name="GEMINIXX-DataDir" > ${INCLXX_DATA_DIR}/de-excitation/geminixx/upstream/ </param>
+  </param_set>
+
+  <param_set name="ABLA07">
+    <param type="string" name="Model"            > ABLA07 </param>
+    <param type="string" name="ABLAXX-DataDir"   > ${INCLXX_DATA_DIR}/de-excitation/ablaxx/upstream/data/G4ABLA3.0/ </param>
+    <param type="string" name="ABLA07-DataDir"   > ${INCLXX_DATA_DIR}/de-excitation/abla07/upstream/tables/ </param>
+    <param type="string" name="GEMINIXX-DataDir" > ${INCLXX_DATA_DIR}/de-excitation/geminixx/upstream/ </param>
+  </param_set>
+
+  <param_set name="GEMINIXX">
+    <param type="string" name="Model"            > GEMINIXX </param>
+    <param type="string" name="ABLAXX-DataDir"   > ${INCLXX_DATA_DIR}/de-excitation/ablaxx/upstream/data/G4ABLA3.0/ </param>
+    <param type="string" name="ABLA07-DataDir"   > ${INCLXX_DATA_DIR}/de-excitation/abla07/upstream/tables/ </param>
+    <param type="string" name="GEMINIXX-DataDir" > ${INCLXX_DATA_DIR}/de-excitation/geminixx/upstream/ </param>
+  </param_set>
+
+  <param_set name="SMM">
+    <param type="string" name="Model"            > SMM </param>
+    <param type="string" name="ABLAXX-DataDir"   > ${INCLXX_DATA_DIR}/de-excitation/ablaxx/upstream/data/G4ABLA3.0/ </param>
+    <param type="string" name="ABLA07-DataDir"   > ${INCLXX_DATA_DIR}/de-excitation/abla07/upstream/tables/ </param>
+    <param type="string" name="GEMINIXX-DataDir" > ${INCLXX_DATA_DIR}/de-excitation/geminixx/upstream/ </param>
+  </param_set>
+
+</alg_conf>

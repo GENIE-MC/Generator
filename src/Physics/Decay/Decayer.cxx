@@ -8,6 +8,8 @@
 */
 //____________________________________________________________________________
 
+#include "Framework/Conventions/GBuild.h"
+
 #include <algorithm>
 #include <sstream>
 #include <typeinfo>
@@ -19,12 +21,45 @@
 #include "Framework/Messenger/Messenger.h"
 #include "Framework/Registry/Registry.h"
 #include "Framework/Utils/StringUtils.h"
+#include "Framework/Algorithm/AlgConfigPool.h"
 #include "Physics/Decay/Decayer.h"
+
+#ifdef __GENIE_INCL_ENABLED__
+#include "Framework/ParticleData/PDGUtils.h"  
+#endif
+
 
 using std::count;
 using std::ostringstream;
 
 using namespace genie;
+
+#ifdef __GENIE_INCL_ENABLED__
+//___________________________________________________________________________
+// Can INCL++ propagate a particle with this PDG code?
+// These are the PDG codes of the particle types of INCL++ (G4INCL::ParticleType); nuclei and
+// anti-nuclei are its Composite and antiComposite types.
+static bool INCLKnowsPdgCode(int pdg)
+{
+  switch(pdg) {
+    case 2212: case 2112:                                   // p, n
+    case 2224: case 2214: case 2114: case 1114:             // Delta++, Delta+, Delta0, Delta-
+    case 211:  case 111:  case -211:                        // pi+, pi0, pi-
+    case 221:  case 223:  case 331:  case 22:               // eta, omega, eta', photon
+    case 3122: case 3222: case 3212: case 3112:             // Lambda, Sigma+, Sigma0, Sigma-
+    case -2212: case -2112:                                 // pbar, nbar
+    case 3312: case 3322:                                   // Xi-, Xi0
+    case -3122: case -3222: case -3212: case -3112:         // anti-Lambda, anti-Sigmas
+    case -3312: case -3322:                                 // anti-Xi-, anti-Xi0
+    case 321:  case 311:  case -311: case 310: case 130: case -321:   // K+, K0, K0bar, K0S, K0L, K-
+      return true;
+    default:
+      break;
+  }
+  return (pdg >= 1000000000 || pdg <= -1000000000);         // nuclei and anti-nuclei
+}
+#endif
+
 //___________________________________________________________________________
 Decayer::Decayer() :
 EventRecordVisitorI()
@@ -101,6 +136,37 @@ bool Decayer::IsUnstable(int pdg_code) const
     // At this point we decay only baryon resonances
     //
     bool decay = utils::res::IsBaryonResonance(pdg_code);
+#ifdef __GENIE_INCL_ENABLED__
+    if (fINCLHadronTranspMode) {
+      // INCL FSI mode: decide based on whether INCL can propagate this particle.
+      //   1. INCL knows it           -> don't decay, INCL handles it.
+      //   2. INCL doesn't know it, but it's a real hadron not disabled by the
+      //      user (e.g. via DecayParticleWithCode=NNN false in CommonDecay.xml)
+      //                              -> force-decay before INCL.
+      //   3. Fundamental particle (|pdg|<100), ion, or user-disabled
+      //                              -> leave alone.
+      bool incl_can_propagate  = INCLKnowsPdgCode(pdg_code);
+      bool is_fundamental      = std::abs(pdg_code) < 100;  // leptons, gauge bosons, etc.
+      bool is_ion              = pdg::IsIon(pdg_code);
+      bool user_disabled_decay = fParticlesNotToDecay.ExistsInPDGCodeList(pdg_code);
+
+      if (incl_can_propagate) {
+        decay = false;
+      } else if (!is_fundamental && !is_ion && !user_disabled_decay) {
+        decay = true;
+      } else {
+        decay = false;
+      }
+
+      LOG("Decay", pDEBUG)
+        << "INCL FSI mode: pdg=" << pdg_code
+        << " incl_known=" << incl_can_propagate
+        << " fundamental=" << is_fundamental
+        << " ion=" << is_ion
+        << " user_disabled=" << user_disabled_decay
+        << " -> decay=" << decay;
+    }
+#endif
     return decay;
   }
   else {
@@ -163,6 +229,21 @@ void Decayer::LoadConfig(void)
 
   // Allow user to specify a list of particles to be decayed
   //
+#ifdef __GENIE_INCL_ENABLED__
+  fINCLHadronTranspMode = false;
+  AlgConfigPool * conf_pool = AlgConfigPool::Instance();
+  Registry * gpl = conf_pool->GlobalParameterList();
+  RgAlg fsi_alg = gpl->GetAlg("HadronTransp-Model");
+  bool delta_transp = gpl->GetBoolDef("DeltaTransp-Enable", true);
+  LOG("HadronTransp", pDEBUG) << "FSI alg: " << fsi_alg
+                              << ", DeltaTransp: " << delta_transp;
+  if (fsi_alg.name == "genie::INCLCascadeIntranuke" && delta_transp) {
+    fINCLHadronTranspMode = true;
+  }
+#endif
+
+
+
   RgKeyList klist = GetConfig().FindKeys("DecayParticleWithCode=");
   RgKeyList::const_iterator kiter = klist.begin();
   for( ; kiter != klist.end(); ++kiter) {

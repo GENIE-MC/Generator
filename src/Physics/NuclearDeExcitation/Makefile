@@ -25,4 +25,16 @@ install : install-inc install-lib
 #
 include $(GENIE)/src/make/Make.std-package-targets
 
+# genie::NuclearDeExciter de-excites the remnant of the INCL++ cascade with the codes of the
+# INCLXXDeEx external; the cascade hands the remnant over through libGPhNuclSt.
+ifeq ($(strip $(GOPT_ENABLE_INCL)),YES)
+  # extra flags, include paths, and libraries to link to
+  CXXFLAGS               += $(INCL_DFLAGS)
+  CPP_INCLUDES           += $(INCL_INCLUDES) $(INCLXXDEEX_INCLUDES)
+  ROOT_DICT_GEN_INCLUDES += $(INCL_INCLUDES) $(INCLXXDEEX_INCLUDES) $(INCL_DFLAGS)
+  EXTRA_EXT_LIBS         += -L$(GENIE_LIB_PATH) -lGPhNuclSt $(INCLXXDEEX_LIBRARIES) $(INCL_LIBRARIES)
+else
+  $(info $(PACKAGE) not built against INCL++)
+endif
+
 FORCE:

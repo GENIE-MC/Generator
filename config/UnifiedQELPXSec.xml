@@ -24,7 +24,6 @@ PauliBlockerAlg      alg      No         PauliBlocking algorithm
 DoPauliBlocking      bool     Yes        Do Pauli blocking               true
 DoRotate_qAlong_z    bool     Yes        Rotates system so q is along z
 
-
 .....................................................................................................
 Parameters needed when Integrating with this model to generate splines:
 ...........................................................................................................................
@@ -39,6 +38,10 @@ IntegralNucleonBindingMode           alg      No
     <param type="string"  name="CommonParam"> CKM </param>
 
     <param type="double" name="QEL-CC-XSecScale"> 1.000 </param>
+    <param type="double" name="IntegralNuclearInfluenceCutoffEnergy"> 100.0 </param>
+
+
+
     <param type="alg"  name="XSec-Integrator"> genie::NewQELXSec/Default </param>
     <param type="alg"  name="IntegralNuclearModel"> genie::NuclearModelMap/Default </param>
     <param type="string" name="IntegralNucleonBindingMode"> UseNuclearModel </param>
@@ -62,6 +65,35 @@ IntegralNucleonBindingMode           alg      No
 
   <param_set name="ZExp">
      <param type="alg"  name="CCFormFactorsAlg"> genie::LwlynSmithFFCC/ZExp </param>
-  </param_set>
+ </param_set>
+  <param_set name="ZExp_minerva">
+    <param type="alg"  name="CCFormFactorsAlg"> genie::LwlynSmithFFCC/ZExp_minerva </param>
+  </param_set>   
+  <param_set name="ZExp_lqcd">
+    <param type="alg"  name="CCFormFactorsAlg"> genie::LwlynSmithFFCC/ZExp_lqcd </param>
+  </param_set>      
+
+
+  <param_set name="ZExp_incl">
+
+    <param type="alg"  name="XSec-Integrator"> genie::INCLQELXSec/Default </param>
+    <param type="alg"  name="IntegralNucleusGen"> genie::NucleusGenHybridStruck/Default </param>
+    <param type="alg"  name="IntegralNuclearModel"> genie::NuclearModelMap/Default </param>
+     <param type="alg"  name="CCFormFactorsAlg"> genie::LwlynSmithFFCC/ZExp </param>
+ </param_set>
+  <param_set name="ZExp_minerva_incl">
+    <param type="alg"  name="XSec-Integrator"> genie::INCLQELXSec/Default </param>
+    <param type="alg"  name="IntegralNucleusGen"> genie::NucleusGenHybridStruck/Default </param>
+    <param type="alg"  name="IntegralNuclearModel"> genie::NuclearModelMap/Default </param>
+    <param type="alg"  name="CCFormFactorsAlg"> genie::LwlynSmithFFCC/ZExp_minerva </param>
+  </param_set>   
+  <param_set name="ZExp_lqcd_incl">
+    <param type="alg"  name="XSec-Integrator"> genie::INCLQELXSec/Default </param>
+    <param type="alg"  name="IntegralNucleusGen"> genie::NucleusGenHybridStruck/Default </param>
+    <param type="alg"  name="IntegralNuclearModel"> genie::NuclearModelMap/Default </param>
+    <param type="alg"  name="CCFormFactorsAlg"> genie::LwlynSmithFFCC/ZExp_lqcd </param>
+  </param_set>      
+
+
 
 </alg_conf>
