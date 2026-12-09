@@ -45,7 +45,12 @@ double JGDISNuclearModel::DISACorrection (const Interaction * interaction) const
   int    A = tgt.A();
   if (A < 2){ return 1;};
   double xv     = TMath::Min(fMax, TMath::Max(fMin, x));
-  double DCorr = fDSpline->Evaluate(xv);
+  double xd     = TMath::Min(fMaxD, TMath::Max(fMinD, x));
+  double DCorr = fDa
+               + fDb * x
+               + fDc * TMath::Power( TMath::Log(xd), 1.5 )
+               + fDd * x * x 
+               + fDe *  TMath::Power( TMath::Log(xd), 2.5 );
 
   if ( A > 2 ) {
     double xv2    = xv  * xv;
@@ -56,7 +61,7 @@ double JGDISNuclearModel::DISACorrection (const Interaction * interaction) const
     double xv7    = xv6 * xv;
     double xv8    = xv7 * xv;
     double alpha = fAa0 + fAa1 * xv + fAa2 * xv2 + fAa3 * xv3 + fAa4 * xv4 + fAa5 * xv5 + fAa6 * xv6 + fAa7 * xv7 + fAa8 * xv8;
-    double lnC   = fAc0 + fAc1 * TMath::Log(xv) + fAc2 * pow( TMath::Log(xv),2 );
+    double lnC   = fAc0 + fAc1 * TMath::Log(xv) + fAc2 * TMath::Power( TMath::Log(xv),2 );
     double C = TMath::Exp( lnC ) ;
     f *= C * pow( A, alpha ) ;
   }
@@ -104,7 +109,15 @@ void JGDISNuclearModel::LoadConfig(void)
   GetParam( "JG-NuclModel-a8", fAa8 ) ;
   GetParam( "JG-NuclModel-Min", fMin ) ;
   GetParam( "JG-NuclModel-Max", fMax ) ;
-  double x[] = {0.089, 0.130, 0.140, 0.22, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8};
-  double correction[] = {1., 1.012, 1.014, 1.001, 1.001, 0.990, 0.979, 0.969, 0.962, 0.986};
-  this->fDSpline = new Spline(10, x, correction);
+
+  GetParamDef( "JG-NuclModel-MinD", fMinD, fMin); // set default min equal 
+  GetParamDef( "JG-NuclModel-MaxD", fMaxD, fMax); // set default max equal 
+
+  GetParam( "JG-NuclModel-Da", fDa ) ;
+  GetParam( "JG-NuclModel-Db", fDb ) ;
+  GetParam( "JG-NuclModel-Dc", fDc ) ;
+  GetParam( "JG-NuclModel-Dd", fDd ) ;
+  GetParam( "JG-NuclModel-De", fDe ) ;
+
+
 }

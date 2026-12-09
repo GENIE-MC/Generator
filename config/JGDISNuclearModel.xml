@@ -22,6 +22,18 @@ JG-NuclModel-a5            double  No
 JG-NuclModel-a6            double  No         
 JG-NuclModel-a7            double  No         
 JG-NuclModel-a8            double  No         
+JG-NuclModel-Min           double  No     
+JG-NuclModel-Max           double  No    
+
+Deuterium parametrisation:
+JG-NuclModel-Da             double  No         
+JG-NuclModel-Db             double  No         
+JG-NuclModel-Dc             double  No         
+JG-NuclModel-Dd             double  No         
+JG-NuclModel-De             double  No         
+JG-NuclModel-MinD           double  yes   Default: JG-NuclModel-Min  
+JG-NuclModel-MaxD           double  yes   Default: JG-NuclModel-Max
+
 -->
 
  <param_set name="Default"> 
@@ -41,6 +53,12 @@ JG-NuclModel-a8            double  No
 
    <param type="double" name="JG-NuclModel-Min">   0.05  </param>
    <param type="double" name="JG-NuclModel-Max">   0.65  </param>
+   <param type="double" name="JG-NuclModel-Da">     0.991  </param>
+   <param type="double" name="JG-NuclModel-Db">    -0.159  </param>
+   <param type="double" name="JG-NuclModel-Dc">     1.971  </param>
+   <param type="double" name="JG-NuclModel-Dd">    -4.437  </param>
+   <param type="double" name="JG-NuclModel-De">     2.697  </param>
+
  </param_set>
 
 </alg_conf>
