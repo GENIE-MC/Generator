@@ -91,10 +91,15 @@ void DISKinematicsGenerator::ProcessEventRecord(GHepRecord * evrec) const
 
   Range1D_t xl = kps.Limits(kKVx);
   Range1D_t yl = kps.Limits(kKVy);
-
-  LOG("DISKinematics", pNOTICE) << "x: [" << xl.min << ", " << xl.max << "]";
-  LOG("DISKinematics", pNOTICE) << "y: [" << yl.min << ", " << yl.max << "]";
-
+  xl.max =  std::min(Q2l.max / (Wl.min * Wl.min - M * M + Q2l.max), 1 - controls::kAVerySmallNum);
+  // actual limit, above the cross section is 0
+#ifdef __GENIE_LOW_LEVEL_MESG_ENABLED__
+  LOG("DISKinematics", pWARN)
+   << "x: ["  << xl.min  << ", " << xl.max << "], " 
+   << "y: ["  << yl.min  << ", " << yl.max << "], "
+   << "Q2: [" << Q2l.min << ", " << Q2l.max << "], " 
+   << "W: ["  << Wl.min  << ", " << Wl.max << "]";
+#endif
   assert(xl.min>0 && yl.min>0);
 
   //-- For the subsequent kinematic selection with the rejection method:
@@ -113,7 +118,7 @@ void DISKinematicsGenerator::ProcessEventRecord(GHepRecord * evrec) const
 
   unsigned int iter = 0;
   bool accept = false;
-  while(1) {
+  while(!accept) {
      iter++;
      if(iter > kRjMaxIterations) {
        LOG("DISKinematics", pWARN)
@@ -132,77 +137,93 @@ void DISKinematicsGenerator::ProcessEventRecord(GHepRecord * evrec) const
      interaction->KinePtr()->Sety(gy);
      kinematics::UpdateWQ2FromXY(interaction);
 
-     LOG("DISKinematics", pNOTICE)
-        << "Trying: x = " << gx << ", y = " << gy
-        << " (W  = " << interaction->KinePtr()->W()  << ","
-        << " (Q2 = " << interaction->KinePtr()->Q2() << ")";
+     const double W = interaction->KinePtr()->W();
+     const double Q2 = interaction->KinePtr()->Q2();
 
+     if (W < Wl.min || Wl.max < W ||
+         Q2 < Q2l.min || Q2l.max < Q2) {
+       // For flat-in-X, keep x and resample y.
+       if (fGenerateUniformly) {
+         do {
+           gy = fFlatInY ? gy : yl.min + dy * rnd->RndKine().Rndm();
+           gx = fFlatInX ? gx : xl.min + dx * rnd->RndKine().Rndm();
+           interaction->KinePtr()->Sety(gy);
+           interaction->KinePtr()->Setx(gx);
+           kinematics::UpdateWQ2FromXY(interaction);
+           const double Wnew = interaction->KinePtr()->W();
+           const double Q2new = interaction->KinePtr()->Q2();
+           if (Wnew >= Wl.min && Wnew <= Wl.max &&
+               Q2new >= Q2l.min && Q2new <= Q2l.max) {
+             break;
+           }
+           iter++;
+           if (iter > kRjMaxIterations) {
+             LOG("DISKinematics", pWARN)
+               << " Couldn't select kinematics after " << iter << " iterations with x = " << gx << " and y = " << gy ;
+             evrec->EventFlags()->SetBitNumber(kKineGenErr, true);
+             genie::exceptions::EVGThreadException exception;
+             exception.SetReason("Couldn't select kinematics");
+             exception.SwitchOnFastForward();
+             throw exception;
+           }
+         } while (true);
+       }
+       else {
+         continue;
+       }
+     }
+#ifdef __GENIE_LOW_LEVEL_MESG_ENABLED__
+     LOG("DISKinematics", pINFO)
+        << "Trying: x = " << gx << ", y = " << gy
+        << " (W  = " << interaction->KinePtr()->W()  << "), "
+        << " (Q2 = " << interaction->KinePtr()->Q2() << ")";
+#endif
      //-- compute the cross section for current kinematics
      xsec = fXSecModel->XSec(interaction, kPSxyfE);
-
      //-- decide whether to accept the current kinematics
      if(!fGenerateUniformly) {
         this->AssertXSecLimits(interaction, xsec, xsec_max);
         double t = xsec_max * rnd->RndKine().Rndm();
-	      double J = 1;
 #ifdef __GENIE_LOW_LEVEL_MESG_ENABLED__
         LOG("DISKinematics", pDEBUG)
-              << "xsec= " << xsec << ", J= " << J << ", Rnd= " << t;
+              << "xsec= " << xsec << ", J= " <<  ", Rnd= " << t;
 #endif
-        accept = (t < J*xsec);
+        accept = (t < xsec);
      }
      else {
-        accept = (xsec>0);
-        if (!accept)
-          LOG("DISKinematics", pWARN) << "Rejecting uniform event due to negative or zero cross section, tried: x = " << gx << ", y = " << gy
-        << " (W  = " << interaction->KinePtr()->W()  << ","
-        << " (Q2 = " << interaction->KinePtr()->Q2() << "), E = " << Ev;
-     }
-
-     //-- If the generated kinematics are accepted, finish-up module's job
-     if(accept) {
-         LOG("DISKinematics", pNOTICE)
-            << "Selected:  x = " << gx << ", y = " << gy
-            << " (W  = " << interaction->KinePtr()->W()  << ","
-            << " (Q2 = " << interaction->KinePtr()->Q2() << ")";
-
-         // reset trust bits
-         interaction->ResetBit(kISkipProcessChk);
-         interaction->ResetBit(kISkipKinematicChk);
-
-         // set the cross section for the selected kinematics
-         evrec->SetDiffXSec(xsec,kPSxyfE);
-
-         // for uniform kinematics, compute an event weight as
-         // wght = (phase space volume)*(differential xsec)/(event total xsec)
-         if(fGenerateUniformly) {
-            double vol     = kinematics::PhaseSpaceVolume(interaction,kPSxyfE);
-            double totxsec = evrec->XSec();
-            double wght    = (vol/totxsec)*xsec;
-            LOG("DISKinematics", pNOTICE)  << "Kinematics wght = "<< wght;
-
-            // apply computed weight to the current event weight
-            wght *= evrec->Weight();
-            LOG("DISKinematics", pNOTICE) << "Current event wght = " << wght;
-            evrec->SetWeight(wght);
-         }
-
-         // compute W,Q2 for selected x,y
-         //bool is_em = interaction->ProcInfo().IsEM();
-         kinematics::XYtoWQ2(Ev,M,gW,gQ2,gx,gy);
-
-         LOG("DISKinematics", pNOTICE)
-                        << "Selected x,y => W = " << gW << ", Q2 = " << gQ2;
-
-         // lock selected kinematics & clear running values
-         interaction->KinePtr()->SetW (gW,  true);
-         interaction->KinePtr()->SetQ2(gQ2, true);
-         interaction->KinePtr()->Setx (gx,  true);
-         interaction->KinePtr()->Sety (gy,  true);
-         interaction->KinePtr()->ClearRunningValues();
-         return;
+        accept = (xsec > 0);
+        if (!accept) 
+          LOG("DISKinematics", pWARN) << "Rejected uniform event because of zero or negative cross section"
+          << " with x = " << gx << ", y = " << gy
+        << " (W  = " << interaction->KinePtr()->W()  << "), "
+        << " (Q2 = " << interaction->KinePtr()->Q2() << ")";
      }
   } // iterations
+  // reset trust bits
+  interaction->ResetBit(kISkipProcessChk);
+  interaction->ResetBit(kISkipKinematicChk);
+  // set the cross section for the selected kinematics
+  evrec->SetDiffXSec(xsec,kPSxyfE);
+  // for uniform kinematics, compute an event weight as
+  // wght = (phase space volume)*(differential xsec)/(event total xsec)
+  if(fGenerateUniformly) {
+     double vol     = kinematics::PhaseSpaceVolume(interaction,kPSxyfE);
+     double totxsec = evrec->XSec();
+     double wght    = (vol/totxsec)*xsec;
+     // apply computed weight to the current event weight
+     wght *= evrec->Weight();
+     evrec->SetWeight(wght);
+  }
+  // compute W,Q2 for selected x,y
+  //bool is_em = interaction->ProcInfo().IsEM();
+  kinematics::XYtoWQ2(Ev,M,gW,gQ2,gx,gy);
+  // lock selected kinematics & clear running values
+  interaction->KinePtr()->SetW (gW,  true);
+  interaction->KinePtr()->SetQ2(gQ2, true);
+  interaction->KinePtr()->Setx (gx,  true);
+  interaction->KinePtr()->Sety (gy,  true);
+  interaction->KinePtr()->ClearRunningValues();
+  return;
 }
 //___________________________________________________________________________
 void DISKinematicsGenerator::Configure(const Registry & config)
@@ -237,6 +258,13 @@ void DISKinematicsGenerator::LoadConfig(void)
   //-- Generate kinematics uniformly over allowed phase space and compute
   //   an event weight?
     GetParamDef( "UniformOverPhaseSpace", fGenerateUniformly, false ) ;
+    GetParamDef( "UniformOverX", fFlatInX, false ) ;
+    GetParamDef( "UniformOverY", fFlatInY, false ) ;
+    if (fFlatInX && fFlatInY){
+      LOG("DISKinematics", pWARN) << "I can not sample uniformly in x and y because some regions of the phasespace are forbidden";
+      gAbortingInErr = true;
+      exit(1);
+    }
 
 }
 //____________________________________________________________________________
