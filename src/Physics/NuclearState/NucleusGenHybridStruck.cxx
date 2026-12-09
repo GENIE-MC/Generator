@@ -547,7 +547,7 @@ void NucleusGenHybridStruck::LoadConfig(void)
   fINCLVertex = true;
 
   this->GetParam("INCL-vertex", fINCLVertex);
-  std::cout << "DEBUG : " << fINCLVertex << std::endl;
+  // std::cout << "DEBUG : " << fINCLVertex << std::endl;
 
   fFermiMover = dynamic_cast<const EventRecordVisitorI *> (this->SubAlg("FermiMover"));
   if(!fFermiMover){
@@ -577,20 +577,20 @@ void NucleusGenHybridStruck::LoadConfig(void)
   algos->Print(std::cout);
   bool fHadronTranspEnable = algos -> GetBool("HadronTransp-Enable");
   string fsi_model_name = algos -> GetAlg("HadronTransp-Model").name;
-  std::cout << "DEBUG : " << fsi_model_name << std::endl;
+  // std::cout << "DEBUG : " << fsi_model_name << std::endl;
   if(fHadronTranspEnable && fsi_model_name == string("genie::INCLCascadeIntranuke")){
-    std::cout << "DEBUG : " << fsi_model_name << "  OK!!" << std::endl;
+    // std::cout << "DEBUG : " << fsi_model_name << "  OK!!" << std::endl;
     fINCLFSI = true;
   }
-  std::cout << "DEBUG : " << fINCLFSI << std::endl;
-  std::cout << "DEBUG : " << fINCLVertex << std::endl;
+  // std::cout << "DEBUG : " << fINCLFSI << std::endl;
+  // std::cout << "DEBUG : " << fINCLVertex << std::endl;
 
   // Using NucleusGenINCL to setup the configuration of INCL nuclear model.
   // Using INCLNucleus directly instead of NucleusGenINCL 
 #ifdef __GENIE_INCL_ENABLED__
   if(fINCLVertex || fINCLFSI){
-    std::cout << "DEBUG : " << fINCLFSI << std::endl;
-    std::cout << "DEBUG : " << fINCLVertex << std::endl;
+    // std::cout << "DEBUG : " << fINCLFSI << std::endl;
+    // std::cout << "DEBUG : " << fINCLVertex << std::endl;
     RgKey nuclgenkey = "NucleusGenerator";
     fNucleusGen = nullptr;
     fNucleusGen = dynamic_cast<const NucleusGenI *> (this->SubAlg(nuclgenkey));

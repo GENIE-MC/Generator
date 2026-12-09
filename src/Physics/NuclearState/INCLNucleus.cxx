@@ -150,7 +150,7 @@ void INCLNucleus::configure(){
   theConfig_->setHadronizationTime(hadronizationTime_);
   theConfig_->setClusterAlgorithm(clusterAlgorithmType_);
   //theConfig_->setsrcPairConfig(true);
-  std::cout << "DEBUG: " << __FILE__ << ":" << __LINE__ << " clasuter algorithm: " <<  clusterAlgorithmString_ << "  " << clusterAlgorithmType_ << std::endl;
+  // std::cout << "DEBUG: " << __FILE__ << ":" << __LINE__ << " clasuter algorithm: " <<  clusterAlgorithmString_ << "  " << clusterAlgorithmType_ << std::endl;
 
   // TODO:  finish the configuration options
   //theConfig_->setRPCorrelationCoefficient(1.0); // Using r-p correlation without fuzzy

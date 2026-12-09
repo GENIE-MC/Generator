@@ -203,10 +203,10 @@ namespace G4INCL {
   }
 
   void GENIECascadeAction::afterCascadeUserAction(Nucleus * /*nucleus*/) {
-    std::cout << "DEBUG: " << __FILE__ << ":" << __LINE__ << std::endl;
+    // std::cout << "DEBUG: " << __FILE__ << ":" << __LINE__ << std::endl;
   }
   void GENIECascadeAction::afterRunUserAction() {
-    std::cout << "DEBUG: " << __FILE__ << ":" << __LINE__ << std::endl;
+    // std::cout << "DEBUG: " << __FILE__ << ":" << __LINE__ << std::endl;
   }
 
   void GENIECascadeAction::fillStep(Particle *par, std::vector<INCLRecord> &stepList, G4INCLFinalStateType type, double time){
