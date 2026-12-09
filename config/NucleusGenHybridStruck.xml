@@ -11,7 +11,7 @@ Name                          Type    Optional   Comment                        
 
 <alg_conf>
     <param_set name="Default">
-        <param type="bool" name="INCL-vertex">       true </param>
+        <param type="bool" name="INCL-vertex">       false </param>
         <param type="alg"  name="VertexGenerator">   genie::VertexGenerator/Default </param>
         <param type="alg"  name="FermiMover">        genie::FermiMover/Default </param>
         <param type="alg"  name="NucleusGenerator">  genie::NucleusGenINCL/Default </param>

@@ -23,9 +23,13 @@ See `config/AR23_20i/README.md` for the physics content of the primary interacti
 
 ## Where the primary vertex is not that of AR23_20i
 
- - The vertex position is that of a nucleon of the INCL nucleus, not the one of
-   `VertexGenerator` (`INCL-vertex` in `config/NucleusGenHybridStruck.xml`). The INCL nucleus is
-   more compact, and with the local Fermi gas the struck nucleon is then faster on average.
+ - The vertex position is the one of `VertexGenerator`, as in AR23_20i (`INCL-vertex` is `false`
+   in `config/NucleusGenHybridStruck.xml`), and the INCL nucleon that takes part in the cascade
+   is moved there. GENIE's nuclear density reaches further out than the INCL nucleus: about one
+   vertex in 700 on argon lies beyond it, and what is made there enters the nucleus or leaves
+   directly, depending on its direction. With `INCL-vertex` `true` the vertex is the position of
+   a nucleon of the INCL nucleus instead; that nucleus is more compact, and with the local Fermi
+   gas the struck nucleon is then faster on average.
  - INCL rejects part of the 2p2h vertices; those events are generated again.
  - In the event record, the hadrons handed to the cascade carry their momenta inside the INCL
    potential.
