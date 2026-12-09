@@ -81,7 +81,7 @@ int target = kPdgTgtDeuterium;
 int probe = kPdgNuMu;
 bool includeHadSup = true;
 unsigned int n = 100;
-double e = 1.;
+double e = 0.;
 std::string interac = "CC";
 std::string fermiMotion = "LocalFGM/Default";
 int nFermiSamples = 100;
@@ -208,8 +208,8 @@ void MakePlots(void) {
                               Q2, x, y);
           interaction->KinePtr()->SetW(W);
           interaction->KinePtr()->Sety(y);
-          if (!std::isfinite(y) || !std::isfinite(W) || y <= 0. || y >= 1. ||
-              W < kNeutronMass + kPionMass) {
+          if ((!std::isfinite(y) || !std::isfinite(W) || y <= 0. || y >= 1. ||
+              W < kNeutronMass + kPionMass) && (0 < e )) {
               delete interaction;
             continue;
           }
@@ -225,7 +225,8 @@ void MakePlots(void) {
           hF3->Fill(x, Q2, F3);
           hF4->Fill(x, Q2, F4);
           hF5->Fill(x, Q2, F5);
-
+          if (!e > 0)
+            continue;
           double R = 1;
           if (includeHadSup) {
             TH1D *mprob = fHadronizationModel->MultiplicityProb(
@@ -250,17 +251,15 @@ void MakePlots(void) {
             double Mf  = PDGLibrary::Instance()->Find(ipdgc) -> Mass(); // remnant nucleus mass
             double Mi  = PDGLibrary::Instance()->Find(target)  -> Mass(); // initial nucleus mass
             double EN = Mi - TMath::Sqrt(p3.Mag2() + Mf*Mf);
-            LOG("sfcomp", pWARN) << "FM = "  << p3.Px() << ", " << p3.Py()<< ", " << p3.Pz() << " E = " <<  EN  ;
             p4->SetPx( p3.Px() );
             p4->SetPy( p3.Py() );
             p4->SetPz( p3.Pz() );
             p4->SetE ( EN      );
-            kinematics::XQ2toWY(e, interaction->InitState().Tgt().HitNucMass(), W,
-                                Q2, x, y);
-            interaction->KinePtr()->SetW(W);
-            interaction->KinePtr()->Sety(y);
-            if (!std::isfinite(y) || !std::isfinite(W) || y <= 0. || y >= 1. ||
-                W < kNeutronMass + kPionMass) {
+            kinematics::UpdateWYFromXQ2(interaction);
+            if (!std::isfinite(interaction->KinePtr()->y()) 
+            || !std::isfinite(interaction->KinePtr()->W()) 
+            || interaction->KinePtr()->y() <= 0. || interaction->KinePtr()->y() >= 1. ||
+                interaction->KinePtr()->W() < kNeutronMass + kPionMass) {
               continue;
             }
             sf.Calculate(interaction);
@@ -281,18 +280,21 @@ void MakePlots(void) {
       hF3->Write();
       hF4->Write();
       hF5->Write();
-      hXSec->Write();
-
-      hdsdx->Write();
-      hdsdxWFM->Write();
+      if (0 < e){
+        hXSec->Write();
+        hdsdx->Write();
+        hdsdxWFM->Write();
+      }
       delete hF1;
       delete hF2;
       delete hF3;
       delete hF4;
       delete hF5;
-      delete hXSec;
-      delete hdsdx;
-      delete hdsdxWFM;
+      if (0 < e){
+        delete hXSec;
+        delete hdsdx;
+        delete hdsdxWFM;
+      }
     }
   }
 
@@ -393,7 +395,7 @@ void GetCommandLineArgs(int argc, char **argv) {
     LOG("gsfcomp", pNOTICE) << "Input structure functions: " << gOptSF;
   } else {
     LOG("gsfcomp", pFATAL) << "Please specify structure function models sets "
-                           << "using the --structure-function argument";
+                           << "using the --structure-function argument. For example --structure-function BY21StrucFunc/Default";
     gAbortingInErr = true;
     exit(1);
   }
@@ -446,6 +448,12 @@ void GetCommandLineArgs(int argc, char **argv) {
            "structure functions for the whole kinematic phasespace: x = ("
         << xRange.first << ", " << xRange.second << "), Q2 = (" << Q2range.first
         << ", " << Q2range.second << "), W = (" << WLim.min << ", " << WLim.max << ")";
+  }
+  if (!parser.OptionExists("Q2") && !parser.OptionExists('x') &&
+      !parser.OptionExists('e')){
+        LOG("gsfcomp", pFATAL) << "Either --Q2 and -x have to be provided to extract the structure functions or -e to extract the structure functions and differential cross sections.";
+        gAbortingInErr = true;
+        exit(1);
   }
 }
 
