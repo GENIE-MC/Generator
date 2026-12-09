@@ -29,6 +29,16 @@ University of Liverpool
      <param type="bool" name="DecayParticleWithCode=111">   false </param>  <!--  pi^{0}            -->
 
      <!--
+	     K0, anti-K0, Lambda, anti-Lambda: not decayed by PYTHIA during
+	     hadronization (formerly hard-coded in the Pythia hadronizers).
+	     GENIE does not decay them before or after FSI either.
+     -->
+     <param type="bool" name="DecayParticleWithCode=311">   false </param>  <!--  K^{0}             -->
+     <param type="bool" name="DecayParticleWithCode=-311">  false </param>  <!--  \bar{K^{0}}       -->
+     <param type="bool" name="DecayParticleWithCode=3122">  false </param>  <!--  Lambda^{0}        -->
+     <param type="bool" name="DecayParticleWithCode=-3122"> false </param>  <!--  \bar{Lambda^{0}}  -->
+
+     <!--
 	     Charmed hadrons: Not decayed by default.
 	     Switch on charm decays if your detector doesn't see charm hadron tracks and
 	     your detector simulation doesn't want to handle these decays.
