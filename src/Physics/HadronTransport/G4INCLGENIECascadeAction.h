@@ -51,6 +51,8 @@ namespace G4INCL {
       virtual void beforeAvatarUserAction(IAvatar *, Nucleus *);
       virtual void afterAvatarUserAction(IAvatar *, Nucleus *, FinalState *);
       virtual void afterNPVAvatarUserAction(IAvatar *, Nucleus *, FinalState *);
+      /// Emit the particles a final state lists as created and outgoing, and take them out of it
+      void emitCreatedOutgoing(Nucleus *, FinalState *);
       virtual void afterPropagationUserAction(IPropagationModel *, IAvatar *);
       virtual void afterCascadeUserAction(Nucleus *);
       virtual void afterRunUserAction();

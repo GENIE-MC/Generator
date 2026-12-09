@@ -83,47 +83,35 @@ namespace G4INCL {
   }
 
   void GENIECascadeAction::afterAvatarUserAction(IAvatar *avatar, Nucleus *nucleus, FinalState *finalState) {
-    (void) nucleus;
     this->fillEventRecord(finalState, mlist, avatar->getTime(), avatar->getType());
-  }
-  void GENIECascadeAction::afterNPVAvatarUserAction(IAvatar *avatar, Nucleus *nucleus, FinalState *finalState) {
-    (void) avatar;
-
-
-    // update the event record after INCL postInteraction
-    // INCL might rescale the four momentum of final states
-    // particles, we update p4 in GHep event record
-
-    TObjArrayIter piter(evrec);
-    piter.Reset();   // rewind
-    GHepParticle * p = nullptr;
-    auto evr = eventRecord.begin();
-    int idx =0;
-    while ( (p = (GHepParticle *) piter.Next() ) ) {
-      TLorentzVector *p4 = p->P4();
-      p4->SetPx(evr->P3().getX() * MeV / GeV);
-      p4->SetPy(evr->P3().getY() * MeV / GeV);
-      p4->SetPz(evr->P3().getZ() * MeV / GeV);
-      p4->SetE(std::sqrt(evr->P3().mag2() + evr->Mass()*evr->Mass()) * MeV / GeV);
-      tempFinalState.emplace_back(evr->ID(), evr->Pdg(), evr->FirstMother(), idx++, kUnknownType);
-      evr++;
+    // A pion or kaon that a decay creates beyond its surface radius is listed by INCL++ as created
+    // AND outgoing (InteractionAvatar::postInteraction(), "created outside their well"). INCL++ alone
+    // never gets there: nothing lives beyond the universe radius. Here it happens when the primary
+    // vertex puts a resonance beyond that radius (GENIE's vertex with INCL-vertex false, or the
+    // formation zone) and the resonance decays before it enters the nucleus.
+    if(finalState->getValidity() != ValidFS) return;
+    const ParticleList &outgoing = finalState->getOutgoingParticles();
+    const ParticleList &created  = finalState->getCreatedParticles();
+    for(ParticleIter i = created.begin(), e = created.end(); i!=e; ++i){
+      if(outgoing.contains(*i)){
+        this->emitCreatedOutgoing(nucleus, finalState);
+        break;
+      }
     }
-
-    // Direct emission.
-    // A hadron that the primary vertex puts outside the nucleus (GENIEAvatar marks it out-of-well
-    // and lists it as outgoing, in addition to created or modified) must not go into the cascade.
-    // A created one is emitted here, as it is. It is taken out of the final state, so that
-    //  - Nucleus::applyFinalState() does not add it to the Store and then eject it, and
-    //  - IPropagationModel::propagate() generates no surface/collision/decay avatar for it
-    //    (propagate() makes avatars for every created particle of the final state).
-    // Taking it out of `created` only is not enough: applyFinalState() would still call
-    // Store::particleHasBeenEjected() for an outgoing particle that the Store does not hold,
-    // which removes the wrong particle from the Store and writes past its end.
-    // The hit nucleon can be outside too. The Store holds it, so it only has to leave the
-    // modified list: applyFinalState() then ejects it as an outgoing particle (its avatars are
-    // removed, the nucleus gives up its A, Z, S) and propagate() makes no new avatar for it.
+  }
+  void GENIECascadeAction::emitCreatedOutgoing(Nucleus *nucleus, FinalState *finalState) {
+    // A particle that a final state lists as created AND outgoing was never inside the nucleus.
+    // If it stayed in the final state,
+    //  - Nucleus::applyFinalState() would add it to the Store and eject it again, and
+    //  - IPropagationModel::propagate() would still make a surface avatar for it (it makes avatars
+    //    for every created particle): that avatar emits the particle a second time, and
+    //    Store::particleHasBeenEjected() then drops another particle from the Store, because the
+    //    one it is asked to eject is not inside any more. The particle is then twice in the
+    //    Store's outgoing list and is deleted twice; INCL++'s allocation pool hands that object
+    //    out twice afterwards, so that later nuclei hold one nucleon in two slots.
+    // It is emitted here instead, and taken out of the final state. (At the primary vertex the
+    // hit nucleon can be outgoing too: it only leaves the modified list, see below.)
     const ParticleList outgoing = finalState->getOutgoingParticles();
-
     if(!outgoing.empty()){
       const ParticleList modified  = finalState->getModifiedParticles();
       const ParticleList created   = finalState->getCreatedParticles();
@@ -170,6 +158,47 @@ namespace G4INCL {
       }
       finalState->setTotalEnergyBeforeInteraction(energyBefore);
     }
+
+  }
+
+  void GENIECascadeAction::afterNPVAvatarUserAction(IAvatar *avatar, Nucleus *nucleus, FinalState *finalState) {
+    (void) avatar;
+
+
+    // update the event record after INCL postInteraction
+    // INCL might rescale the four momentum of final states
+    // particles, we update p4 in GHep event record
+
+    TObjArrayIter piter(evrec);
+    piter.Reset();   // rewind
+    GHepParticle * p = nullptr;
+    auto evr = eventRecord.begin();
+    int idx =0;
+    while ( (p = (GHepParticle *) piter.Next() ) ) {
+      TLorentzVector *p4 = p->P4();
+      p4->SetPx(evr->P3().getX() * MeV / GeV);
+      p4->SetPy(evr->P3().getY() * MeV / GeV);
+      p4->SetPz(evr->P3().getZ() * MeV / GeV);
+      p4->SetE(std::sqrt(evr->P3().mag2() + evr->Mass()*evr->Mass()) * MeV / GeV);
+      tempFinalState.emplace_back(evr->ID(), evr->Pdg(), evr->FirstMother(), idx++, kUnknownType);
+      evr++;
+    }
+
+    // Direct emission.
+    // A hadron that the primary vertex puts outside the nucleus (GENIEAvatar marks it out-of-well
+    // and lists it as outgoing, in addition to created or modified) must not go into the cascade.
+    // A created one is emitted here, as it is. It is taken out of the final state, so that
+    //  - Nucleus::applyFinalState() does not add it to the Store and then eject it, and
+    //  - IPropagationModel::propagate() generates no surface/collision/decay avatar for it
+    //    (propagate() makes avatars for every created particle of the final state).
+    // Taking it out of `created` only is not enough: applyFinalState() would still call
+    // Store::particleHasBeenEjected() for an outgoing particle that the Store does not hold,
+    // which removes the wrong particle from the Store and writes past its end.
+    // The hit nucleon can be outside too. The Store holds it, so it only has to leave the
+    // modified list: applyFinalState() then ejects it as an outgoing particle (its avatars are
+    // removed, the nucleus gives up its A, Z, S) and propagate() makes no new avatar for it.
+    const ParticleList outgoing = finalState->getOutgoingParticles();
+    this->emitCreatedOutgoing(nucleus, finalState);
 
     // every outgoing particle of the primary vertex is a final-state particle of the event
 
@@ -273,6 +302,7 @@ namespace G4INCL {
     }
     ParticleList created = fs->getCreatedParticles();
     for(ParticleIter iter=created.begin(); iter!=created.end(); ++iter){
+      if(outgoing.contains(*iter)) continue; // created outside its well: already listed, as outgoing
       this->fillStep(*iter, stepParticleList, kCreated, time);
       ParticleSpecies ptype = (*iter)->getSpecies();
       stepFinalState[stepCounter].emplace_back((*iter)->getID(), ptype.getPDGCode(), -2, 0, kCreated);
