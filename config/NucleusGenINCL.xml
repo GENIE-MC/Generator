@@ -18,6 +18,9 @@ inclxx-pauli-block            string  yes        options for pauli blocking     
                                                  - StrictPauli 
                                                  - GlobalPauli
                                                  - NoPauli
+CDPP                          bool    yes        Coherent Dynamical Pauli Principle: INCL++'s      true
+                                                 second blocking test, on top of the Pauli
+                                                 blocking above
 local-energy-BB               string  yes        options for local energy baryon-baryon            always
                                                  - always
                                                  - never
@@ -33,6 +36,54 @@ cluster-algorithm             string  yes        cluster-algorithm              
                                                  - intercomparison
                                                  - none 
 
+The keys below carry the names, values and defaults of INCL++'s own options.
+
+pion-potential                bool    yes        whether pions feel a nuclear potential            true
+cluster-max-mass              int     yes        maximum mass of produced composites, 2 to 12      8
+back-to-spectator             bool    yes        whether a slow nucleon goes back to the           true
+                                                 spectators after a collision
+use-real-masses               bool    yes        real masses for the outgoing-particle energies    true
+separation-energies           string  yes        separation energies of the INCL nucleus           INCL
+                                                 - INCL
+                                                 - real
+                                                 - real-light
+fermi-momentum                string  yes        Fermi momentum of the INCL nucleus                constant
+                                                 - constant
+                                                 - constant-light
+                                                 - mass-dependent
+                                                 - a positive value, in MeV/c
+cutNN                         double  yes        minimum CM energy for nucleon-nucleon             1910.
+                                                 collisions, in MeV
+rp-correlation-p              double  yes        correlation coefficient of the proton r-p         0.5
+                                                 correlation, 0 to 1. Below 1 INCL++ also takes
+                                                 the nuclear radii from its HFB table.
+rp-correlation-n              double  yes        the same for neutrons                             0.73
+neutron-skin                  double  yes        thickness of the neutron skin, in fm              0.
+neutron-halo                  double  yes        thickness of the neutron halo, in fm              0.
+refraction                    bool    yes        refraction when particles are transmitted         false
+phase-space-generator         string  yes        algorithm for phase-space decays                  Raubold-Lynch
+                                                 - Raubold-Lynch
+                                                 - Kopylov
+cross-sections                string  yes        cross-section parametrizations                    antiparticles
+                                                 - antiparticles
+                                                 - strangeness
+                                                 - multipions-resonances
+                                                 - truncated-multipions
+                                                 - multipions
+                                                 - incl46
+max-number-multipions         int     yes        maximum number of pions in multipion              -1
+                                                 collisions; a positive value selects
+                                                 cross-sections = truncated-multipions.
+                                                 -1: no limit
+decay-time-threshold          double  yes        in s; outgoing particles with a shorter           1.e-20
+                                                 decay time are decayed by INCL++
+bias                          double  yes        factor on the cross section of strangeness        1.
+                                                 production. Other than 1: the events are
+                                                 weighted (the weight is in the event record).
+pbar-at-rest-threshold        double  yes        energy in MeV below which an antiproton           200.
+                                                 annihilates via overlap
+nbar-at-rest-threshold        double  yes        the same for an antineutron                       14.
+
 
 .............................................................................................................
 -->
@@ -42,10 +93,30 @@ cluster-algorithm             string  yes        cluster-algorithm              
     <param type="string" name="inclxx-data-dir"    >   ${INCLXX_DATA_DIR}/data </param>
     <param type="string" name="inclxx-potential" > IsospinEnergyPotential </param>
     <param type="string" name="inclxx-pauli-block" > StrictStatisticalPauli </param>
+    <param type="bool"   name="CDPP" > true </param>
     <param type="string" name="local-energy-BB" > first-collision </param>
     <param type="string" name="local-energy-pi" > first-collision </param>
     <param type="double" name="hadronizationTime" > 0.0 </param>
     <param type="string" name="cluster-algorithm" > intercomparison </param>
+    <param type="bool"   name="pion-potential" > true </param>
+    <param type="int"    name="cluster-max-mass" > 8 </param>
+    <param type="bool"   name="back-to-spectator" > true </param>
+    <param type="bool"   name="use-real-masses" > true </param>
+    <param type="string" name="separation-energies" > INCL </param>
+    <param type="string" name="fermi-momentum" > constant </param>
+    <param type="double" name="cutNN" > 1910. </param>
+    <param type="double" name="rp-correlation-p" > 0.5 </param>
+    <param type="double" name="rp-correlation-n" > 0.73 </param>
+    <param type="double" name="neutron-skin" > 0. </param>
+    <param type="double" name="neutron-halo" > 0. </param>
+    <param type="bool"   name="refraction" > false </param>
+    <param type="string" name="phase-space-generator" > Raubold-Lynch </param>
+    <param type="string" name="cross-sections" > antiparticles </param>
+    <param type="int"    name="max-number-multipions" > -1 </param>
+    <param type="double" name="decay-time-threshold" > 1.e-20 </param>
+    <param type="double" name="bias" > 1. </param>
+    <param type="double" name="pbar-at-rest-threshold" > 200. </param>
+    <param type="double" name="nbar-at-rest-threshold" > 14. </param>
   </param_set>
 
   <param_set name="Never">

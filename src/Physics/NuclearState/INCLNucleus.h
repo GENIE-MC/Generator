@@ -103,11 +103,47 @@ namespace genie {
 
       // set INCL configurations
       void setINCLXXDataFilePath(std::string str){ INCLXXDataFilePath_ = str; }
-      // Geant4's Config has no setter for the Pauli type: install the blocker asked for in the
-      // GENIE configuration directly (to be called after every G4INCL::Pauli::initialize).
+      // Geant4's Config has no setter for the Pauli type nor for the CDPP switch: install the
+      // blockers asked for in the GENIE configuration directly (to be called after every
+      // G4INCL::Pauli::initialize).
       void installPauliBlocker();
       void setPotentialType(G4INCL::PotentialType type) { potentialType_ = type; }
       void setPauliType(G4INCL::PauliType type) { pauliType_ = type; }
+      void setCDPP(bool on) { cdpp_ = on; }
+
+      // More INCL++ options (keys of NucleusGenINCL.xml, named after INCL++'s own options).
+      // The defaults are those of G4INCL::Config.
+      struct ExtraSettings {
+        bool   pionPotential        = true;
+        int    clusterMaxMass       = 8;
+        bool   backToSpectator      = true;
+        bool   useRealMasses        = true;
+        G4INCL::FermiMomentumType fermiMomentumType = G4INCL::ConstantFermiMomentum;
+        double fermiMomentum        = -1.;     // MeV/c; not positive: INCL++'s own value
+        double rpCorrelationProton  = 0.5;
+        double rpCorrelationNeutron = 0.73;
+        double neutronSkin          = 0.;      // fm
+        double neutronHalo          = 0.;      // fm
+        bool   refraction           = false;
+        G4INCL::PhaseSpaceGeneratorType phaseSpaceGeneratorType = G4INCL::RauboldLynchType;
+        G4INCL::CrossSectionsType crossSectionsType = G4INCL::AntiparticlesCrossSections;
+        int    maxNumberMultipions  = -1;
+        double decayTimeThreshold   = 1.e-20;  // s
+        double pbarAtRestThreshold  = 200.;    // MeV
+        double nbarAtRestThreshold  = 14.;     // MeV
+        // Geant4's Config has no setter for the next three: see applyDirectSettings()
+        G4INCL::SeparationEnergyType separationEnergyType = G4INCL::INCLSeparationEnergy;
+        double cutNN                = 1910.;   // MeV
+        double bias                 = 1.;
+      };
+      void setExtraSettings(const ExtraSettings & s) { extra_ = s; }
+      // What Geant4's Config cannot be told is set in INCL++ directly: the two blockers
+      // (installPauliBlocker), the separation energies, cutNN and the strangeness bias. To be
+      // called after INCL++ has been initialised from the Config, so also after every
+      // `new G4INCL::INCL`, whose constructor initialises it again.
+      void applyDirectSettings();
+      // The INCL++ options as INCL++ itself holds them, for the log
+      std::string settingsSummary() const;
 
       void setLocalEnergyBBType(G4INCL::LocalEnergyType type) {localEnergyTypeBB_ = type;}
       void setLocalEnergyPiType(G4INCL::LocalEnergyType type) {localEnergyTypePi_ = type;}
@@ -180,6 +216,9 @@ namespace genie {
       G4INCL::ClusterAlgorithmType clusterAlgorithmType_;
 
       NuclearModel_t model_type_;
+
+      bool cdpp_ = true;   // CDPP blocking, see installPauliBlocker()
+      ExtraSettings extra_;
   };
 
 }         // genie namespace

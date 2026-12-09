@@ -21,6 +21,10 @@
 #include "Framework/Conventions/GBuild.h"
 #ifdef __GENIE_INCL_ENABLED__
 #include <string>
+#include <algorithm>
+#include <cctype>
+#include <cerrno>
+#include <cstdlib>
 
 #include <TLorentzVector.h>
 #include <TVector3.h>
@@ -491,6 +495,11 @@ void NucleusGenINCL::LoadConfig(void)
   }
   LOG("NucleusGenINCL", pINFO) << "inclxx-pauli-block : " << pauliType;
 
+  // CDPP blocking, on in INCL++ by default
+  bool cdpp = true;
+  GetParamDef( "CDPP", cdpp, true);
+  LOG("NucleusGenINCL", pINFO) << "CDPP : " << cdpp;
+
   // Local Energy type BB
   G4INCL::LocalEnergyType localEnergyTypeBB = G4INCL::FirstCollisionLocalEnergy;
   std::string localEnergyStringBB;
@@ -536,10 +545,88 @@ void NucleusGenINCL::LoadConfig(void)
     clusterAlgorithmType = G4INCL::NoClusterAlgorithm;
   }
 
+  // More INCL++ options. The keys, their values and their defaults are those of INCL++'s own
+  // options of the same name. A value INCL++ would not accept stops the job.
+  INCLNucleus::ExtraSettings extra;
+  GetParamDef( "pion-potential",         extra.pionPotential,        true   );
+  GetParamDef( "cluster-max-mass",       extra.clusterMaxMass,       8      );
+  GetParamDef( "back-to-spectator",      extra.backToSpectator,      true   );
+  GetParamDef( "use-real-masses",        extra.useRealMasses,        true   );
+  GetParamDef( "rp-correlation-p",       extra.rpCorrelationProton,  0.5    );
+  GetParamDef( "rp-correlation-n",       extra.rpCorrelationNeutron, 0.73   );
+  GetParamDef( "neutron-skin",           extra.neutronSkin,          0.     );
+  GetParamDef( "neutron-halo",           extra.neutronHalo,          0.     );
+  GetParamDef( "refraction",             extra.refraction,           false  );
+  GetParamDef( "max-number-multipions",  extra.maxNumberMultipions,  -1     );
+  GetParamDef( "decay-time-threshold",   extra.decayTimeThreshold,   1.e-20 );
+  GetParamDef( "pbar-at-rest-threshold", extra.pbarAtRestThreshold,  200.   );
+  GetParamDef( "nbar-at-rest-threshold", extra.nbarAtRestThreshold,  14.    );
+  GetParamDef( "cutNN",                  extra.cutNN,                1910.  );
+  GetParamDef( "bias",                   extra.bias,                 1.     );
+  std::string fermiMomentum, separationEnergies, phaseSpaceGenerator, crossSections;
+  GetParamDef( "fermi-momentum",         fermiMomentum,       std::string("constant")      );
+  GetParamDef( "separation-energies",    separationEnergies,  std::string("INCL")          );
+  GetParamDef( "phase-space-generator",  phaseSpaceGenerator, std::string("Raubold-Lynch") );
+  GetParamDef( "cross-sections",         crossSections,       std::string("antiparticles") );
+
+  auto lower = [](std::string s){ std::transform(s.begin(), s.end(), s.begin(), [](unsigned char c){ return std::tolower(c); }); return s; };
+  auto refuse = [](const std::string & key, const std::string & value, const std::string & allowed){
+    LOG("NucleusGenINCL", pFATAL) << "NucleusGenINCL.xml: \"" << value << "\" is not a value of " << key << ". Allowed: " << allowed;
+    exit(1);
+  };
+
+  const std::string fm = lower(fermiMomentum);
+  if(fm == "constant")            extra.fermiMomentumType = G4INCL::ConstantFermiMomentum;
+  else if(fm == "constant-light") extra.fermiMomentumType = G4INCL::ConstantLightFermiMomentum;
+  else if(fm == "mass-dependent") extra.fermiMomentumType = G4INCL::MassDependentFermiMomentum;
+  else {
+    // a number: constant Fermi momentum of that value, in MeV/c
+    errno = 0;
+    char * tail = nullptr;
+    extra.fermiMomentum = strtod(fm.c_str(), &tail);
+    if(errno || fm.empty() || *tail != '\0' || extra.fermiMomentum <= 0.)
+      refuse("fermi-momentum", fermiMomentum, "constant, constant-light, mass-dependent or a positive value in MeV/c");
+    extra.fermiMomentumType = G4INCL::ConstantFermiMomentum;
+  }
+
+  const std::string se = lower(separationEnergies);
+  if(se == "incl")            extra.separationEnergyType = G4INCL::INCLSeparationEnergy;
+  else if(se == "real")       extra.separationEnergyType = G4INCL::RealSeparationEnergy;
+  else if(se == "real-light") extra.separationEnergyType = G4INCL::RealForLightSeparationEnergy;
+  else refuse("separation-energies", separationEnergies, "INCL, real, real-light");
+
+  const std::string ps = lower(phaseSpaceGenerator);
+  if(ps == "raubold-lynch") extra.phaseSpaceGeneratorType = G4INCL::RauboldLynchType;
+  else if(ps == "kopylov")  extra.phaseSpaceGeneratorType = G4INCL::KopylovType;
+  else refuse("phase-space-generator", phaseSpaceGenerator, "Raubold-Lynch, Kopylov");
+
+  const std::string cs = lower(crossSections);
+  if(cs == "antiparticles")              extra.crossSectionsType = G4INCL::AntiparticlesCrossSections;
+  else if(cs == "strangeness")           extra.crossSectionsType = G4INCL::StrangenessCrossSections;
+  else if(cs == "multipions-resonances") extra.crossSectionsType = G4INCL::MultiPionsAndResonancesCrossSections;
+  else if(cs == "truncated-multipions")  extra.crossSectionsType = G4INCL::TruncatedMultiPionsCrossSections;
+  else if(cs == "multipions")            extra.crossSectionsType = G4INCL::MultiPionsCrossSections;
+  else if(cs == "incl46")                extra.crossSectionsType = G4INCL::INCL46CrossSections;
+  else refuse("cross-sections", crossSections, "antiparticles, strangeness, multipions-resonances, truncated-multipions, multipions, incl46");
+  // as in INCL++: a limit on the number of pions selects the truncated multi-pion cross sections
+  if(extra.maxNumberMultipions > 0) extra.crossSectionsType = G4INCL::TruncatedMultiPionsCrossSections;
+
+  if(extra.clusterMaxMass < 2 || extra.clusterMaxMass > 12)
+    refuse("cluster-max-mass", std::to_string(extra.clusterMaxMass), "2 to 12");
+  if(extra.rpCorrelationProton < 0. || extra.rpCorrelationProton > 1.)
+    refuse("rp-correlation-p", std::to_string(extra.rpCorrelationProton), "0 to 1");
+  if(extra.rpCorrelationNeutron < 0. || extra.rpCorrelationNeutron > 1.)
+    refuse("rp-correlation-n", std::to_string(extra.rpCorrelationNeutron), "0 to 1");
+  if(extra.cutNN < 0.) refuse("cutNN", std::to_string(extra.cutNN), "a value in MeV, not negative");
+  if(extra.bias <= 0.) refuse("bias", std::to_string(extra.bias), "a positive factor");
+  if(extra.decayTimeThreshold < 0.) refuse("decay-time-threshold", std::to_string(extra.decayTimeThreshold), "a time in s, not negative");
+
   INCLNucleus *incl_nucleus = INCLNucleus::Instance();
   incl_nucleus->setINCLXXDataFilePath(utils::incl::ExpandEnvironmentPath(inclxxpath));
   incl_nucleus->setPotentialType(potentialType);
   incl_nucleus->setPauliType(pauliType);
+  incl_nucleus->setCDPP(cdpp);
+  incl_nucleus->setExtraSettings(extra);
 
   incl_nucleus->setLocalEnergyBBType(localEnergyTypeBB);
   incl_nucleus->setLocalEnergyPiType(localEnergyTypepi);

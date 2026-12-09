@@ -131,8 +131,9 @@ int INCLCascadeIntranuke::doCascade(GHepRecord * evrec) const {
   // initialize INCL model
   if(!theINCLModel){
     theINCLModel = new G4INCL::INCL(theConfig);
-    // the INCL constructor runs G4INCL::Pauli::initialize(theConfig) again
-    incl_nucleus->installPauliBlocker();
+    // the INCL constructor initialises INCL++ from the Config again
+    incl_nucleus->applyDirectSettings();
+    LOG("INCLCascadeIntranuke", pNOTICE) << "INCL++ options in use: " << incl_nucleus->settingsSummary();
   }
   G4INCL::EventInfo result;
   // process INCL event
@@ -142,6 +143,9 @@ int INCLCascadeIntranuke::doCascade(GHepRecord * evrec) const {
     evrec->AddParticle(target->Pdg(), kIStFinalStateNuclearRemnant, 1, -1, -1, -1, *target->P4(),*target->X4());
   }
   else{
+
+    // with a strangeness bias (key "bias" of NucleusGenINCL.xml) the cascade comes with a weight
+    if(result.eventBias != 1.) evrec->SetWeight(evrec->Weight() * result.eventBias);
 
     int n_outgoing = 0;
     // add INCL final states from cascade to GHEP Event Record
@@ -294,6 +298,9 @@ void INCLCascadeIntranuke::ProcessEventRecord(GHepRecord * evrec)  const {
   // put the nuclear remnant in the event record
   LOG("INCLCascadeIntranuke", pDEBUG) << "A and Z: " << incl_target->getA() << "  " << incl_target->getZ();
   this->postCascade(finalState.get());
+
+  // with a strangeness bias (key "bias" of NucleusGenINCL.xml) the cascade comes with a weight
+  if(theEventInfo.eventBias != 1.) evrec->SetWeight(evrec->Weight() * theEventInfo.eventBias);
 
   TObjArrayIter piter(evrec);
   GHepParticle * fsp = nullptr;

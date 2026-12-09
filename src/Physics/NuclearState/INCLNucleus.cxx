@@ -22,6 +22,7 @@
 #ifdef __GENIE_INCL_ENABLED__
 
 #include <cassert>
+#include <sstream>
 #include <iostream>
 
 #include <TSystem.h>
@@ -85,6 +86,7 @@
 #include "G4INCLPauliStandard.hh"
 #include "G4INCLPauliStrict.hh"
 #include "G4INCLPauliGlobal.hh"
+#include "G4INCLCDPP.hh"
 #include "G4LeptonConstructor.hh"
 #include "G4MesonConstructor.hh"
 #include "G4BaryonConstructor.hh"
@@ -144,11 +146,28 @@ void INCLNucleus::configure(){
   theConfig_->init();
   theConfig_->setINCLXXDataFilePath(INCLXXDataFilePath_);
   theConfig_->setPotentialType(potentialType_);
-  // (Geant4's Config has no setter for the Pauli type: it is applied by installPauliBlocker() below)
+  // (Geant4's Config has no setter for the Pauli type nor for CDPP: installPauliBlocker() below applies them)
   theConfig_->setLocalEnergyBBType(localEnergyTypeBB_);
   theConfig_->setLocalEnergyPiType(localEnergyTypePi_);
   theConfig_->setHadronizationTime(hadronizationTime_);
   theConfig_->setClusterAlgorithm(clusterAlgorithmType_);
+  theConfig_->setPionPotential(extra_.pionPotential);
+  theConfig_->setClusterMaxMass(extra_.clusterMaxMass);
+  theConfig_->setBackToSpectator(extra_.backToSpectator);
+  theConfig_->setUseRealMasses(extra_.useRealMasses);
+  theConfig_->setFermiMomentumType(extra_.fermiMomentumType);
+  theConfig_->setFermiMomentum(extra_.fermiMomentum);
+  theConfig_->setRPCorrelationCoefficient(G4INCL::Proton,  extra_.rpCorrelationProton);
+  theConfig_->setRPCorrelationCoefficient(G4INCL::Neutron, extra_.rpCorrelationNeutron);
+  theConfig_->setNeutronSkin(extra_.neutronSkin);
+  theConfig_->setNeutronHalo(extra_.neutronHalo);
+  theConfig_->setRefraction(extra_.refraction);
+  theConfig_->setPhaseSpaceGeneratorType(extra_.phaseSpaceGeneratorType);
+  theConfig_->setCrossSectionsType(extra_.crossSectionsType);
+  theConfig_->setMaxNumberMultipions(extra_.maxNumberMultipions);
+  theConfig_->setDecayTimeThreshold(extra_.decayTimeThreshold);
+  theConfig_->setAtrestThreshold(extra_.pbarAtRestThreshold);
+  theConfig_->setnbAtrestThreshold(extra_.nbarAtRestThreshold);
   //theConfig_->setsrcPairConfig(true);
   // std::cout << "DEBUG: " << __FILE__ << ":" << __LINE__ << " clasuter algorithm: " <<  clusterAlgorithmString_ << "  " << clusterAlgorithmType_ << std::endl;
 
@@ -176,6 +195,11 @@ void INCLNucleus::configure(){
   G4INCL::BinaryCollisionAvatar::setCutNN(theConfig_->getCutNN());
   // Initialize the value of strange cross section bias
   G4INCL::BinaryCollisionAvatar::setBias(theConfig_->getBias());
+
+  // The options Geant4's Config has no setter for
+  this->applyDirectSettings();
+
+  LOG("INCLNucleus", pNOTICE) << "INCL++ options in use: " << this->settingsSummary();
 
 
 }
@@ -222,18 +246,77 @@ void INCLNucleus::setCascadeResult(const G4INCL::EventInfo & info, int remnantIn
   hasCascadeResult_ = true;
 }
 //____________________________________________________________________________
+void INCLNucleus::applyDirectSettings(){
+  // Pauli::initialize, ParticleTable::initialize and the INCL constructor set these from the
+  // Config, where they cannot be changed from their defaults.
+  this->installPauliBlocker();
+  switch(extra_.separationEnergyType){
+    case G4INCL::INCLSeparationEnergy:         G4INCL::ParticleTable::getSeparationEnergy = G4INCL::ParticleTable::getSeparationEnergyINCL;         break;
+    case G4INCL::RealSeparationEnergy:         G4INCL::ParticleTable::getSeparationEnergy = G4INCL::ParticleTable::getSeparationEnergyReal;         break;
+    case G4INCL::RealForLightSeparationEnergy: G4INCL::ParticleTable::getSeparationEnergy = G4INCL::ParticleTable::getSeparationEnergyRealForLight; break;
+  }
+  G4INCL::BinaryCollisionAvatar::setCutNN(extra_.cutNN);
+  G4INCL::BinaryCollisionAvatar::setBias(extra_.bias);
+}
+//____________________________________________________________________________
+std::string INCLNucleus::settingsSummary() const {
+  // Read back from INCL++, not from the GENIE configuration
+  std::ostringstream s;
+  G4INCL::IPauli * b = G4INCL::Pauli::getBlocker();
+  s << "pauli = " << (!b ? "none" : dynamic_cast<G4INCL::PauliStrictStandard*>(b) ? "strict-statistical"
+                      : dynamic_cast<G4INCL::PauliStandard*>(b) ? "statistical" : dynamic_cast<G4INCL::PauliStrict*>(b) ? "strict"
+                      : dynamic_cast<G4INCL::PauliGlobal*>(b) ? "global" : "unknown")
+    << ", CDPP = " << (G4INCL::Pauli::getCDPP() ? "true" : "false")
+    << ", potential = " << int(theConfig_->getPotentialType())
+    << ", pion-potential = " << (theConfig_->getPionPotential() ? "true" : "false")
+    << ", local-energy-BB = " << int(theConfig_->getLocalEnergyBBType())
+    << ", local-energy-pi = " << int(theConfig_->getLocalEnergyPiType())
+    << ", cluster-algorithm = " << int(theConfig_->getClusterAlgorithm())
+    << ", cluster-max-mass = " << theConfig_->getClusterMaxMass()
+    << ", back-to-spectator = " << (theConfig_->getBackToSpectator() ? "true" : "false")
+    << ", use-real-masses = " << (theConfig_->getUseRealMasses() ? "true" : "false")
+    << ", separation-energies = " << (G4INCL::ParticleTable::getSeparationEnergy == G4INCL::ParticleTable::getSeparationEnergyINCL ? "INCL"
+                                      : G4INCL::ParticleTable::getSeparationEnergy == G4INCL::ParticleTable::getSeparationEnergyReal ? "real"
+                                      : G4INCL::ParticleTable::getSeparationEnergy == G4INCL::ParticleTable::getSeparationEnergyRealForLight ? "real-light" : "unknown")
+    << ", fermi-momentum = " << (theConfig_->getFermiMomentumType() == G4INCL::ConstantFermiMomentum ? "constant"
+                                 : theConfig_->getFermiMomentumType() == G4INCL::ConstantLightFermiMomentum ? "constant-light" : "mass-dependent")
+    << " (" << theConfig_->getFermiMomentum() << " MeV/c)"
+    << ", cutNN = " << G4INCL::BinaryCollisionAvatar::getCutNN() << " MeV"
+    << ", rp-correlation-p = " << G4INCL::ParticleTable::getRPCorrelationCoefficient(G4INCL::Proton)
+    << ", rp-correlation-n = " << G4INCL::ParticleTable::getRPCorrelationCoefficient(G4INCL::Neutron)
+    << ", neutron-skin = " << G4INCL::ParticleTable::getNeutronSkin() << " fm"
+    << ", neutron-halo = " << G4INCL::ParticleTable::getNeutronHalo() << " fm"
+    << ", refraction = " << (theConfig_->getRefraction() ? "true" : "false")
+    << ", phase-space-generator = " << (theConfig_->getPhaseSpaceGeneratorType() == G4INCL::RauboldLynchType ? "Raubold-Lynch" : "Kopylov")
+    << ", cross-sections = " << int(theConfig_->getCrossSectionsType())
+    << ", max-number-multipions = " << theConfig_->getMaxNumberMultipions()
+    << ", hadronizationTime = " << theConfig_->getHadronizationTime() << " fm/c"
+    << ", decay-time-threshold = " << theConfig_->getDecayTimeThreshold() << " s"
+    << ", bias = " << G4INCL::BinaryCollisionAvatar::getBias()
+    << ", pbar-at-rest-threshold = " << theConfig_->getAtrestThreshold() << " MeV"
+    << ", nbar-at-rest-threshold = " << theConfig_->getnbAtrestThreshold() << " MeV";
+  return s.str();
+}
+//____________________________________________________________________________
 void INCLNucleus::installPauliBlocker(){
-  // G4INCL::Pauli::initialize(config) installs the blocker of config->getPauliType(), which
-  // in Geant4's Config cannot be changed from its default. Replace it, when the GENIE
-  // configuration asks for another type, by the same choice Pauli::initialize would make.
-  if(pauliType_ == theConfig_->getPauliType()) return;
-  delete G4INCL::Pauli::getBlocker();
-  switch(pauliType_){
-    case G4INCL::StrictStatisticalPauli: G4INCL::Pauli::setBlocker(new G4INCL::PauliStrictStandard); break;
-    case G4INCL::StatisticalPauli:       G4INCL::Pauli::setBlocker(new G4INCL::PauliStandard);       break;
-    case G4INCL::StrictPauli:            G4INCL::Pauli::setBlocker(new G4INCL::PauliStrict);         break;
-    case G4INCL::GlobalPauli:            G4INCL::Pauli::setBlocker(new G4INCL::PauliGlobal);         break;
-    case G4INCL::NoPauli:                G4INCL::Pauli::setBlocker(NULL);                            break;
+  // G4INCL::Pauli::initialize(config) installs the blocker of config->getPauliType() and, when
+  // config->getCDPP() is true, the CDPP blocker. In Geant4's Config neither can be changed from
+  // its default. Replace them, when the GENIE configuration asks for something else, by the
+  // same choice Pauli::initialize would make.
+  if(pauliType_ != theConfig_->getPauliType()){
+    delete G4INCL::Pauli::getBlocker();
+    switch(pauliType_){
+      case G4INCL::StrictStatisticalPauli: G4INCL::Pauli::setBlocker(new G4INCL::PauliStrictStandard); break;
+      case G4INCL::StatisticalPauli:       G4INCL::Pauli::setBlocker(new G4INCL::PauliStandard);       break;
+      case G4INCL::StrictPauli:            G4INCL::Pauli::setBlocker(new G4INCL::PauliStrict);         break;
+      case G4INCL::GlobalPauli:            G4INCL::Pauli::setBlocker(new G4INCL::PauliGlobal);         break;
+      case G4INCL::NoPauli:                G4INCL::Pauli::setBlocker(NULL);                            break;
+    }
+  }
+  if(cdpp_ != theConfig_->getCDPP()){
+    delete G4INCL::Pauli::getCDPP();
+    if(cdpp_) G4INCL::Pauli::setCDPP(new G4INCL::CDPP);
+    else      G4INCL::Pauli::setCDPP(NULL);
   }
 }
 
