@@ -60,6 +60,7 @@
 #include "Physics/DeepInelastic/XSection/DISStructureFunc.h"
 #include "Physics/DeepInelastic/XSection/DISStructureFuncModelI.h"
 #include "Physics/Hadronization/AGKYLowW2019.h"
+#include "Framework/Numerical/RandomGen.h"
 #include "Physics/NuclearState/NuclearModelI.h"
 
 using namespace genie;
@@ -84,7 +85,7 @@ double e = 1.;
 std::string interac = "CC";
 std::string fermiMotion = "LocalFGM/Default";
 int nFermiSamples = 100;
-
+double fR0 = 1.4;
 double fSin48w = TMath::Power(TMath::Sin(0.501716712132), 4);
 // function prototypes
 void GetCommandLineArgs(int argc, char **argv);
@@ -205,7 +206,6 @@ void MakePlots(void) {
 
           kinematics::XQ2toWY(e, interaction->InitState().Tgt().HitNucMass(), W,
                               Q2, x, y);
-
           interaction->KinePtr()->SetW(W);
           interaction->KinePtr()->Sety(y);
           if (!std::isfinite(y) || !std::isfinite(W) || y <= 0. || y >= 1. ||
@@ -241,16 +241,28 @@ void MakePlots(void) {
           TLorentzVector * p4 = tgt->HitNucP4Ptr();
           int nAccepted = 0;
           for (int i = 0 ; i < nFermiSamples && !(!FermiMom); i++) {
-            if(!FermiMom->GenerateNucleon(*tgt)){continue;}
+            if(!FermiMom->GenerateNucleon(*tgt, RandomGen::Instance()->RndFsi().Rndm() * fR0 * TMath::Power(pdg::IonPdgCodeToA (target), 1./3.))){continue;}
             TVector3 p3 = FermiMom->Momentum3();
-            double Erem    = FermiMom->RemovalEnergy();
-            double Mres = MNuc - MN + Erem;
-            double p2 = p3.Mag2();
-            double EN = MNuc - sqrt(Mres * Mres + p2);
+            bool is_p  = pdg::IsProton(t);
+            int Z = (is_p) ? pdg::IonPdgCodeToZ (target) -1: pdg::IonPdgCodeToZ (target);
+            int A = pdg::IonPdgCodeToA (target) - 1;
+            int ipdgc = pdg::IonPdgCode(A, Z);
+            double Mf  = PDGLibrary::Instance()->Find(ipdgc) -> Mass(); // remnant nucleus mass
+            double Mi  = PDGLibrary::Instance()->Find(target)  -> Mass(); // initial nucleus mass
+            double EN = Mi - TMath::Sqrt(p3.Mag2() + Mf*Mf);
+            LOG("sfcomp", pWARN) << "FM = "  << p3.Px() << ", " << p3.Py()<< ", " << p3.Pz() << " E = " <<  EN  ;
             p4->SetPx( p3.Px() );
             p4->SetPy( p3.Py() );
             p4->SetPz( p3.Pz() );
             p4->SetE ( EN      );
+            kinematics::XQ2toWY(e, interaction->InitState().Tgt().HitNucMass(), W,
+                                Q2, x, y);
+            interaction->KinePtr()->SetW(W);
+            interaction->KinePtr()->Sety(y);
+            if (!std::isfinite(y) || !std::isfinite(W) || y <= 0. || y >= 1. ||
+                W < kNeutronMass + kPionMass) {
+              continue;
+            }
             sf.Calculate(interaction);
             xs_wFermi += XSec(interaction, &sf);
             nAccepted++;

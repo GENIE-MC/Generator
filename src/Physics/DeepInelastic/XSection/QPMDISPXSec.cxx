@@ -170,13 +170,6 @@ double QPMDISPXSec::XSec(const Interaction *interaction,
     << "  sum          = " << (term1 + term2 + term3 + term4 + term5) << "\n"
     << "  xsec         = " << xsec;
 #endif
-  
-  xsec = TMath::Max(xsec, 0.);
-
-#ifdef __GENIE_LOW_LEVEL_MESG_ENABLED__
-  LOG("DISPXSec", pNOTICE) << "d2xsec/dxdy[FreeN] (E= " << E << ", x= " << x
-                         << ", y= " << y << ") = " << xsec;
-#endif
 
   // The algorithm computes d^2xsec/dxdy
   // Check whether variable tranformation is needed
@@ -201,7 +194,7 @@ double QPMDISPXSec::XSec(const Interaction *interaction,
   else if( proc_info.IsWeakNC() )  xsec *= fNCScale;
   else if( proc_info.IsEM() )  xsec *= fEMScale;
   
-  return xsec;
+  return TMath::Max(xsec, 0.);
 }
 //____________________________________________________________________________
 double QPMDISPXSec::Integral(const Interaction *interaction) const {

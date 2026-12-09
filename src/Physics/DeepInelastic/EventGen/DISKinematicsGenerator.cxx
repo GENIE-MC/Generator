@@ -77,8 +77,10 @@ void DISKinematicsGenerator::ProcessEventRecord(GHepRecord * evrec) const
 
   //-- Get the physical W range
   const KPhaseSpace & kps = interaction->PhaseSpace();
-  Range1D_t W  = kps.Limits(kKVW);
-  if(W.max <=0 || W.min>=W.max) {
+  Range1D_t Wl  = kps.Limits(kKVW);
+  Range1D_t Q2l = kps.Limits(kKVQ2);
+  if(!(Q2l.min >= 0. && Q2l.max >= 0. && Q2l.max >= Q2l.min &&
+            Wl.min >= 0. &&  Wl.max >= 0. &&  Wl.max >=  Wl.min)) {
      LOG("DISKinematics", pWARN) << "No available phase space";
      evrec->EventFlags()->SetBitNumber(kKineGenErr, true);
      genie::exceptions::EVGThreadException exception;
@@ -142,8 +144,7 @@ void DISKinematicsGenerator::ProcessEventRecord(GHepRecord * evrec) const
      if(!fGenerateUniformly) {
         this->AssertXSecLimits(interaction, xsec, xsec_max);
         double t = xsec_max * rnd->RndKine().Rndm();
-	double J = 1;
-
+	      double J = 1;
 #ifdef __GENIE_LOW_LEVEL_MESG_ENABLED__
         LOG("DISKinematics", pDEBUG)
               << "xsec= " << xsec << ", J= " << J << ", Rnd= " << t;
@@ -152,6 +153,10 @@ void DISKinematicsGenerator::ProcessEventRecord(GHepRecord * evrec) const
      }
      else {
         accept = (xsec>0);
+        if (!accept)
+          LOG("DISKinematics", pWARN) << "Rejecting uniform event due to negative or zero cross section, tried: x = " << gx << ", y = " << gy
+        << " (W  = " << interaction->KinePtr()->W()  << ","
+        << " (Q2 = " << interaction->KinePtr()->Q2() << "), E = " << Ev;
      }
 
      //-- If the generated kinematics are accepted, finish-up module's job

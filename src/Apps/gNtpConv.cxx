@@ -694,7 +694,7 @@ void ConvertToGST(void)
     double Q2s = kine.Q2(get_selected);
     double Ws  = kine.W (get_selected);
 
-    LOG("gntpc", pDEBUG) 
+    LOG("gntpc", pNOTICE) 
        << "[Select] Q2 = " << Q2s << ", W = " << Ws 
        << ", x = " << xs << ", y = " << ys << ", t = " << ts;
 
