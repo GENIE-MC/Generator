@@ -62,8 +62,12 @@ void HadronTransporter::ProcessEventRecord(GHepRecord * evrec) const
   // Return if the neutrino was not scatterred off a nuclear target
   GHepParticle * nucltgt = evrec->TargetNucleus();
   if (!nucltgt) {
-    LOG("HadTransp", pINFO) 
+    LOG("HadTransp", pINFO)
            << "No nuclear target found - Hadron transporter exits";
+    // Hadrons kept for the hadron transport (e.g. a resonance the INCL-aware
+    // pre-FSI decayer did not decay) go to the final state, where the
+    // decayers that run after the hadron transport take them
+    this->ReleaseUntransportedHadrons(evrec);
     return;
   }
 
@@ -122,6 +126,24 @@ void HadronTransporter::TransportInTransparentNuc(GHepRecord * evrec) const
     evrec->AddParticle(*cp); // add it at the event record
 
     //LOG("HadronTransporter", pDEBUG) << *evrec;
+  }
+}
+//___________________________________________________________________________
+void HadronTransporter::ReleaseUntransportedHadrons(GHepRecord * evrec) const
+{
+// No nuclear target: there is no hadron transport. Undecayed hadrons still
+// marked for it (status 13 or 14, no daughters) become final-state particles.
+
+  TObjArrayIter piter(evrec);
+  GHepParticle * p = 0;
+  while( (p = (GHepParticle *) piter.Next()) )
+  {
+    GHepStatus_t ist = p->Status();
+    bool waiting = (ist == kIStPreDecayResonantState || ist == kIStHadronInTheNucleus);
+    if(!waiting || p->FirstDaughter() >= 0) continue;
+    LOG("HadTransp", pINFO)
+       << "No nuclear target: " << p->Name() << " goes to the final state";
+    p->SetStatus(kIStStableFinalState);
   }
 }
 //___________________________________________________________________________

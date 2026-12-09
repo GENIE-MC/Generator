@@ -43,6 +43,7 @@ public :
 private:
   void  LoadConfig                (void);
   void  TransportInTransparentNuc (GHepRecord * ev) const;
+  void  ReleaseUntransportedHadrons (GHepRecord * ev) const;
 
   bool  fEnabled;                              ///< hadron transport enabled?
   const EventRecordVisitorI * fHadTranspModel; ///< hadron transport MC to use
