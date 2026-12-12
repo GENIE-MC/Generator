@@ -47,6 +47,8 @@ public :
 private:
   void   LoadConfig      (void);
   double ComputeMaxXSec  (const Interaction * interaction) const;
+  bool fFlatInX;
+  bool fFlatInY;
 };
 
 }      // genie namespace

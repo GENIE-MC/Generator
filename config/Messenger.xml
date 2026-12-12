@@ -105,8 +105,8 @@
   <priority msgstream="Flux">                  NOTICE </priority>
   <priority msgstream="FMap">                  WARN   </priority>
   <priority msgstream="FragmRecUtils">         NOTICE </priority>
-  <priority msgstream="GEVGDriver">            WARN </priority>
-  <priority msgstream="GMCJDriver">            NOTICE </priority>
+  <priority msgstream="GEVGDriver">            FATAL </priority>
+  <priority msgstream="GMCJDriver">            FATAL </priority>
   <priority msgstream="GEVGPool">              INFO   </priority>
   <priority msgstream="GMCJob">                INFO   </priority>
   <priority msgstream="GMCJMonitor">           WARN   </priority>
@@ -244,7 +244,7 @@
   <priority msgstream="LeptoHad">              ERROR   </priority>
   <priority msgstream="HNL">                   FATAL </priority>
 
-  <priority msgstream="gevgen">              NOTICE </priority>
+  <priority msgstream="gevgen">              FATAL </priority>
   <priority msgstream="gevgen_dm">           NOTICE </priority>
   <priority msgstream="gevgen_ndcy">         NOTICE </priority>
   <priority msgstream="gevgen_atmo">         NOTICE </priority>
@@ -253,6 +253,7 @@
   <priority msgstream="gevgen_numi">         NOTICE </priority>
   <priority msgstream="gevgen_hadron">       NOTICE </priority>
   <priority msgstream="gvldtest">            NOTICE </priority>
+  <priority msgstream="gsfcomp">            NOTICE </priority>
   <priority msgstream="grwght1scan">         INFO   </priority>
   <priority msgstream="gtune">               INFO   </priority>
   <priority msgstream="gntpc">               WARN   </priority>

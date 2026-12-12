@@ -130,7 +130,7 @@ double QPMDISPXSec::XSec(const Interaction *interaction,
 #ifdef __GENIE_LOW_LEVEL_MESG_ENABLED__
   LOG("DISPXSec", pNOTICE)
     << "DIS d2xsec/dxdy terms:\n"
-    << "  Q2      = " << interaction->Kine().Q2() << "\n"
+    << "  Q2      = " << Q2 << "\n"
     << "  x       = " << x << "\n"
     << "  y       = " << y << "\n"
     << "  E       = " << E << "\n"
@@ -170,13 +170,6 @@ double QPMDISPXSec::XSec(const Interaction *interaction,
     << "  sum          = " << (term1 + term2 + term3 + term4 + term5) << "\n"
     << "  xsec         = " << xsec;
 #endif
-  
-  xsec = TMath::Max(xsec, 0.);
-
-#ifdef __GENIE_LOW_LEVEL_MESG_ENABLED__
-  LOG("DISPXSec", pNOTICE) << "d2xsec/dxdy[FreeN] (E= " << E << ", x= " << x
-                         << ", y= " << y << ") = " << xsec;
-#endif
 
   // The algorithm computes d^2xsec/dxdy
   // Check whether variable tranformation is needed
@@ -201,10 +194,7 @@ double QPMDISPXSec::XSec(const Interaction *interaction,
   else if( proc_info.IsWeakNC() )  xsec *= fNCScale;
   else if( proc_info.IsEM() )  xsec *= fEMScale;
   
-  // Subtract the inclusive charm production cross section if charm was used
-  // in the total CCDIS calculation. This is accounted in a separate algorithm
-  // If it was not used, do not substract.
-  return xsec;
+  return TMath::Max(xsec, 0.);
 }
 //____________________________________________________________________________
 double QPMDISPXSec::Integral(const Interaction *interaction) const {
