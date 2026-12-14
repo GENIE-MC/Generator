@@ -16,4 +16,9 @@ Name                          Type    Optional   Comment                        
         <param type="alg"  name="FermiMover">        genie::FermiMover/Default </param>
         <param type="alg"  name="NucleusGenerator">  genie::NucleusGenINCL/Default </param>
     </param_set>
+
+    <!-- Prepare the cascade after SuSAv2 has sampled the primary interaction. -->
+    <param_set name="INCLTargetOnly">
+        <param type="bool" name="INCLTargetOnly"> true </param>
+    </param_set>
 </alg_conf>

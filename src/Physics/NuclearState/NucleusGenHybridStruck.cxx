@@ -82,6 +82,11 @@ void NucleusGenHybridStruck::ProcessEventRecord(GHepRecord * evrec) const
 {
   // skip if not a nuclear target
   if(! evrec->Summary()->InitState().Tgt().IsNucleus()) return;
+  if (fINCLTargetOnly) {
+    // SuSAv2 has already filled the primary vertex, hit nucleon and remnant.
+    this->resetINCLTarget(evrec);
+    return;
+  }
   this->setInitialStateVertex(evrec);
   this->setInitialStateMomentum(evrec);
 }
@@ -91,25 +96,23 @@ void NucleusGenHybridStruck::setInitialStateVertex(GHepRecord * evrec) const{
   if(fINCLVertex){
     // randomly pick up a nucleon from INCL nucleus as the struck nucleon
     fNucleusGen->setInitialStateVertex(evrec);
-  }
-  else{
-#endif
-    // using the GENIE vertex model
-    fVertexGenerator->ProcessEventRecord(evrec);
-#ifdef __GENIE_INCL_ENABLED__
-    if(fINCLFSI){
-      Target* tgt = evrec->Summary()->InitState().TgtPtr();
-      INCLNucleus *incl_nucleus = INCLNucleus::Instance();
-      // TODO: simplify this initialization
-      // initialization will randomly pick a nucleon as a hit nucleon
-      // it will be replaced by GENIE simulation later
-      // in the hitParticle->setPosition(ip->X3()); in G4INCLGENIEQELChannel.cxx
-      incl_nucleus->reset(tgt);
-    }
+    return;
   }
 #endif
+  fVertexGenerator->ProcessEventRecord(evrec);
+  this->resetINCLTarget(evrec);
 }
 
+void NucleusGenHybridStruck::resetINCLTarget(GHepRecord * evrec) const
+{
+#ifdef __GENIE_INCL_ENABLED__
+  if (!fINCLFSI) return;
+  const Target & tgt = evrec->Summary()->InitState().Tgt();
+  INCLNucleus * nucleus = INCLNucleus::Instance();
+  nucleus->setHybridModel(fNuclModel->ModelType(tgt));
+  nucleus->reset(&tgt);
+#endif
+}
 
 void NucleusGenHybridStruck::setINCLVertex(GHepRecord * evrec) const {
 #ifdef __GENIE_INCL_ENABLED__
@@ -547,6 +550,7 @@ void NucleusGenHybridStruck::LoadConfig(void)
   fINCLVertex = true;
 
   this->GetParam("INCL-vertex", fINCLVertex);
+  this->GetParamDef("INCLTargetOnly", fINCLTargetOnly, false);
   // std::cout << "DEBUG : " << fINCLVertex << std::endl;
 
   fFermiMover = dynamic_cast<const EventRecordVisitorI *> (this->SubAlg("FermiMover"));

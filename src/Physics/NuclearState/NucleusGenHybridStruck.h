@@ -60,6 +60,7 @@ namespace genie {
 
       TVector3 GetVertex(Interaction* interaction) const;
       void setClusterVertex(GHepRecord * evrec) const;
+      void resetINCLTarget(GHepRecord * evrec) const;
       void setINCLVertex(GHepRecord * evrec) const;
 
       // Hybrid nuclear model combines the following 
@@ -76,6 +77,7 @@ namespace genie {
 
       bool fINCLVertex;
       bool fINCLFSI;
+      bool fINCLTargetOnly;  ///< GENIE already generated the vertex and nucleon.
   };
 
 }      // genie namespace
