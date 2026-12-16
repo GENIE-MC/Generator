@@ -420,7 +420,7 @@ bool check_factory_amplitudes()
 
 int main(int /*argc*/, char ** /*argv*/)
 {
-  RunOpt::Instance()->SetTuneName("MAID07_00a_00_000");
+  RunOpt::Instance()->SetTuneName("MAID08_00a_00_000");
   RunOpt::Instance()->BuildTune();
 
   MAIDHelicityAmplModelEMp proton_model;
