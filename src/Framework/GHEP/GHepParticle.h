@@ -153,6 +153,13 @@ public :
   void SetBound         (bool bound);
   void SetRemovalEnergy (double Erm);
 
+  // Formation zone related setups
+  double FormationZone  (void) const ;
+  double PreHadhNScale  (void) const ;
+  void SetFormationZone (double fz) { fFormationZone = fz ;}
+  void SetPreHadhNScale (double f ) { fPreHadhNScale = f ;}
+  
+  
   // Clean-up, reset, copy, print,...
   void CleanUp (void);
   void Reset   (void);
@@ -184,8 +191,10 @@ private:
   double           fPolzPhi;        ///< azimuthal polarization angle (rad)
   double           fRemovalEnergy;  ///< removal energy for bound nucleons (GeV)
   bool             fIsBound;        ///< 'is it a bound particle?' flag
-
-ClassDef(GHepParticle, 2)
+  double           fFormationZone;  ///< formation zone in fm
+  double           fPreHadhNScale;  ///< Pre-hadron hN xsec scale
+  
+ClassDef(GHepParticle, 3)
 
 };
 
