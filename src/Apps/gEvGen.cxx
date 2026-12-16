@@ -31,6 +31,7 @@ Syntax:
              [--force-flux-ray-interaction]
              [--seed random_number_seed]
              [--cross-sections xml_file]
+             [--resonances resonance_name_list]
 
              // command line args handled by RunOpt:
              [--event-generator-list list_name] // default "Default"
@@ -105,6 +106,10 @@ Syntax:
            --cross-sections
               Name (incl. full path) of an XML file with pre-computed
               cross-section values used for constructing splines.
+           --resonances
+              Comma-separated baryon-resonance name list to run for, e.g.
+              'P33(1232),P11(1440)'. This overrides CommonParam.xml
+              [Resonances] and [MAID2007Resonances] for this job.
 
            --event-generator-list
               List of event generators to load in event generation drivers.
@@ -240,6 +245,7 @@ long int        gOptRanSeed;      // random number seed
 string          gOptInpXSecFile;  // cross-section splines
 string          gOptOutFileName;  // Optional outfile name
 string          gOptStatFileName; // Status file name, set if gOptOutFileName was set.
+string          gOptResonances;   // resonance list override
 
 //____________________________________________________________________________
 int main(int argc, char ** argv)
@@ -281,6 +287,10 @@ void Initialize()
     exit(-1);
   }
   RunOpt::Instance()->BuildTune();
+
+  if(!gOptResonances.empty()) {
+    utils::app_init::ResonanceNameList(gOptResonances, "gevgen");
+  }
 
   // Initialization of cross-section table,
   // messenger thresholds, cache file
@@ -818,6 +828,13 @@ void GetCommandLineArgs(int argc, char ** argv)
     gOptInpXSecFile = "";
   }
 
+  if( parser.OptionExists("resonances") ) {
+    LOG("gevgen", pINFO) << "Reading resonance name-list override";
+    gOptResonances = parser.ArgAsString("resonances");
+  } else {
+    gOptResonances = "";
+  }
+
   //
   // print-out the command line options
   //
@@ -889,6 +906,7 @@ void PrintSyntax(void)
     << "\n              [--force-flux-ray-interaction]"
     << "\n              [--seed random_number_seed]"
     << "\n              [--cross-sections xml_file]"
+    << "\n              [--resonances resonance_name_list]"
     << RunOpt::RunOptSyntaxString(true)
     << "\n";
 

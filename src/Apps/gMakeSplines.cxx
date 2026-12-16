@@ -19,6 +19,7 @@
                   [--no-copy]
                   [--seed seed_number]
                   [--input-cross-sections xml_file]
+                  [--resonances resonance_name_list]
 
                   // command line args handled by RunOpt:
                   [--event-generator-list list_name] // default "Default"
@@ -59,6 +60,10 @@
               Name (incl. full path) of an XML file with pre-computed
               free-nucleon cross-section values. If loaded, it can speed-up
               cross-section calculation for nuclear targets.
+           --resonances
+              Comma-separated baryon-resonance name list to run for, e.g.
+              'P33(1232),P11(1440)'. This overrides CommonParam.xml
+              [Resonances] and [MAID2007Resonances] for this job.
 
            --event-generator-list
               List of event generators to load in event generation drivers.
@@ -140,6 +145,7 @@ bool     gOptNoCopy         = false;
 long int gOptRanSeed        = -1;   // random number seed
 string   gOptInpXSecFile    = "";   // input cross-section file
 string   gOptOutXSecFile    = "";   // output cross-section file
+string   gOptResonances     = "";    // resonance list override
 
 //____________________________________________________________________________
 int main(int argc, char ** argv)
@@ -155,6 +161,10 @@ int main(int argc, char ** argv)
     exit(-1);
   }
   RunOpt::Instance()->BuildTune();
+
+  if(!gOptResonances.empty()) {
+    utils::app_init::ResonanceNameList(gOptResonances, "gmkspl");
+  }
 
   // throw on NaNs and Infs...
 #if defined(HAVE_FENV_H) && defined(HAVE_FEENABLEEXCEPT)
@@ -333,6 +343,13 @@ void GetCommandLineArgs(int argc, char ** argv)
     gOptInpXSecFile = "";
   }
 
+  if( parser.OptionExists("resonances") ) {
+    LOG("gmkspl", pINFO) << "Reading resonance name-list override";
+    gOptResonances = parser.ArgAsString("resonances");
+  } else {
+    gOptResonances = "";
+  }
+
   //
   // print the command-line options
   //
@@ -362,6 +379,7 @@ void PrintSyntax(void)
     << "\n    [--no-copy]"
     << "\n    [--seed seed_number]"
     << "\n    [--input-cross-sections xml_file]"
+    << "\n    [--resonances resonance_name_list]"
     << RunOpt::RunOptSyntaxString(false)
     << "\n";
 
