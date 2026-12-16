@@ -62,7 +62,6 @@ protected:
   // commom code for SF calculation for all DISFormFactorsModelI
   // interface implementations inheriting from QPMDISStrucFuncBase
   virtual void   LoadConfig (void);
-  virtual void   InitPDF    (void);
   virtual double Q2         (const Interaction * i) const;
   virtual double ScalingVar (const Interaction * i, double /*Mf*/ = 0) const;
   virtual void   CalcPDFs   (const Interaction * i) const;

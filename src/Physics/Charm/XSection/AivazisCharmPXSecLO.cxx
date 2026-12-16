@@ -33,13 +33,13 @@ using namespace genie::constants;
 
 //____________________________________________________________________________
 AivazisCharmPXSecLO::AivazisCharmPXSecLO() :
-XSecAlgorithmI("genie::AivazisCharmPXSecLO")
+XSecAlgorithmI("genie::AivazisCharmPXSecLO"), fPDF(new PDF())
 {
 
 }
 //____________________________________________________________________________
 AivazisCharmPXSecLO::AivazisCharmPXSecLO(string config) :
-XSecAlgorithmI("genie::AivazisCharmPXSecLO", config)
+XSecAlgorithmI("genie::AivazisCharmPXSecLO", config), fPDF(new PDF())
 {
 
 }
@@ -211,7 +211,6 @@ void AivazisCharmPXSecLO::LoadConfig(void)
   // load PDF set
   fPDFModel = dynamic_cast<const PDFModelI *> (this->SubAlg("PDF-Set"));
   assert(fPDFModel);
-  fPDF  = new PDF();
   fPDF->SetModel(fPDFModel);  // <-- attach algorithm
   // load XSec Integrator
   fXSecIntegrator =
