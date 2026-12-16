@@ -53,6 +53,9 @@ namespace G4INCL {
       virtual void afterNPVAvatarUserAction(IAvatar *, Nucleus *, FinalState *);
       /// Emit the particles a final state lists as created and outgoing, and take them out of it
       void emitCreatedOutgoing(Nucleus *, FinalState *);
+      /// Copy the momenta of the outgoing particles of INCL to their entries in the event record,
+      /// after the rescaling for the recoil of the remnant has changed them
+      void updateOutgoingMomenta(Nucleus *);
       virtual void afterPropagationUserAction(IPropagationModel *, IAvatar *);
       virtual void afterCascadeUserAction(Nucleus *);
       virtual void afterRunUserAction();

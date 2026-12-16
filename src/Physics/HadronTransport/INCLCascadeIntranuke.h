@@ -54,7 +54,8 @@ namespace genie {
 
       // GENIE method
       mutable GHepParticle *prob;
-      mutable GHepParticle *primarylepton;
+      /// momentum brought into the nucleus by the neutrino interaction (MeV/c)
+      mutable G4INCL::ThreeVector fMomentumTransfer;
       G4INCL::ParticleType PDG_to_INCLType(int pdg) const;
       const EventRecordVisitorI * fResonanceDecayer;
 

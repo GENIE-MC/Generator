@@ -254,6 +254,40 @@ void INCLCascadeIntranuke::ProcessEventRecord(GHepRecord * evrec)  const {
   std::shared_ptr<G4INCL::IAvatar> npv_avatar = this->fillFinalState(evrec, finalState.get(), cascadeAction->getEventRecord());
   cascadeAction->afterNPVAvatarUserAction(npv_avatar.get(), incl_target, finalState.get());
 
+  // The initial state of the reaction, as StandardPropagationModel::shootParticle() sets it for a
+  // hadron projectile. The energy and the momentum brought into the nucleus are those of the
+  // probe less those of the primary lepton and of any final-state particle the vertex leaves
+  // outside INCL (e.g. a lepton from a decay in the hadronizer). The lepton has its final
+  // momentum only now: the energy balance of the vertex can rescale it
+  // (GENIEAvatar::enforceEnergyConservation()).
+  fMomentumTransfer = G4INCL::ThreeVector();
+  double energyTransfer = 0.;
+  for(const G4INCL::GENIEParticleRecord & p : *cascadeAction->getEventRecord()){
+    double sign = 0.;
+    if(p.RecordCode() == G4INCL::kProbe) sign = 1.;
+    else if(p.RecordCode() == G4INCL::kFinalStateLepton) sign = -1.;
+    else if(p.RecordCode() == G4INCL::kUnknown && p.Status() == kIStStableFinalState) sign = -1.;
+    else continue;
+    fMomentumTransfer += p.P3() * sign;
+    energyTransfer    += sign * std::sqrt(p.P3().mag2() + p.Mass()*p.Mass());
+  }
+  incl_target->setInitialEnergy(energyTransfer
+      + G4INCL::ParticleTable::getTableMass(theEventInfo.At, theEventInfo.Zt, theEventInfo.St));
+
+  // The angular momentum is r_v x q, the counterpart of b x p of a hadron projectile. The spin of
+  // the remnant is what the outgoing particles leave of it (Nucleus::computeRecoilKinematics()).
+  // r_v is the place of the hit nucleon in the event record, where the channels put the INCL
+  // nucleon, or the centre of the hit NN cluster.
+  G4INCL::ThreeVector vertex;
+  if(evrec->Summary()->ProcInfo().IsMEC()){
+    vertex = incl_nucleus->getHitNNCluster()->getPosition();
+  }
+  else{
+    const TLorentzVector & x4 = *evrec->HitNucleon()->X4();
+    vertex = G4INCL::ThreeVector(x4.X(), x4.Y(), x4.Z());
+  }
+  incl_target->setIncomingAngularMomentum(vertex.vector(fMomentumTransfer));
+
   incl_target->applyFinalState(finalState.get());
 
   //    incl_target->getStore()->getBook().incrementCascading();   // FIXME
@@ -292,8 +326,6 @@ void INCLCascadeIntranuke::ProcessEventRecord(GHepRecord * evrec)  const {
   LOG("INCLCascadeIntranuke", pDEBUG) << "cascade loops: " << loopCounter;
   cascadeAction->afterCascadeUserAction(incl_target);
 
-
-  primarylepton = evrec->FinalStatePrimaryLepton();
 
   // put the nuclear remnant in the event record
   LOG("INCLCascadeIntranuke", pDEBUG) << "A and Z: " << incl_target->getA() << "  " << incl_target->getZ();
@@ -506,11 +538,20 @@ void INCLCascadeIntranuke::postCascade(G4INCL::FinalState * finalState) const {
     if(incl_target->getA()==1 && minRemnantSize>1) {
       LOG("INCLCascadeIntranuke", pINFO) << "Computing one-nucleon recoil kinematics. We should never be here nowadays, cascade should stop earlier than this.";
     }
+    // The balance needs the momentum transfer as the incoming momentum: it also enters the spin,
+    // through the orbital motion of the remnant. It is taken back afterwards, because
+    // rescaleOutgoingForRecoil() adds the momentum transfer itself.
+    incl_target->setIncomingMomentum(fMomentumTransfer);
     incl_target->computeRecoilKinematics();
+    incl_target->setIncomingMomentum(G4INCL::ThreeVector());
 
     // Make room for the remnant recoil by rescaling the energies of the
-    // outgoing particles. FIXME
-    if(incl_target->hasRemnant()) this->rescaleOutgoingForRecoil();
+    // outgoing particles.
+    if(incl_target->hasRemnant()) {
+      this->rescaleOutgoingForRecoil();
+      // the hadrons are in the event record since they left the nucleus
+      cascadeAction->updateOutgoingMomenta(incl_target);
+    }
   }
 
   LOG("INCLCascadeIntranuke", pWARN) << "A and Z: " << incl_target->getA() << "  " << incl_target->getZ();
@@ -550,13 +591,7 @@ bool INCLCascadeIntranuke::preCascade() const {
 }
 
 void INCLCascadeIntranuke::rescaleOutgoingForRecoil() const {
-  TLorentzVector *p4prob = prob->P4();
-  TLorentzVector *p4lep  = primarylepton->P4();
-  G4INCL::ThreeVector transferQ((p4prob->Px() - p4lep->Px()) * units::GeV / units::MeV,
-      (p4prob->Py() - p4lep->Py()) * units::GeV / units::MeV,
-      (p4prob->Pz() - p4lep->Pz()) * units::GeV / units::MeV);
-
-  RecoilCMFunctor theRecoilFunctor(incl_target, theEventInfo, transferQ);
+  RecoilCMFunctor theRecoilFunctor(incl_target, theEventInfo, fMomentumTransfer);
 
   // Apply the root-finding algorithm
   const G4INCL::RootFinder::Solution theSolution = G4INCL::RootFinder::solve(&theRecoilFunctor, 1.0);

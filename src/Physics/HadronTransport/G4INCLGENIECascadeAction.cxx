@@ -228,6 +228,26 @@ namespace G4INCL {
     }
 
   }
+  void GENIECascadeAction::updateOutgoingMomenta(Nucleus *nucleus) {
+    const ParticleList &outgoing = nucleus->getStore()->getOutgoingParticles();
+    for(ParticleIter i = outgoing.begin(), e = outgoing.end(); i!=e; ++i){
+      // a particle keeps its INCL ID through the cascade: its last entry is the outgoing one
+      GHepParticle * p = nullptr;
+      for(auto it = tempFinalState.rbegin(); it != tempFinalState.rend(); ++it){
+        if(it->global_index != (*i)->getID()) continue;
+        p = evrec->Particle(it->local_index);
+        break;
+      }
+      if(!p){
+        LOG("INCLCascadeIntranuke", pERROR) << "updateOutgoingMomenta: outgoing particle with INCL ID "
+          << (*i)->getID() << " is not in the event record";
+        continue;
+      }
+      const ThreeVector &mom = (*i)->getMomentum();
+      p->SetMomentum(mom.getX() * MeV / GeV, mom.getY() * MeV / GeV, mom.getZ() * MeV / GeV,
+          (*i)->getEnergy() * MeV / GeV);
+    }
+  }
   void GENIECascadeAction::afterPropagationUserAction(IPropagationModel *, IAvatar *) {
   }
 
