@@ -71,7 +71,7 @@ University of Liverpool
   <!-- New Berger-Sehgal resonance model w/MiniBooNE tune... -->
   <param type="alg" name="XSecModel@genie::EventGenerator/RES-CC">         genie::BergerSehgalRESPXSec2014/NoPauliBlock </param>
   <param type="alg" name="XSecModel@genie::EventGenerator/RES-NC">         genie::BergerSehgalRESPXSec2014/NoPauliBlock </param>
-  <param type="alg" name="XSecModel@genie::EventGenerator/RES-EM">         genie::MAIDRESPXSec/Default                     </param>
+  <param type="alg" name="XSecModel@genie::EventGenerator/RES-EM">         genie::MAIDRESPXSec/DirectAS-MAID2008Full </param>
 
   <param type="alg" name="XSecModel@genie::EventGenerator/DIS-CC">         genie::KNOTunedQPMDISPXSec/Default </param>
   <param type="alg" name="XSecModel@genie::EventGenerator/DIS-NC">         genie::KNOTunedQPMDISPXSec/Default </param>

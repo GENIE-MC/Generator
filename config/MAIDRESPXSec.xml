@@ -3,9 +3,13 @@
 <alg_conf>
 
 <!--
-Configuration for the MAID2007 RES EM d^2xsec / dW dQ2 algorithm.
+Configuration for the MAID RES EM d^2xsec / dW dQ2 algorithm.
 
-This model is opt-in. No tune defaults are modified to use it.
+The two opt-in electron tunes use MAID2008 with the P33(1232) amplitude
+factor sqrt(130/115), the relativistic W2 line shape and the sum of pi-N,
+effective two-pion and eta-N partial widths. The S11(1535) pole fractions
+are 0.40, 0.20 and 0.40 respectively. MAID2007 names the running-width
+prescription independently of the electrocoupling fit.
 
 Configurable Parameters:
 .................................................................................................
@@ -21,7 +25,7 @@ BreitWignerConventionCorrection
                                           W2ToLinear2W, LinearToW2OneOver2W, or
                                           LinearToW2RSNativeMatch
 MAIDRunningWidthMode    string  Yes      RSOriginal or MAID2007 for MAIDW2 running width
-MAIDTotalWidthMode      string  Yes      PionOnly (default) or FullMAID
+MAIDTotalWidthMode      string  Yes      PionOnly or FullMAID (default)
 ApplyPiNBranchingToMAIDBW
                         bool    Yes      apply MAID pi-N branching to MAIDW2 numerator
 UseMAID2PiWidth         bool    Yes      add MAID98 effective two-pion partial width in FullMAID
@@ -63,12 +67,12 @@ XSec-Integrator         alg     No
     <param type="bool"   name="BreitWignerWeight"> true </param>
     <param type="string" name="BreitWignerMode"> MAIDW2 </param>
     <param type="string" name="BreitWignerConventionCorrection"> None </param>
-    <param type="string" name="MAIDRunningWidthMode"> RSOriginal </param>
-    <param type="string" name="MAIDTotalWidthMode"> PionOnly </param>
+    <param type="string" name="MAIDRunningWidthMode"> MAID2007 </param>
+    <param type="string" name="MAIDTotalWidthMode"> FullMAID </param>
     <param type="bool"   name="ApplyPiNBranchingToMAIDBW"> false </param>
-    <param type="bool"   name="UseMAID2PiWidth"> false </param>
-    <param type="bool"   name="UseMAIDEtaNWidth"> false </param>
-    <param type="double" name="EtaNMass"> 0.547862 </param>
+    <param type="bool"   name="UseMAID2PiWidth"> true </param>
+    <param type="bool"   name="UseMAIDEtaNWidth"> true </param>
+    <param type="double" name="EtaNMass"> 0.547 </param>
     <param type="bool"   name="EtaNApplyDamping"> false </param>
     <param type="bool"   name="EtaNApplyMRoverW"> true </param>
     <param type="bool"   name="UseDRJoinScheme"> true </param>
@@ -77,55 +81,69 @@ XSec-Integrator         alg     No
     <param type="bool"   name="BreitWignerNorm"> false </param>
     <param type="double" name="DeltaMass"> 1.232 </param>
     <param type="double" name="DeltaWidth"> 0.13 </param>
+    <param type="double" name="TwoPiBR@P33(1232)"> 0.00 </param>
     <param type="double" name="DeltaXr"> 0.57 </param>
 
     <param type="double" name="Mass@P11(1440)"> 1.440 </param>
     <param type="double" name="Width@P11(1440)"> 0.350 </param>
     <param type="double" name="PiBR@P11(1440)"> 0.70 </param>
+    <param type="double" name="TwoPiBR@P11(1440)"> 0.30 </param>
     <param type="double" name="Xr@P11(1440)"> 0.470 </param>
     <param type="double" name="Mass@D13(1520)"> 1.530 </param>
     <param type="double" name="Width@D13(1520)"> 0.130 </param>
     <param type="double" name="PiBR@D13(1520)"> 0.60 </param>
+    <param type="double" name="TwoPiBR@D13(1520)"> 0.40 </param>
     <param type="double" name="Xr@D13(1520)"> 0.500 </param>
     <param type="double" name="Mass@S11(1535)"> 1.535 </param>
     <param type="double" name="Width@S11(1535)"> 0.100 </param>
     <param type="double" name="PiBR@S11(1535)"> 0.40 </param>
+    <param type="double" name="TwoPiBR@S11(1535)"> 0.20 </param>
+    <param type="double" name="EtaBR@S11(1535)"> 0.40 </param>
     <param type="double" name="Xr@S11(1535)"> 0.500 </param>
     <param type="double" name="Mass@S31(1620)"> 1.620 </param>
     <param type="double" name="Width@S31(1620)"> 0.150 </param>
     <param type="double" name="PiBR@S31(1620)"> 0.25 </param>
+    <param type="double" name="TwoPiBR@S31(1620)"> 0.75 </param>
     <param type="double" name="Xr@S31(1620)"> 0.470 </param>
     <param type="double" name="Mass@S11(1650)"> 1.690 </param>
     <param type="double" name="Width@S11(1650)"> 0.100 </param>
     <param type="double" name="PiBR@S11(1650)"> 0.85 </param>
+    <param type="double" name="TwoPiBR@S11(1650)"> 0.15 </param>
     <param type="double" name="Xr@S11(1650)"> 0.500 </param>
     <param type="double" name="Mass@D15(1675)"> 1.675 </param>
     <param type="double" name="Width@D15(1675)"> 0.150 </param>
     <param type="double" name="PiBR@D15(1675)"> 0.45 </param>
+    <param type="double" name="TwoPiBR@D15(1675)"> 0.55 </param>
     <param type="double" name="Xr@D15(1675)"> 0.500 </param>
     <param type="double" name="Mass@F15(1680)"> 1.680 </param>
     <param type="double" name="Width@F15(1680)"> 0.135 </param>
     <param type="double" name="PiBR@F15(1680)"> 0.70 </param>
+    <param type="double" name="TwoPiBR@F15(1680)"> 0.30 </param>
     <param type="double" name="Xr@F15(1680)"> 0.500 </param>
     <param type="double" name="Mass@D33(1700)"> 1.740 </param>
     <param type="double" name="Width@D33(1700)"> 0.450 </param>
     <param type="double" name="PiBR@D33(1700)"> 0.15 </param>
+    <param type="double" name="TwoPiBR@D33(1700)"> 0.85 </param>
     <param type="double" name="Xr@D33(1700)"> 0.700 </param>
     <param type="double" name="Mass@P13(1720)"> 1.740 </param>
     <param type="double" name="Width@P13(1720)"> 0.250 </param>
     <param type="double" name="PiBR@P13(1720)"> 0.20 </param>
+    <param type="double" name="TwoPiBR@P13(1720)"> 0.80 </param>
     <param type="double" name="Xr@P13(1720)"> 0.500 </param>
     <param type="double" name="Mass@F35(1905)"> 1.905 </param>
     <param type="double" name="Width@F35(1905)"> 0.350 </param>
     <param type="double" name="PiBR@F35(1905)"> 0.10 </param>
+    <param type="double" name="TwoPiBR@F35(1905)"> 0.90 </param>
     <param type="double" name="Xr@F35(1905)"> 0.500 </param>
     <param type="double" name="Mass@P31(1910)"> 1.910 </param>
     <param type="double" name="Width@P31(1910)"> 0.250 </param>
     <param type="double" name="PiBR@P31(1910)"> 0.25 </param>
+    <param type="double" name="TwoPiBR@P31(1910)"> 0.75 </param>
     <param type="double" name="Xr@P31(1910)"> 0.500 </param>
     <param type="double" name="Mass@F37(1950)"> 1.945 </param>
     <param type="double" name="Width@F37(1950)"> 0.280 </param>
     <param type="double" name="PiBR@F37(1950)"> 0.40 </param>
+    <param type="double" name="TwoPiBR@F37(1950)"> 0.60 </param>
     <param type="double" name="Xr@F37(1950)"> 0.500 </param>
 
     <param type="double" name="PionMass"> 0.13957039 </param>
@@ -134,101 +152,75 @@ XSec-Integrator         alg     No
     <param type="double" name="MaxNWidthForN0Res"> 6.0 </param>
     <param type="double" name="MaxNWidthForGNRes"> 4.0 </param>
 
-    <param type="alg" name="HelicityAmplEMpAlg"> genie::MAIDHelicityAmplModelEMp/Default </param>
-    <param type="alg" name="HelicityAmplEMnAlg"> genie::MAIDHelicityAmplModelEMn/Default </param>
+    <param type="alg" name="HelicityAmplEMpAlg"> genie::MAIDHelicityAmplModelEMp/MAID2008-P33WidthScaled </param>
+    <param type="alg" name="HelicityAmplEMnAlg"> genie::MAIDHelicityAmplModelEMn/MAID2008-P33WidthScaled </param>
     <param type="alg" name="RSFallbackXSecAlg"> genie::ReinSehgalRESPXSec/EM-NoPauliBlock </param>
     <param type="alg" name="XSec-Integrator"> genie::MAIDRESXSecFast/Default </param>
+  </param_set>
+
+  <!-- Use a distinct spline key for production so old MAID07/Default
+       splines cannot be silently reused with the new excitation model. -->
+  <param_set name="DirectAS-MAID2008Full">
+    <param type="bool"   name="UseDRJoinScheme"> true </param>
+    <param type="double" name="Wcut"> 1.7 </param>
   </param_set>
 
   <param_set name="DirectAS">
     <param type="string" name="XSecRoute"> DirectAS </param>
   </param_set>
 
+  <!-- Previous MAID07 baseline and single-ingredient variations. -->
+  <param_set name="DirectAS-MAID2007">
+    <param type="alg" name="HelicityAmplEMpAlg"> genie::MAIDHelicityAmplModelEMp/Default </param>
+    <param type="alg" name="HelicityAmplEMnAlg"> genie::MAIDHelicityAmplModelEMn/Default </param>
+    <param type="string" name="MAIDRunningWidthMode"> RSOriginal </param>
+    <param type="string" name="MAIDTotalWidthMode"> PionOnly </param>
+    <param type="bool"   name="UseMAID2PiWidth"> false </param>
+    <param type="bool"   name="UseMAIDEtaNWidth"> false </param>
+  </param_set>
+
   <param_set name="DirectAS-PiNChannelBW">
-    <param type="string" name="XSecRoute"> DirectAS </param>
+    <param type="alg" name="HelicityAmplEMpAlg"> genie::MAIDHelicityAmplModelEMp/Default </param>
+    <param type="alg" name="HelicityAmplEMnAlg"> genie::MAIDHelicityAmplModelEMn/Default </param>
+    <param type="string" name="MAIDTotalWidthMode"> PionOnly </param>
+    <param type="bool"   name="UseMAID2PiWidth"> false </param>
+    <param type="bool"   name="UseMAIDEtaNWidth"> false </param>
     <param type="string" name="MAIDRunningWidthMode"> MAID2007 </param>
     <param type="bool"   name="ApplyPiNBranchingToMAIDBW"> true </param>
   </param_set>
 
   <param_set name="DirectAS-MAID2007Width">
-    <param type="string" name="XSecRoute"> DirectAS </param>
+    <param type="alg" name="HelicityAmplEMpAlg"> genie::MAIDHelicityAmplModelEMp/Default </param>
+    <param type="alg" name="HelicityAmplEMnAlg"> genie::MAIDHelicityAmplModelEMn/Default </param>
+    <param type="string" name="MAIDTotalWidthMode"> PionOnly </param>
+    <param type="bool"   name="UseMAID2PiWidth"> false </param>
+    <param type="bool"   name="UseMAIDEtaNWidth"> false </param>
     <param type="string" name="MAIDRunningWidthMode"> MAID2007 </param>
   </param_set>
 
-  <!-- MAID2008 helicities only; widths and the default W=1.7 RES/DIS join stay unchanged. -->
   <param_set name="DirectAS-MAID2008">
-    <param type="string" name="XSecRoute"> DirectAS </param>
     <param type="alg" name="HelicityAmplEMpAlg"> genie::MAIDHelicityAmplModelEMp/MAID2008 </param>
     <param type="alg" name="HelicityAmplEMnAlg"> genie::MAIDHelicityAmplModelEMn/MAID2008 </param>
+    <param type="string" name="MAIDRunningWidthMode"> RSOriginal </param>
+    <param type="string" name="MAIDTotalWidthMode"> PionOnly </param>
+    <param type="bool"   name="UseMAID2PiWidth"> false </param>
+    <param type="bool"   name="UseMAIDEtaNWidth"> false </param>
   </param_set>
 
-  <!--
-  MAID98/MAID2007 total width: pi-N plus the MAID98 effective two-pion term;
-  S11(1535) also has eta-N.  The eta branching is deliberately set equal to
-  pi-N here, reproducing Luis's stated comparison convention.  The remaining
-  S11 branching (0.20) is assigned to the effective two-pion term so that all
-  pole-width branchings sum to one.
-  -->
   <param_set name="DirectAS-FullMAIDWidth">
-    <param type="string" name="XSecRoute"> DirectAS </param>
-    <param type="string" name="MAIDRunningWidthMode"> MAID2007 </param>
-    <param type="string" name="MAIDTotalWidthMode"> FullMAID </param>
-    <param type="bool"   name="UseMAID2PiWidth"> true </param>
-    <param type="bool"   name="UseMAIDEtaNWidth"> true </param>
-    <param type="double" name="EtaNMass"> 0.547 </param>
-    <param type="bool"   name="EtaNApplyDamping"> false </param>
-    <param type="bool"   name="EtaNApplyMRoverW"> true </param>
-
-    <param type="double" name="TwoPiBR@P33(1232)"> 0.00 </param>
-    <param type="double" name="TwoPiBR@P11(1440)"> 0.30 </param>
-    <param type="double" name="TwoPiBR@D13(1520)"> 0.40 </param>
-    <param type="double" name="TwoPiBR@S11(1535)"> 0.20 </param>
-    <param type="double" name="EtaBR@S11(1535)"> 0.40 </param>
-    <param type="double" name="TwoPiBR@S31(1620)"> 0.75 </param>
-    <param type="double" name="TwoPiBR@S11(1650)"> 0.15 </param>
-    <param type="double" name="TwoPiBR@D15(1675)"> 0.55 </param>
-    <param type="double" name="TwoPiBR@F15(1680)"> 0.30 </param>
-    <param type="double" name="TwoPiBR@D33(1700)"> 0.85 </param>
-    <param type="double" name="TwoPiBR@P13(1720)"> 0.80 </param>
-    <param type="double" name="TwoPiBR@F35(1905)"> 0.90 </param>
-    <param type="double" name="TwoPiBR@P31(1910)"> 0.75 </param>
-    <param type="double" name="TwoPiBR@F37(1950)"> 0.60 </param>
+    <param type="alg" name="HelicityAmplEMpAlg"> genie::MAIDHelicityAmplModelEMp/Default </param>
+    <param type="alg" name="HelicityAmplEMnAlg"> genie::MAIDHelicityAmplModelEMn/Default </param>
   </param_set>
 
-  <!-- Disable the normally default W=1.7 GeV RES/DIS join for a standalone RES comparison. -->
+  <!-- Standalone MAID08 comparisons use the production amplitudes and
+       partial widths over the full kinematic W range. -->
   <param_set name="DirectAS-NoDRJoin">
     <param type="string" name="XSecRoute"> DirectAS </param>
     <param type="bool"   name="UseDRJoinScheme"> false </param>
   </param_set>
 
-  <!-- Luis-comparison bundle: MAID2008, P33-only sqrt(130/115), full MAID width, and no W=1.7 cut. -->
   <param_set name="DirectAS-MAID2008LuisComparison">
-    <param type="string" name="XSecRoute"> DirectAS </param>
-    <param type="string" name="MAIDRunningWidthMode"> MAID2007 </param>
-    <param type="string" name="MAIDTotalWidthMode"> FullMAID </param>
-    <param type="bool"   name="UseMAID2PiWidth"> true </param>
-    <param type="bool"   name="UseMAIDEtaNWidth"> true </param>
-    <param type="double" name="EtaNMass"> 0.547 </param>
-    <param type="bool"   name="EtaNApplyDamping"> false </param>
-    <param type="bool"   name="EtaNApplyMRoverW"> true </param>
     <param type="bool"   name="UseDRJoinScheme"> false </param>
-    <param type="alg" name="HelicityAmplEMpAlg"> genie::MAIDHelicityAmplModelEMp/MAID2008-P33WidthScaled </param>
-    <param type="alg" name="HelicityAmplEMnAlg"> genie::MAIDHelicityAmplModelEMn/MAID2008-P33WidthScaled </param>
-
-    <param type="double" name="TwoPiBR@P33(1232)"> 0.00 </param>
-    <param type="double" name="TwoPiBR@P11(1440)"> 0.30 </param>
-    <param type="double" name="TwoPiBR@D13(1520)"> 0.40 </param>
-    <param type="double" name="TwoPiBR@S11(1535)"> 0.20 </param>
-    <param type="double" name="EtaBR@S11(1535)"> 0.40 </param>
-    <param type="double" name="TwoPiBR@S31(1620)"> 0.75 </param>
-    <param type="double" name="TwoPiBR@S11(1650)"> 0.15 </param>
-    <param type="double" name="TwoPiBR@D15(1675)"> 0.55 </param>
-    <param type="double" name="TwoPiBR@F15(1680)"> 0.30 </param>
-    <param type="double" name="TwoPiBR@D33(1700)"> 0.85 </param>
-    <param type="double" name="TwoPiBR@P13(1720)"> 0.80 </param>
-    <param type="double" name="TwoPiBR@F35(1905)"> 0.90 </param>
-    <param type="double" name="TwoPiBR@P31(1910)"> 0.75 </param>
-    <param type="double" name="TwoPiBR@F37(1950)"> 0.60 </param>
   </param_set>
 
   <param_set name="RSOriginalP33">

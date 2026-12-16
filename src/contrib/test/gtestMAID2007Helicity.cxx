@@ -258,6 +258,36 @@ bool check_maid_integrator_conventions()
   return ok;
 }
 
+bool check_maid_production_config()
+{
+  for(const std::string name : {"Default", "DirectAS-MAID2008Full"}) {
+    const auto * alg = AlgFactory::Instance()->GetAlgorithm(
+      "genie::MAIDRESPXSec", name);
+    if(!alg) return false;
+    const Registry & cfg = alg->GetConfig();
+    if(cfg.GetString("XSecRoute") != "DirectAS" ||
+       cfg.GetString("BreitWignerMode") != "MAIDW2" ||
+       cfg.GetString("MAIDRunningWidthMode") != "MAID2007" ||
+       cfg.GetString("MAIDTotalWidthMode") != "FullMAID" ||
+       cfg.GetBool("ApplyPiNBranchingToMAIDBW") ||
+       !cfg.GetBool("UseMAID2PiWidth") || !cfg.GetBool("UseMAIDEtaNWidth") ||
+       !cfg.GetBool("UseDRJoinScheme") ||
+       !close(cfg.GetDouble("Wcut"), 1.7, 1.0e-12, "RES/DIS cut") ||
+       !close(cfg.GetDouble("TwoPiBR@S11(1535)"), 0.20, 1.0e-12, "S11 2pi") ||
+       !close(cfg.GetDouble("EtaBR@S11(1535)"), 0.40, 1.0e-12, "S11 eta")) {
+      std::cerr << "Unexpected MAID production settings in " << name << std::endl;
+      return false;
+    }
+    for(const std::string key : {"HelicityAmplEMpAlg", "HelicityAmplEMnAlg"}) {
+      if(cfg.GetAlg(key).config != "MAID2008-P33WidthScaled") {
+        std::cerr << "Unexpected " << key << " in " << name << std::endl;
+        return false;
+      }
+    }
+  }
+  return true;
+}
+
 bool check_maid2008_luis_comparison_config()
 {
   const Algorithm * helicity = AlgFactory::Instance()->GetAlgorithm(
@@ -345,14 +375,18 @@ bool check_factory_amplitudes()
         ok = check_maid2008_proton_q2(*model) && ok;
       }
     }
-    const auto * xsec = AlgFactory::Instance()->GetAlgorithm(
-      "genie::MAIDRESPXSec", "DirectAS-MAID2008LuisComparison");
-    const auto * actual = dynamic_cast<const MAIDHelicityAmplModelEMp *>(
-      xsec->SubAlg(neutron ? "HelicityAmplEMnAlg" : "HelicityAmplEMpAlg"));
-    if(!actual) return false;
-    if(!neutron) {
-      ok = check_maid2008_proton_q2(*actual) && ok;
-      ok = check_p33_only_width_scale(*actual) && ok;
+    for(const std::string config : {"DirectAS-MAID2008Full",
+                                    "DirectAS-MAID2008LuisComparison"}) {
+      const auto * xsec = AlgFactory::Instance()->GetAlgorithm(
+        "genie::MAIDRESPXSec", config);
+      if(!xsec) return false;
+      const auto * actual = dynamic_cast<const MAIDHelicityAmplModelEMp *>(
+        xsec->SubAlg(neutron ? "HelicityAmplEMnAlg" : "HelicityAmplEMpAlg"));
+      if(!actual) return false;
+      if(!neutron) {
+        ok = check_maid2008_proton_q2(*actual) && ok;
+        ok = check_p33_only_width_scale(*actual) && ok;
+      }
     }
   }
 
@@ -420,6 +454,7 @@ int main(int /*argc*/, char ** /*argv*/)
   ok = check_p33_only_width_scale(p33_scaled_model) && ok;
   ok = check_missing_q2_fit(proton_model) && ok;
   ok = check_maid_integrator_conventions() && ok;
+  ok = check_maid_production_config() && ok;
   ok = check_maid2008_luis_comparison_config() && ok;
   ok = check_factory_amplitudes() && ok;
 

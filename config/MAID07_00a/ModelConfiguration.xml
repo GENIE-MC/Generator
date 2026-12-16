@@ -8,7 +8,7 @@
   <param type="bool" name="HadronTransp-Enable">          true                    </param>
   <param type="alg"  name="HadronTransp-Model">           genie::HAIntranuke2018/Default </param>
 
-  <param type="alg" name="XSecModel@genie::EventGenerator/RES-EM"> genie::MAIDRESPXSec/Default </param>
+  <param type="alg" name="XSecModel@genie::EventGenerator/RES-EM"> genie::MAIDRESPXSec/DirectAS-MAID2008Full </param>
 
  </param_set>
 

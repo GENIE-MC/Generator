@@ -575,26 +575,26 @@ void MAIDRESPXSec::LoadConfig(void)
   this->GetParamDef(
     "MAIDRunningWidthMode",
     fMAIDRunningWidthMode,
-    string("RSOriginal"));
+    string("MAID2007"));
   this->GetParamDef(
     "MAIDTotalWidthMode",
     fMAIDTotalWidthMode,
-    string("PionOnly"));
+    string("FullMAID"));
   this->GetParamDef("UseDRJoinScheme", fUseDRJoinScheme, true);
   this->GetParamDef("Wcut", fWcut, 1.7);
   this->GetParamDef(
     "ApplyPiNBranchingToMAIDBW",
     fApplyPiNBranchingToMAIDBW,
     false);
-  this->GetParamDef("UseMAID2PiWidth", fUseMAID2PiWidth, false);
-  this->GetParamDef("UseMAIDEtaNWidth", fUseMAIDEtaNWidth, false);
+  this->GetParamDef("UseMAID2PiWidth", fUseMAID2PiWidth, true);
+  this->GetParamDef("UseMAIDEtaNWidth", fUseMAIDEtaNWidth, true);
   this->GetParamDef("EtaNApplyDamping", fEtaNApplyDamping, false);
   this->GetParamDef("EtaNApplyMRoverW", fEtaNApplyMRoverW, true);
   this->GetParamDef("DeltaMass", fDeltaMass, 1.232);
   this->GetParamDef("DeltaWidth", fDeltaWidth, 0.13);
   this->GetParamDef("DeltaXr", fDeltaXr, 0.57);
   this->GetParamDef("PionMass", fPionMass, kPionMass);
-  this->GetParamDef("EtaNMass", fEtaNMass, 0.547862);
+  this->GetParamDef("EtaNMass", fEtaNMass, 0.547);
   this->LoadMAID2007ResParams();
   this->GetParamDef(
     "UseRSFallbackForMissingResonances",
