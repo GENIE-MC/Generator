@@ -13,28 +13,16 @@ Name                Type    Opt   Comment                                       
 Hadronizer          alg     No
 PreTransportDecayer alg     No
 FilterPreFragm      bool    No
-FormationZoneModel  alg     No    Formation zone model (StandardFZModel or LundStringFZModel)
 NUCL-R0             double  No                                                              CommonParam[NUCL]
 NUCL-NR             double  No                                                              CommonParam[NUCL]
 -->
 
   <param_set name="Default">
-     <param type="string"  name="CommonParam"> NUCL </param>
+     <param type="string"  name="CommonParam"> NUCL,FormationZone </param>
 
      <param type="alg"  name="Hadronizer">          genie::AGKY2019/Default                 </param>
      <param type="alg"  name="PreTransportDecayer"> genie::UnstableParticleDecayer/BeforeHadronTransport  </param>
      <param type="bool" name="FilterPreFragm">      false                                                 </param>
-
-     <!--
-          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-          Formation zone model. Available options:
-            genie::StandardFZModel/Default      GENIE standard model (fixed formation zone)
-            genie::StandardFZModel/Exp          GENIE standard model, sampled from an exponential
-            genie::LundStringFZModel/Default    Lund string model (fixed formation zone)
-            genie::LundStringFZModel/Exp        Lund string model, sampled from an exponential
-            genie::StandardFZModel/NoFZ         no formation zone
-     -->
-     <param type="alg"  name="FormationZoneModel">  genie::StandardFZModel/Default         </param>
 
   </param_set>
 
@@ -42,7 +30,6 @@ NUCL-NR             double  No                                                  
      <param type="alg"  name="Hadronizer">          genie::AGCharmPythia8Hadro2023/Default                     </param>
      <param type="alg"  name="PreTransportDecayer"> genie::UnstableParticleDecayer/BeforeHadronTransport  </param>
      <param type="bool" name="FilterPreFragm">      false                                                 </param>
-
   </param_set>
 
 </alg_conf>

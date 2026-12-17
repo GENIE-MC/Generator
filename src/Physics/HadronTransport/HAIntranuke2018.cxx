@@ -1529,10 +1529,7 @@ double HAIntranuke2018::PiBounce(void) const
                 fNuclmodel = dynamic_cast<const NuclearModelI *>( this -> SubAlg("NuclearModel") ) ;
 
                 // formation zone model, gives the hN xsec scale of pre-hadrons
-                AlgFactory * algf = AlgFactory::Instance();
-                const Algorithm * dis_hadsyst = algf->GetAlgorithm("genie::DISHadronicSystemGenerator", "Default");
-                RgAlg fz_alg = dis_hadsyst->GetConfig().GetAlg("FormationZoneModel");
-                fFormationZoneModel = dynamic_cast<const FormationZoneI *>( algf->GetAlgorithm(fz_alg.name, fz_alg.config) );
+                fFormationZoneModel = dynamic_cast<const FormationZoneI *>( this -> SubAlg("FormationZoneModel") ) ;
                 assert(fFormationZoneModel);
 
                 // other intranuke config params

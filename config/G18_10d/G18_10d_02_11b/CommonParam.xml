@@ -79,6 +79,20 @@ University of Liverpool
 
   </param_set>
 
+  <param_set name="FormationZone">
+    <!--
+         Formation zone model, shared by the DIS hadronic system generator (which
+         samples the formation zone) and Intranuke (which scales the hN xsec of
+         pre-hadrons).
+           genie::StandardFZModel/Default      GENIE standard model (fixed formation zone)
+           genie::StandardFZModel/Exp          GENIE standard model, sampled from an exponential
+           genie::LundStringFZModel/Default    Lund string model (fixed formation zone)
+           genie::LundStringFZModel/Exp        Lund string model, sampled from an exponential
+           genie::StandardFZModel/NoFZ         no formation zone
+    -->
+    <param type="alg" name="FormationZoneModel"> genie::StandardFZModel/Default </param>
+  </param_set>
+
   <param_set name="Masses">
     <param type="double" name="Charm-Mass"> 1.430  </param> <!-- GeV -->
   </param_set>
