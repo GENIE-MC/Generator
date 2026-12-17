@@ -33,8 +33,7 @@ Algorithm(name, config)
 
 }
 //____________________________________________________________________________
-double FormationZoneI::FormationZone(
-    const GHepRecord * event, const GHepParticle * hadron) const
+double FormationZoneI::FormationZone( const GHepRecord * event, const GHepParticle * hadron) const
 {
   double fz = this->MeanFormationZone(event, hadron);
 
@@ -58,6 +57,13 @@ double FormationZoneI::FormationZone(
   return fz;
 }
 //____________________________________________________________________________
+double FormationZoneI::PreHadronXSecScale (const GHepRecord * event, const GHepParticle * hadron) const {
+  double fz = hadron->FormationZone() ;
+  double scale = 1.;
+  if( (hadron->X4()->Vect() - event->Probe()->X4()->Vect()).Mag() < fz ) scale = fPreHadhNScale ; 
+  return scale;
+}
+//____________________________________________________________________________
 void FormationZoneI::Configure(const Registry & config)
 {
   Algorithm::Configure(config);
@@ -73,5 +79,6 @@ void FormationZoneI::Configure(string config)
 void FormationZoneI::LoadConfig(void)
 {
   GetParamDef( "SampleExponential", fSampleExponential, false ) ;
+  GetParamDef( "PreHadhNScale", fPreHadhNScale, 0. ) ;
 }
 //____________________________________________________________________________

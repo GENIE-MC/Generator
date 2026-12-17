@@ -34,12 +34,15 @@ class FormationZoneI : public Algorithm {
 
 public:
   virtual ~FormationZoneI() {};
-
+  
   // Formation zone (in fm) for hadron `hadron` of event `event`
   double FormationZone (const GHepRecord * event, const GHepParticle * hadron) const;
 
   // Mean formation zone (in fm), to be implemented by each model
   virtual double MeanFormationZone (const GHepRecord * event, const GHepParticle * hadron) const = 0;
+
+  // Pre-Hadron scaling factor
+  virtual double PreHadronXSecScale (const GHepRecord * event, const GHepParticle * hadron) const ;
 
   void Configure (const Registry & config);
   void Configure (string config);
@@ -53,6 +56,7 @@ protected:
   virtual void LoadConfig (void);
 
   bool fSampleExponential;  ///< sample the formation zone from an exponential with the model mean?
+  double fPreHadhNScale;    ///< pre-hadron hN xsec scale
 };
 
 }         // genie namespace
