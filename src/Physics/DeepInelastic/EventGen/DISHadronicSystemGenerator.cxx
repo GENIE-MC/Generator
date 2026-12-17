@@ -118,11 +118,7 @@ void DISHadronicSystemGenerator::SimulateFormationZone(GHepRecord * evrec) const
     double fz = fFormationZoneModel->FormationZone(evrec, p);
     p->SetFormationZone( fz );
 
-    // Instead of stepping, we set the hN scaling :
-    double hNScale = fFormationZoneModel->PreHadronXSecScale(evrec,p);
-    p->SetPreHadhNScale(hNScale);
-    
-    /* Not needed now, 
+    /* Not needed now,
     //-- Apply the formation zone step
 
     double step = fz;
