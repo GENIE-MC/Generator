@@ -75,7 +75,6 @@ fLastDaughter(daughter2)
   fIsBound        = false;
   fRemovalEnergy  = 0.;
   fFormationZone  = 0.;
-  fPreHadhNScale  = 1.;
 }
 //___________________________________________________________________________
 // TParticle-like constructor
@@ -101,7 +100,6 @@ fLastDaughter(daughter2)
   fIsBound        = false;
   fRemovalEnergy  = 0.;
   fFormationZone  = 0.; 
-  fPreHadhNScale  = 1.;
 }
 //___________________________________________________________________________
 // Copy constructor
@@ -127,7 +125,6 @@ fPolzTheta(-999.),
 fPolzPhi(-999.),
 fRemovalEnergy(0),
 fFormationZone(0),
-fPreHadhNScale(1),
 fIsBound(false)
 {
 
@@ -405,7 +402,6 @@ void GHepParticle::Init(void)
   fIsBound       = false;
   fRemovalEnergy = 0.;
   fFormationZone = 0.;
-  fPreHadhNScale = 1.;
   fP4            = new TLorentzVector(0,0,0,0);
   fX4            = new TLorentzVector(0,0,0,0);
 }
@@ -539,7 +535,6 @@ void GHepParticle::Copy(const GHepParticle & particle)
   this->fIsBound       = particle.fIsBound;
   this->fRemovalEnergy = particle.fRemovalEnergy;
   this->fFormationZone = particle.fFormationZone;
-  this->fPreHadhNScale = particle.fPreHadhNScale;
 }
 //___________________________________________________________________________
 void GHepParticle::AssertIsKnownParticle(void) const
