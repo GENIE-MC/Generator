@@ -60,7 +60,9 @@ double FormationZoneI::FormationZone( const GHepRecord * event, const GHepPartic
 double FormationZoneI::PreHadronXSecScale (const GHepRecord * event, const GHepParticle * hadron) const {
   double fz = hadron->FormationZone() ;
   double scale = 1.;
-  if( (hadron->X4()->Vect() - event->Probe()->X4()->Vect()).Mag() < fz ) scale = fPreHadhNScale ; 
+  double dist = (hadron->X4()->Vect() - event->Probe()->X4()->Vect()).Mag();
+  if( dist < fz ) scale = fPreHadhNScale ;
+  LOG("PreHadron", pINFO) << "[check] " << hadron->Name() << " dist=" << dist << " fz=" << fz << " -> scale=" << scale;
   return scale;
 }
 //____________________________________________________________________________

@@ -15,6 +15,7 @@ NUCL-R0             double  Yes   effective nucleus size Ro in fm               
 NUCL-NR             double  Yes   param multiplying the nuclear radius determining how        CommonParam[NUCL]
                                   far beyond the nuclear boundary particles are tracked
 NuclearModel        Algo    No    Nuclear Model                                               .....
+FormationZoneModel  Algo    No    Formation zone model, gives the pre-hadron hN xsec scale     .....
 mode                string  Yes   intranuke mode                                              GPL INUKE-Mode
 NumRmvE             double  Yes   binding energy to subtract from cascade nucleons (GeV)      GPL INUKE-NucRemovalE
 HadStep             double  Yes   step size in fm                                             GPL INUKE-HadStep
@@ -29,6 +30,7 @@ DelRNucleon         double  Yes   mult. factor for nucleon de-Broglie wavelength
     <param type="string" name="CommonParam"> NUCL </param>
 
     <param type="alg"    name="NuclearModel">      genie::NuclearModelMap/Default  </param>
+    
     <!-- For the sake of coherence in the code, the nuclear model is set to NuclearModelMap.
 	 Anyway, the GENIE collaboration would like to remind the users that the Intranuke models
 	 were tuned using genie::FGMBodekRitchie/Default.
@@ -52,7 +54,7 @@ DelRNucleon         double  Yes   mult. factor for nucleon de-Broglie wavelength
     <param type="bool"   name="INUKE-DoCompoundNucleus"> true  </param>
     <param type="bool"   name="INUKE-XsecNNCorr">        true  </param>
 
- 
+
 
     <param type="double" name="HAINUKE-DelRPion">        0.0   </param>
     <param type="double" name="HAINUKE-DelRNucleon">     0.0   </param>
@@ -74,7 +76,7 @@ DelRNucleon         double  Yes   mult. factor for nucleon de-Broglie wavelength
     <param type="double" name="FSI-Nucleon-FracAbsScale">     1.000 </param>
     <param type="double" name="FSI-Nucleon-FracPiProdScale">  1.000 </param>
     -->
-    
+
   </param_set>
 
 </alg_conf>

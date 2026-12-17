@@ -21,6 +21,7 @@ SampleExponential    bool    Yes        sample fz from an exponential with the a
      <param type="double" name="FZONE-ct0nucleon">    2.300   </param>
      <param type="double" name="FZONE-KPt2">          0.0     </param>
      <param type="bool"   name="SampleExponential">   false   </param>
+     <param type="double" name="PreHadhNScale">          0.5  </param>
   </param_set>
 
   <param_set name="Exp">

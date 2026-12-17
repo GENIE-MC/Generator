@@ -15,6 +15,7 @@ NUCL-R0             double  Yes   effective nucleus size Ro in fm               
 NUCL-NR             double  Yes   param multiplying the nuclear radius determining how        CommonParam[NUCL]
                                   far beyond the nuclear boundary particles are tracked
 NuclearModel        Algo    No    Nuclear Model                                               .....
+FormationZoneModel  Algo    No    Formation zone model, gives the pre-hadron hN xsec scale     .....
 mode                string  Yes   intranuke mode                                              GPL INUKE-Mode
 NumRmvE             double  Yes   binding energy to subtract from cascade nucleons (GeV)      GPL INUKE-NucRemovalE
 HadStep             double  Yes   step size in fm                                             GPL INUKE-HadStep
@@ -28,15 +29,16 @@ XsecNNCorr          bool    Yes   nuclear medium correction for NN cross section
 
 
 -->
-  <param_set name="Default"> 
+  <param_set name="Default">
 
     <param type="string" name="CommonParam"> NUCL </param>
 
     <param type="alg"    name="NuclearModel">      genie::NuclearModelMap/Default  </param>
+    
     <!-- For the sake of coherence in the code, the nuclear model is set to NuclearModelMap.
 	 Anyway, the GENIE collaboration would like to remind the users that the Intranuke models
 	 were tuned using genie::FGMBodekRitchie/Default.
-	 If a systematic validation is desired we recommend to switch this to 
+	 If a systematic validation is desired we recommend to switch this to
 	  <param type="alg"    name="NuclearModel"> genie::FGMBodekRitchie/Default </param>
 
    NucRemovalE is the binding E to subtract from cascade nucleons (in GeV)
@@ -52,7 +54,7 @@ XsecNNCorr          bool    Yes   nuclear medium correction for NN cross section
     <param type="double" name="INUKE-NucAbsFac">         1.0   </param>
     <param type="double" name="INUKE-NucQEFac">          1.0   </param>
     <param type="double" name="INUKE-NucCEXFac">         1.0   </param>
-    <param type="double" name="INUKE-Energy_Pre_Eq">     0.075 </param> 
+    <param type="double" name="INUKE-Energy_Pre_Eq">     0.075 </param>
     <param type="double" name="INUKE-FermiFac">          1.0   </param>
     <param type="double" name="INUKE-FermiMomentum">     0.250 </param>
 
@@ -64,18 +66,17 @@ XsecNNCorr          bool    Yes   nuclear medium correction for NN cross section
 
   </param_set>
 <!--
-  <param_set name="Default"> 
+  <param_set name="Default">
     <param type="bool" name="HNINUKE-UseOset"> false  </param>
     <param type="bool" name="HNINUKE-AltOset"> false </param>
     <param type="bool" name="INUKE-XsecNNCorr"> false </param>
   </param_set>
 -->
 <!--
-  <param_set name="OsetOff"> 
+  <param_set name="OsetOff">
     <param type="bool" name="HNINUKE-UseOset"> false </param>
     <param type="bool" name="HNINUKE-AltOset"> false </param>
   </param_set>
 -->
 
 </alg_conf>
-

@@ -118,6 +118,9 @@ void DISHadronicSystemGenerator::SimulateFormationZone(GHepRecord * evrec) const
     double fz = fFormationZoneModel->FormationZone(evrec, p);
     p->SetFormationZone( fz );
 
+    LOG("PreHadron", pNOTICE) << "[FZ set] " << p->Name() << " idx=" << icurr
+      << " fz=" << fz << " fm";
+
     /* Not needed now,
     //-- Apply the formation zone step
 

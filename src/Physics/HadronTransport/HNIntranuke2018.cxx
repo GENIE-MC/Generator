@@ -48,6 +48,7 @@
 */
 //____________________________________________________________________________
 
+#include <cassert>
 #include <cstdlib>
 #include <sstream>
 
@@ -65,6 +66,7 @@
 #include "Framework/GHEP/GHepParticle.h"
 #include "Physics/HadronTransport/Intranuke2018.h"
 #include "Physics/HadronTransport/HNIntranuke2018.h"
+#include "Physics/DeepInelastic/EventGen/FormationZoneI.h"
 #include "Physics/HadronTransport/INukeException.h"
 #include "Physics/HadronTransport/INukeHadroData2018.h"
 #include "Physics/HadronTransport/INukeUtils2018.h"
@@ -959,6 +961,10 @@ void HNIntranuke2018::LoadConfig(void)
   // fermi momentum setup
   // this is specifically set in Intranuke2018::Configure(string)
   fNuclmodel = dynamic_cast<const NuclearModelI *>( this -> SubAlg("NuclearModel") ) ;
+
+  // formation zone model, gives the hN xsec scale of pre-hadrons
+  fFormationZoneModel = dynamic_cast<const FormationZoneI *>( this -> SubAlg("FormationZoneModel") ) ;
+  assert(fFormationZoneModel);
 
   // other intranuke config params
   GetParam( "NUCL-R0",             fR0 );              // fm

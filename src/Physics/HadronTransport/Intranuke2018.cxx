@@ -1,57 +1,57 @@
 //____________________________________________________________________________
 /*
- Copyright (c) 2003-2025, The GENIE Collaboration
- For the full text of the license visit http://copyright.genie-mc.org
+Copyright (c) 2003-2025, The GENIE Collaboration
+For the full text of the license visit http://copyright.genie-mc.org
 
 
- Author: Steve Dytman <dytman+@pitt.edu>, Pittsburgh Univ.
-         Aaron Meyer <asm58@pitt.edu>, Pittsburgh Univ.
-	 Alex Bell, Pittsburgh Univ.
-         Hugh Gallagher <gallag@minos.phy.tufts.edu>, Tufts Univ.
-         Costas Andreopoulos <c.andreopoulos \at cern.ch>, Rutherford Lab.
-         September 20, 2005
+Author: Steve Dytman <dytman+@pitt.edu>, Pittsburgh Univ.
+Aaron Meyer <asm58@pitt.edu>, Pittsburgh Univ.
+Alex Bell, Pittsburgh Univ.
+Hugh Gallagher <gallag@minos.phy.tufts.edu>, Tufts Univ.
+Costas Andreopoulos <c.andreopoulos \at cern.ch>, Rutherford Lab.
+September 20, 2005
 
- For the class documentation see the corresponding header file.
+For the class documentation see the corresponding header file.
 
- Important revisions after version 2.0.0 :
- @ Nov 30, 2007 - SD
-   Changed the hadron tracking algorithm to take into account the radial
-   nuclear density dependence. Using the somewhat empirical approach of
-   increasing the nuclear radius by a const (tunable) number times the tracked
-   particle's de Broglie wavelength as this helps getting the hadron+nucleus
-   cross sections right.
- @ Mar 08, 2008 - CA
-   Fixed code retrieving the remnant nucleus which stopped working as soon as
-   simulation of nuclear de-excitation started pushing photons in the target
-   nucleus daughter list.
- @ Jun 20, 2008 - CA
-   Fix a mem leak: The (clone of the) GHepParticle being re-scattered was not
-   deleted after it was added at the GHEP event record.
- @ Jan 28, 2009 - CA
-   The nuclear remnant is now marked as a kIStFinalStateNuclearRemnant, not
-   as a kIStStableFinalState.
- @ Sep 15, 2009 - CA
-   IsFake() and IsNucleus() are no longer available in GHepParticle.
-   Use pdg::IsPseudoParticle() and pdg::IsIon().
- @ Sep 15, 2009 - CA
-   Store the rescattering code (hadron fate) in the GHEP record so as to
-   facilitate event reweighting.
- @ Jul 15, 2010 - AM
-   Split Intranuke class into two separate classes, one for each interaction mode.
-   Intranuke.cxx now only contains methods common to both classes and associated
-   with the stepping of the hadrons through the nucleus and with configuration.
- @ Nov 20, 2011 - CA
-   Tweaked the way TransportHadrons() looks-up the nuclear environment so that
-   it works for the nucleon decay mode as well.
- @ Dec 08, 2011 - CA
-   Some minor structural changes. The new GEvGenMode_t is determined at the
-   start of the event processing and is used throughout. fInTestMode flag and
-   special INTRANUKE configs not needed. ProcessEventRecord() was added by
-   factoring out code from HNIntranuke and HAIntranuke. Some comments added.
- @ Dec 23, 2014 - TG, SD
-   New 2014 class for latest Intranuke model
- @ Apr 26, 2018 - SD
-   Change year 2015 to 2018
+Important revisions after version 2.0.0 :
+@ Nov 30, 2007 - SD
+Changed the hadron tracking algorithm to take into account the radial
+nuclear density dependence. Using the somewhat empirical approach of
+increasing the nuclear radius by a const (tunable) number times the tracked
+particle's de Broglie wavelength as this helps getting the hadron+nucleus
+cross sections right.
+@ Mar 08, 2008 - CA
+Fixed code retrieving the remnant nucleus which stopped working as soon as
+simulation of nuclear de-excitation started pushing photons in the target
+nucleus daughter list.
+@ Jun 20, 2008 - CA
+Fix a mem leak: The (clone of the) GHepParticle being re-scattered was not
+deleted after it was added at the GHEP event record.
+@ Jan 28, 2009 - CA
+The nuclear remnant is now marked as a kIStFinalStateNuclearRemnant, not
+as a kIStStableFinalState.
+@ Sep 15, 2009 - CA
+IsFake() and IsNucleus() are no longer available in GHepParticle.
+Use pdg::IsPseudoParticle() and pdg::IsIon().
+@ Sep 15, 2009 - CA
+Store the rescattering code (hadron fate) in the GHEP record so as to
+facilitate event reweighting.
+@ Jul 15, 2010 - AM
+Split Intranuke class into two separate classes, one for each interaction mode.
+Intranuke.cxx now only contains methods common to both classes and associated
+with the stepping of the hadrons through the nucleus and with configuration.
+@ Nov 20, 2011 - CA
+Tweaked the way TransportHadrons() looks-up the nuclear environment so that
+it works for the nucleon decay mode as well.
+@ Dec 08, 2011 - CA
+Some minor structural changes. The new GEvGenMode_t is determined at the
+start of the event processing and is used throughout. fInTestMode flag and
+special INTRANUKE configs not needed. ProcessEventRecord() was added by
+factoring out code from HNIntranuke and HAIntranuke. Some comments added.
+@ Dec 23, 2014 - TG, SD
+New 2014 class for latest Intranuke model
+@ Apr 26, 2018 - SD
+Change year 2015 to 2018
 
 */
 //____________________________________________________________________________
@@ -84,6 +84,7 @@
 #include "Framework/ParticleData/PDGUtils.h"
 #include "Framework/Utils/PrintUtils.h"
 #include "Physics/NuclearState/NuclearUtils.h"
+#include "Physics/DeepInelastic/EventGen/FormationZoneI.h"
 
 using std::ostringstream;
 
@@ -116,8 +117,7 @@ Intranuke2018::~Intranuke2018()
 
 }
 //___________________________________________________________________________
-void Intranuke2018::ProcessEventRecord(GHepRecord * evrec) const
-{
+void Intranuke2018::ProcessEventRecord(GHepRecord * evrec) const {
   // Do not continue if there is no nuclear target
   GHepParticle * nucltgt = evrec->TargetNucleus();
   if (!nucltgt) {
@@ -140,9 +140,7 @@ void Intranuke2018::ProcessEventRecord(GHepRecord * evrec) const
   // This method only takes effect in hadron/photon-nucleus interactions.
   // In this special mode, an interaction vertex is set at the periphery
   // of the target nucleus.
-  if(fGMode == kGMdHadronNucleus ||
-     fGMode == kGMdPhotonNucleus)
-  {
+  if(fGMode == kGMdHadronNucleus || fGMode == kGMdPhotonNucleus) {
     this->GenerateVertex(evrec);
   }
 
@@ -155,8 +153,8 @@ void Intranuke2018::ProcessEventRecord(GHepRecord * evrec) const
 //___________________________________________________________________________
 void Intranuke2018::GenerateVertex(GHepRecord * evrec) const
 {
-// Sets a vertex in the nucleus periphery
-// Called onlt in hadron/photon-nucleus interactions.
+  // Sets a vertex in the nucleus periphery
+  // Called onlt in hadron/photon-nucleus interactions.
 
   GHepParticle * nucltgt = evrec->TargetNucleus();
   assert(nucltgt);
@@ -171,10 +169,10 @@ void Intranuke2018::GenerateVertex(GHepRecord * evrec) const
   double R2  = TMath::Power(fTrackingRadius,2.);
   double rp2 = TMath::Power(x,2.) + TMath::Power(y,2.);
   while(rp2 > R2-epsilon) {
-      x = (fTrackingRadius-epsilon) * rnd->RndFsi().Rndm();
-      y = -fTrackingRadius + 2*fTrackingRadius * rnd->RndFsi().Rndm();
-      y -= ((y>0) ? epsilon : -epsilon);
-      rp2 = TMath::Power(x,2.) + TMath::Power(y,2.);
+    x = (fTrackingRadius-epsilon) * rnd->RndFsi().Rndm();
+    y = -fTrackingRadius + 2*fTrackingRadius * rnd->RndFsi().Rndm();
+    y -= ((y>0) ? epsilon : -epsilon);
+    rp2 = TMath::Power(x,2.) + TMath::Power(y,2.);
   }
   vtx.SetXYZ(x,y, -1.*TMath::Sqrt(TMath::Max(0.,R2-rp2)) + epsilon);
 
@@ -185,8 +183,8 @@ void Intranuke2018::GenerateVertex(GHepRecord * evrec) const
   vtx.RotateUz(direction);
 
   LOG("Intranuke2018", pNOTICE)
-     << "Generated vtx @ R = " << vtx.Mag() << " fm / "
-     << print::Vec3AsString(&vtx);
+  << "Generated vtx @ R = " << vtx.Mag() << " fm / "
+  << print::Vec3AsString(&vtx);
 
   TObjArrayIter piter(evrec);
   GHepParticle * p = 0;
@@ -211,55 +209,54 @@ void Intranuke2018::SetTrackingRadius(const GHepParticle * p) const
   fTrackingRadius *= fNR;
 
   LOG("Intranuke2018", pNOTICE)
-      << "Setting tracking radius to R = " << fTrackingRadius;
+  << "Setting tracking radius to R = " << fTrackingRadius;
 }
 //___________________________________________________________________________
 bool Intranuke2018::NeedsRescattering(const GHepParticle * p) const
 {
-// checks whether the particle should be rescattered
+  // checks whether the particle should be rescattered
 
   assert(p);
 
-  if(fGMode == kGMdHadronNucleus ||
-     fGMode == kGMdPhotonNucleus) {
+  if(fGMode == kGMdHadronNucleus || fGMode == kGMdPhotonNucleus) {
     // hadron/photon-nucleus scattering propagate the incoming particle
     return (
       (p->Status() == kIStInitialState || p->Status() == kIStHadronInTheNucleus)
-       && !pdg::IsIon(p->Pdg()));
+      && !pdg::IsIon(p->Pdg()));
+    }
+    else {
+      // attempt to rescatter anything marked as 'hadron in the nucleus'
+      return (p->Status() == kIStHadronInTheNucleus);
+    }
   }
-  else {
-   // attempt to rescatter anything marked as 'hadron in the nucleus'
-   return (p->Status() == kIStHadronInTheNucleus);
-  }
-}
-//___________________________________________________________________________
-bool Intranuke2018::CanRescatter(const GHepParticle * p) const
-{
-// checks whether a particle that needs to be rescattered, can in fact be
-// rescattered by this cascade MC
+  //___________________________________________________________________________
+  bool Intranuke2018::CanRescatter(const GHepParticle * p) const
+  {
+    // checks whether a particle that needs to be rescattered, can in fact be
+    // rescattered by this cascade MC
 
-  assert(p);
-  return  ( p->Pdg() == kPdgPiP     ||
-            p->Pdg() == kPdgPiM     ||
-            p->Pdg() == kPdgPi0     ||
-            p->Pdg() == kPdgProton  ||
-            p->Pdg() == kPdgNeutron ||
-	    //	    p->Pdg() == kPdgGamma   ||
-	    p->Pdg() == kPdgKP      //||
-	    //	    p->Pdg() == kPdgKM
-          );
+    assert(p);
+    return  ( p->Pdg() == kPdgPiP     ||
+    p->Pdg() == kPdgPiM     ||
+    p->Pdg() == kPdgPi0     ||
+    p->Pdg() == kPdgProton  ||
+    p->Pdg() == kPdgNeutron ||
+    //	    p->Pdg() == kPdgGamma   ||
+    p->Pdg() == kPdgKP      //||
+    //	    p->Pdg() == kPdgKM
+  );
 }
 //___________________________________________________________________________
 bool Intranuke2018::IsInNucleus(const GHepParticle * p) const
 {
-// check whether the input particle is still within the nucleus
-//
+  // check whether the input particle is still within the nucleus
+  //
   return (p->X4()->Vect().Mag() < fTrackingRadius + fHadStep);
 }
 //___________________________________________________________________________
 void Intranuke2018::TransportHadrons(GHepRecord * evrec) const
 {
-// transport all hadrons outside the nucleus
+  // transport all hadrons outside the nucleus
 
   int inucl = -1;
   fRemnA = -1;
@@ -269,175 +266,184 @@ void Intranuke2018::TransportHadrons(GHepRecord * evrec) const
   //  and keep track of the remnant nucleus A,Z
 
   if(fGMode == kGMdHadronNucleus ||
-     fGMode == kGMdPhotonNucleus)
-  {
-     inucl = evrec->TargetNucleusPosition();
-  }
-  else if(fGMode == kGMdLeptonNucleus ||
-	  fGMode == kGMdDarkMatterNucleus ||
-	  fGMode == kGMdNucleonDecay) {
-    inucl = evrec->RemnantNucleusPosition();
-  }
+    fGMode == kGMdPhotonNucleus)
+    {
+      inucl = evrec->TargetNucleusPosition();
+    }
+    else if(fGMode == kGMdLeptonNucleus ||
+      fGMode == kGMdDarkMatterNucleus ||
+      fGMode == kGMdNucleonDecay) {
+        inucl = evrec->RemnantNucleusPosition();
+      }
 
-  LOG("Intranuke2018", pNOTICE)
-     << "Propagating hadrons within nucleus found in position = " << inucl;
-  GHepParticle * nucl = evrec->Particle(inucl);
-  if(!nucl) {
-    LOG("Intranuke2018", pERROR)
-       << "No nucleus found in position = " << inucl;
-    LOG("Intranuke2018", pERROR)
-       << *evrec;
-    return;
-  }
+      LOG("Intranuke2018", pNOTICE)
+      << "Propagating hadrons within nucleus found in position = " << inucl;
+      GHepParticle * nucl = evrec->Particle(inucl);
+      if(!nucl) {
+        LOG("Intranuke2018", pERROR)
+        << "No nucleus found in position = " << inucl;
+        LOG("Intranuke2018", pERROR)
+        << *evrec;
+        return;
+      }
 
-  fRemnA = nucl->A();
-  fRemnZ = nucl->Z();
+      fRemnA = nucl->A();
+      fRemnZ = nucl->Z();
 
-  LOG("Intranuke2018", pNOTICE)
+      LOG("Intranuke2018", pNOTICE)
       << "Nucleus (A,Z) = (" << fRemnA << ", " << fRemnZ << ")";
 
-  const TLorentzVector & p4nucl = *(nucl->P4());
-  fRemnP4 = p4nucl;
+      const TLorentzVector & p4nucl = *(nucl->P4());
+      fRemnP4 = p4nucl;
 
-  // Loop over GHEP and run intranuclear rescattering on handled particles
-  TObjArrayIter piter(evrec);
-  GHepParticle * p = 0;
-  int icurr = -1;
+      // Loop over GHEP and run intranuclear rescattering on handled particles
+      TObjArrayIter piter(evrec);
+      GHepParticle * p = 0;
+      int icurr = -1;
 
-  while( (p = (GHepParticle *) piter.Next()) )
-  {
-    icurr++;
+      while( (p = (GHepParticle *) piter.Next()) )
+      {
+        icurr++;
 
-    // Check whether the particle needs rescattering, otherwise skip it
-    if( ! this->NeedsRescattering(p) ) continue;
+        // Check whether the particle needs rescattering, otherwise skip it
+        if( ! this->NeedsRescattering(p) ) continue;
 
-    LOG("Intranuke2018", pNOTICE)
-      << " >> Stepping a " << p->Name()
-                        << " with kinetic E = " << p->KinE() << " GeV";
+        LOG("Intranuke2018", pNOTICE)
+        << " >> Stepping a " << p->Name()
+        << " with kinetic E = " << p->KinE() << " GeV";
 
-    // Rescatter a clone, not the original particle
-    GHepParticle * sp = new GHepParticle(*p);
+        // Rescatter a clone, not the original particle
+        GHepParticle * sp = new GHepParticle(*p);
 
-    // Set clone's mom to be the hadron that was cloned
-    sp->SetFirstMother(icurr);
+        // Set clone's mom to be the hadron that was cloned
+        sp->SetFirstMother(icurr);
 
-    // Check whether the particle can be rescattered
-    if(!this->CanRescatter(sp)) {
+        // Check whether the particle can be rescattered
+        if(!this->CanRescatter(sp)) {
 
-       // if I can't rescatter it, I will just take it out of the nucleus
-       LOG("Intranuke2018", pNOTICE)
-              << "... Current version can't rescatter a " << sp->Name();
-       sp->SetFirstMother(icurr);
-       sp->SetStatus(kIStStableFinalState);
-       evrec->AddParticle(*sp);
-       delete sp;
-       continue; // <-- skip to next GHEP entry
-    }
+          // if I can't rescatter it, I will just take it out of the nucleus
+          LOG("Intranuke2018", pNOTICE)
+          << "... Current version can't rescatter a " << sp->Name();
+          sp->SetFirstMother(icurr);
+          sp->SetStatus(kIStStableFinalState);
+          evrec->AddParticle(*sp);
+          delete sp;
+          continue; // <-- skip to next GHEP entry
+        }
 
-    // Start stepping particle out of the nucleus
-    bool has_interacted = false;
-    while ( this-> IsInNucleus(sp) )
-    {
-      // advance the hadron by a step
-      utils::intranuke2018::StepParticle(sp, fHadStep);
+        // Start stepping particle out of the nucleus
+        bool has_interacted = false;
+        while ( this-> IsInNucleus(sp) )
+        {
+          // advance the hadron by a step
+          utils::intranuke2018::StepParticle(sp, fHadStep);
 
-      // check whether it interacts
-      double d = this->GenerateStep(evrec,sp);
-      has_interacted = (d<fHadStep);
-      if(has_interacted) break;
-    }//stepping
+          // check whether it interacts
+          double d = this->GenerateStep(evrec,sp);
+          has_interacted = (d<fHadStep);
+          if(has_interacted) break;
+        }//stepping
 
-    if(has_interacted && fRemnA>0)  {
-        // the particle interacts - simulate the hadronic interaction
-      LOG("Intranuke2018", pNOTICE)
+        if(has_interacted && fRemnA>0)  {
+          // the particle interacts - simulate the hadronic interaction
+          LOG("Intranuke2018", pNOTICE)
           << "Particle has interacted at location:  "
           << sp->X4()->Vect().Mag() << " / nucl rad= " << fTrackingRadius;
-	this->SimulateHadronicFinalState(evrec,sp);
-    } else if(has_interacted && fRemnA<=0) {
-        // nothing left to interact with!
-      LOG("Intranuke2018", pNOTICE)
+          this->SimulateHadronicFinalState(evrec,sp);
+        } else if(has_interacted && fRemnA<=0) {
+          // nothing left to interact with!
+          LOG("Intranuke2018", pNOTICE)
           << "*** Nothing left to interact with, escaping.";
-	sp->SetStatus(kIStStableFinalState);
-	evrec->AddParticle(*sp);
-	evrec->Particle(sp->FirstMother())->SetRescatterCode(1);
-    } else {
-        // the exits the nucleus without interacting - Done with it!
-        LOG("Intranuke2018", pNOTICE)
+          sp->SetStatus(kIStStableFinalState);
+          evrec->AddParticle(*sp);
+          evrec->Particle(sp->FirstMother())->SetRescatterCode(1);
+        } else {
+          // the exits the nucleus without interacting - Done with it!
+          LOG("Intranuke2018", pNOTICE)
           << "*** Hadron escaped the nucleus! Done with it.";
-	sp->SetStatus(kIStStableFinalState);
-	evrec->AddParticle(*sp);
-	evrec->Particle(sp->FirstMother())->SetRescatterCode(1);
-    }
-    delete sp;
+          sp->SetStatus(kIStStableFinalState);
+          evrec->AddParticle(*sp);
+          evrec->Particle(sp->FirstMother())->SetRescatterCode(1);
+        }
+        delete sp;
 
-    // Current snapshot
-    //LOG("Intranuke2018", pINFO) << "Current event record snapshot: " << *evrec;
+        // Current snapshot
+        //LOG("Intranuke2018", pINFO) << "Current event record snapshot: " << *evrec;
 
-  }// GHEP entries
+      }// GHEP entries
 
-  // Add remnant nucleus - that 'hadronic blob' has all the remaining hadronic
-  // 4p not  put explicitly into the simulated particles
-  TLorentzVector v4(0.,0.,0.,0.);
-  GHepParticle remnant_nucleus(
-    kPdgHadronicBlob, kIStFinalStateNuclearRemnant, inucl,-1,-1,-1, fRemnP4, v4);
-  evrec->AddParticle(remnant_nucleus);
-  // Mark the initial remnant nucleus as an intermediate state
-  // Don't do that in the hadron/photon-nucleus scatterig mode since the initial
-  // remnant nucleus and the target nucleus coincide.
-  if(fGMode != kGMdHadronNucleus &&
-     fGMode != kGMdPhotonNucleus) {
-     evrec->Particle(inucl)->SetStatus(kIStIntermediateState);
-  }
-}
-//___________________________________________________________________________
-double Intranuke2018::GenerateStep(GHepRecord*  /*evrec*/, GHepParticle* p) const //Added ev to get tgt argument//
-{
-// Generate a step (in fermis) for particle p in the input event.
-// Computes the mean free path L and generate an 'interaction' distance d
-// from an exp(-d/L) distribution
+      // Add remnant nucleus - that 'hadronic blob' has all the remaining hadronic
+      // 4p not  put explicitly into the simulated particles
+      TLorentzVector v4(0.,0.,0.,0.);
+      GHepParticle remnant_nucleus(
+        kPdgHadronicBlob, kIStFinalStateNuclearRemnant, inucl,-1,-1,-1, fRemnP4, v4);
+        evrec->AddParticle(remnant_nucleus);
+        // Mark the initial remnant nucleus as an intermediate state
+        // Don't do that in the hadron/photon-nucleus scatterig mode since the initial
+        // remnant nucleus and the target nucleus coincide.
+        if(fGMode != kGMdHadronNucleus &&
+          fGMode != kGMdPhotonNucleus) {
+            evrec->Particle(inucl)->SetStatus(kIStIntermediateState);
+          }
+        }
+        //___________________________________________________________________________
+        double Intranuke2018::GenerateStep(GHepRecord* evrec, GHepParticle* p) const //Added ev to get tgt argument//
+        {
+          // Generate a step (in fermis) for particle p in the input event.
+          // Computes the mean free path L and generate an 'interaction' distance d
+          // from an exp(-d/L) distribution.
+          // Pre-hadrons (inside their formation zone) interact with a scaled hN xsec,
+          // re-evaluated at each step from the formation zone model
 
-  int pdgc = p->Pdg();
+          int pdgc = p->Pdg();
 
-  double scale = 1.;
-  if (pdgc==kPdgPiP || pdgc==kPdgPiM) {
-    scale = fChPionMFPScale;
-  }
-  if (pdgc==kPdgPi0) {
-    scale = fNeutralPionMFPScale;
-  }
-  else if (pdgc==kPdgProton || pdgc==kPdgNeutron) {
-    scale = fNucleonMFPScale;
-  }
+          double scale = 1.;
+          if (pdgc==kPdgPiP || pdgc==kPdgPiM) {
+            scale = fChPionMFPScale;
+          }
+          if (pdgc==kPdgPi0) {
+            scale = fNeutralPionMFPScale;
+          }
+          else if (pdgc==kPdgProton || pdgc==kPdgNeutron) {
+            scale = fNucleonMFPScale;
+          }
 
-  RandomGen * rnd = RandomGen::Instance();
+          RandomGen * rnd = RandomGen::Instance();
 
-  string fINukeMode = this->GetINukeMode();
-  string fINukeModeGen = this->GetGenINukeMode();
+          string fINukeMode = this->GetINukeMode();
+          string fINukeModeGen = this->GetGenINukeMode();
 
-  double L = utils::intranuke2018::MeanFreePath(p->Pdg(), *p->X4(), *p->P4(), fRemnA,
-						fRemnZ, fDelRPion, fDelRNucleon, fUseOset, fAltOset, fXsecNNCorr, fINukeMode);
+          double L = utils::intranuke2018::MeanFreePath(p->Pdg(), *p->X4(), *p->P4(), fRemnA,
+          fRemnZ, fDelRPion, fDelRNucleon, fUseOset, fAltOset, fXsecNNCorr, fINukeMode);
 
-  LOG("Intranuke2018", pDEBUG)    << "mode= " << fINukeModeGen;
-  L *= scale;
+          LOG("Intranuke2018", pDEBUG)    << "mode= " << fINukeModeGen;
+          L *= scale;
 
-  double d = -1.*L * TMath::Log(rnd->RndFsi().Rndm());
+          // pre-hadrons interact with a scaled hN xsec
+          double prehad_scale = fFormationZoneModel->PreHadronXSecScale(evrec, p);
+          if( prehad_scale <= 0. ) return 1.e+10; // fm, pre-hadron does not interact
+          L /= prehad_scale;
 
-  /*    LOG("Intranuke2018", pDEBUG)
-    << "mode= " << fINukeMode << "; Mean free path = " << L << " fm / "
-                              << "Generated path length = " << d << " fm";
-  */
-  return d;
-}
-//___________________________________________________________________________
-void Intranuke2018::Configure(const Registry & config)
-{
-  Algorithm::Configure(config);
-  this->LoadConfig();
-}
-//___________________________________________________________________________
-void Intranuke2018::Configure(string param_set)
-{
-  Algorithm::Configure(param_set);
-  this->LoadConfig();
-}
-//___________________________________________________________________________
+          double d = -1.*L * TMath::Log(rnd->RndFsi().Rndm());
+
+          LOG("PreHadron", pDEBUG) << "[step] " << p->Name() << " scale=" << prehad_scale
+            << " L=" << L << " fm, d=" << d << " fm";
+          /*    LOG("Intranuke2018", pDEBUG)
+          << "mode= " << fINukeMode << "; Mean free path = " << L << " fm / "
+          << "Generated path length = " << d << " fm";
+          */
+          return d;
+        }
+        //___________________________________________________________________________
+        void Intranuke2018::Configure(const Registry & config)
+        {
+          Algorithm::Configure(config);
+          this->LoadConfig();
+        }
+        //___________________________________________________________________________
+        void Intranuke2018::Configure(string param_set)
+        {
+          Algorithm::Configure(param_set);
+          this->LoadConfig();
+        }
+        //___________________________________________________________________________

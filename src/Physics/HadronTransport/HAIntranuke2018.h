@@ -4,26 +4,26 @@
 \class    genie::Intranuke
 
 \brief    The INTRANUKE intranuclear hadron transport MC.
-          Is a concrete implementation of the EventRecordVisitorI interface.
+Is a concrete implementation of the EventRecordVisitorI interface.
 
 \ref      R.Merenyi et al., Phys.Rev.D45 (1992)
-          R.D.Ransome, Nucl.Phys.B 139 (2005)
+R.D.Ransome, Nucl.Phys.B 139 (2005)
 
-          Current INTRANUKE development is led by S.Dytman and H.Gallagher.
-          The original INTRANUKE cascade MC was developed (in fortran) for the
-          NeuGEN MC by R.Edgecock, G.F.Pearce, W.A.Mann, R.Merenyi and others.
+Current INTRANUKE development is led by S.Dytman and H.Gallagher.
+The original INTRANUKE cascade MC was developed (in fortran) for the
+NeuGEN MC by R.Edgecock, G.F.Pearce, W.A.Mann, R.Merenyi and others.
 
 \author   Steve Dytman <dytman+@pitt.edu>, Pittsburgh University
-          Aaron Meyer <asm58@pitt.edu>, Pittsburgh University
-	  Alex Bell, Pittsburgh University
-          Hugh Gallagher <gallag@minos.phy.tufts.edu>, Tufts University
-          Costas Andreopoulos <c.andreopoulos \at cern.ch> STFC, Rutherford Lab
+Aaron Meyer <asm58@pitt.edu>, Pittsburgh University
+Alex Bell, Pittsburgh University
+Hugh Gallagher <gallag@minos.phy.tufts.edu>, Tufts University
+Costas Andreopoulos <c.andreopoulos \at cern.ch> STFC, Rutherford Lab
 
 \created  September 20, 2005
 
 \cpright  Copyright (c) 2003-2025, The GENIE Collaboration
-          For the full text of the license visit http://copyright.genie-mc.org
-          
+For the full text of the license visit http://copyright.genie-mc.org
+
 */
 //____________________________________________________________________________
 
@@ -44,43 +44,43 @@ class TVector3;
 
 namespace genie {
 
-class GHepParticle;
-class INukeHadroData2018;
-class PDGCodeList;
+  class GHepParticle;
+  class INukeHadroData2018;
+  class PDGCodeList;
 
-class HAIntranuke2018 : public Intranuke2018 {
+  class HAIntranuke2018 : public Intranuke2018 {
 
-friend class IntranukeTester;
+    friend class IntranukeTester;
 
-public :
-  HAIntranuke2018();
-  HAIntranuke2018(string config);
- ~HAIntranuke2018();
+    public :
+    HAIntranuke2018();
+    HAIntranuke2018(string config);
+    ~HAIntranuke2018();
 
-  void ProcessEventRecord(GHepRecord * event_rec) const;
+    void ProcessEventRecord(GHepRecord * event_rec) const;
 
-  virtual string GetINukeMode() const {return "hA2018";};
-  virtual string GetGenINukeMode() const {return "hA";};
+    virtual string GetINukeMode() const {return "hA2018";};
+    virtual string GetGenINukeMode() const {return "hA";};
 
-private:
+  private:
 
-  void LoadConfig (void);
+    void LoadConfig (void);
 
-  void  SimulateHadronicFinalState           (GHepRecord* ev, GHepParticle* p) const;
-  void  SimulateHadronicFinalStateKinematics (GHepRecord* ev, GHepParticle* p) const;
+    void  SimulateHadronicFinalState           (GHepRecord* ev, GHepParticle* p) const;
+    void  SimulateHadronicFinalStateKinematics (GHepRecord* ev, GHepParticle* p) const;
 
-  INukeFateHA_t HadronFateHA     (const GHepParticle* p) const;
-  //INukeFateHA_t HadronFateOset   (void) const;
-  void          Inelastic        (GHepRecord* ev, GHepParticle* p, INukeFateHA_t fate) const;
-  void          ElasHA           (GHepRecord* ev, GHepParticle* p, INukeFateHA_t fate) const;
-  void          InelasticHA      (GHepRecord* ev, GHepParticle* p, INukeFateHA_t fate) const;
-  double        PiBounce         (void) const;
-  double        PnBounce         (void) const;
-  int           HandleCompoundNucleus(GHepRecord* ev, GHepParticle* p, int mom) const;           
+    INukeFateHA_t HadronFateHA     (const GHepParticle* p) const;
+    //INukeFateHA_t HadronFateOset   (void) const;
+    void          Inelastic        (GHepRecord* ev, GHepParticle* p, INukeFateHA_t fate) const;
+    void          ElasHA           (GHepRecord* ev, GHepParticle* p, INukeFateHA_t fate) const;
+    void          InelasticHA      (GHepRecord* ev, GHepParticle* p, INukeFateHA_t fate) const;
+    double        PiBounce         (void) const;
+    double        PnBounce         (void) const;
+    int           HandleCompoundNucleus(GHepRecord* ev, GHepParticle* p, int mom) const;
 
-  mutable int nuclA;     ///< value of A for the target nucleus in hA mode
-  mutable unsigned int fNumIterations;
-};
+    mutable int nuclA;     ///< value of A for the target nucleus in hA mode
+    mutable unsigned int fNumIterations;
+  };
 
 }      // genie namespace
 
