@@ -68,14 +68,12 @@ void DISHadronicSystemGenerator::ProcessEventRecord(GHepRecord * evrec) const
   //-- Add the fragmentation products
   fHadronizationModel -> ProcessEventRecord( evrec ) ;
 
-
   //-- Simulate the formation zone if not taken directly from the
   //   hadronization model
   this->SimulateFormationZone(evrec);
 }
 //___________________________________________________________________________
-void DISHadronicSystemGenerator::SimulateFormationZone(
-                                                   GHepRecord * evrec) const
+void DISHadronicSystemGenerator::SimulateFormationZone(GHepRecord * evrec) const
 {
   LOG("DISHadronicVtx", pDEBUG)
     << "Simulating formation zone for the DIS hadronic system";
@@ -118,7 +116,13 @@ void DISHadronicSystemGenerator::SimulateFormationZone(
       << "Applying formation-zone to " << p->Name();
 
     double fz = fFormationZoneModel->FormationZone(evrec, p);
+    p->SetFormationZone( fz );
 
+    // Instead of stepping, we set the hN scaling :
+    double hNScale = fFormationZoneModel->PreHadronXSecScale(evrec,p);
+    p->SetPreHadhNScale(hNScale);
+    
+    /* Not needed now, 
     //-- Apply the formation zone step
 
     double step = fz;
@@ -147,6 +151,7 @@ void DISHadronicSystemGenerator::SimulateFormationZone(
     }
 
     p->SetPosition(x4new);
+    */
   }
 }
 //___________________________________________________________________________
