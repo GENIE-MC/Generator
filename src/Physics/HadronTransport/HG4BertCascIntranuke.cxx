@@ -181,10 +181,10 @@ int HG4BertCascIntranuke::G4BertCascade(GHepRecord * evrec) const{
       // Get remnant momentum from cascade
       G4LorentzVector nucP = outgoingFragments[rem_index].getMomentum();
       TLorentzVector remP(nucP.px(), nucP.py(), nucP.pz(), nucP.e() );
-      npdg = outgoingFragments[rem_index].getDefinition()->GetPDGEncoding();     
+      npdg = outgoingFragments[rem_index].getDefinition()->GetPDGEncoding();
       //Checks if the remnant is present i PDGLibrary
       TParticlePDG * pdgRemn=PDGLibrary::Instance()->Find(npdg,false);
-      
+
       if(!pdgRemn)
       {
         LOG("HG4BertCascIntranuke", pINFO)
@@ -192,7 +192,7 @@ int HG4BertCascIntranuke::G4BertCascade(GHepRecord * evrec) const{
               // Add the particle with status id=15 and change it to HadroBlob
         GHepParticle largest_Fragment(kPdgHadronicBlob, kIStFinalStateNuclearRemnant,
           1,0,-1,-1, remP, remX);
-        evrec->AddParticle(largest_Fragment);        
+        evrec->AddParticle(largest_Fragment);
       }
       else
       {
@@ -403,6 +403,9 @@ void HG4BertCascIntranuke::TransportHadrons(GHepRecord * evrec) const
     bool has_interacted(false);
     if ( ! this->NeedsRescattering(p) ) continue;
 
+    // Bertini cannot handle pre-hadrons: free formation-zone step
+    utils::intranuke2018::ApplyFormationZoneStep(p, fTrackingRadius + 2.);
+    
     GHepParticle * sp = new GHepParticle(*p);
     sp->SetFirstMother(icurr);
 
@@ -451,7 +454,7 @@ void HG4BertCascIntranuke::TransportHadrons(GHepRecord * evrec) const
   }
 
   int Nsec(0);
-  std::vector<int> Postion_evrec; 
+  std::vector<int> Postion_evrec;
   if ( has_secondaries ) {
     if ( ! incidentBaryon ) LOG("G4BertCascInterface::TransportHadrons", pINFO)
                               << "Unrecognized baryon in nucleus";
@@ -476,7 +479,7 @@ void HG4BertCascIntranuke::TransportHadrons(GHepRecord * evrec) const
         EEI+=p->P4()->E();
         Q+=p->Charge()/3;
         if ( pos_in_evrec==0 ) pos_in_evrec = icccur;
-        Postion_evrec.push_back(icccur);  
+        Postion_evrec.push_back(icccur);
         if (genie::pdg::IsProton(p->Pdg())) P++;
         if (genie::pdg::IsNeutron(p->Pdg())) N++;
         if ( pos_in_evrec==0 ) pos_in_evrec = icccur;
@@ -495,8 +498,8 @@ void HG4BertCascIntranuke::TransportHadrons(GHepRecord * evrec) const
     if (P == 2) incidentDef = PDGtoG4Particle(kPdgClusterPP);
     else if (N == 2) incidentDef = PDGtoG4Particle(kPdgClusterNN);
     else if (P == 1 && N == 1) incidentDef = PDGtoG4Particle(kPdgClusterNP);
-    
-    
+
+
     pIncident.SetPxPyPzE(PxI,PyI,PzI,EEI);
 
 
@@ -629,7 +632,7 @@ void HG4BertCascIntranuke::TransportHadrons(GHepRecord * evrec) const
   if(Nsec>1){
       GHepParticle * pinN = evrec->Particle(Postion_evrec.at(0));
       dau1=pinN->FirstDaughter();
-      dau2=pinN->LastDaughter(); 
+      dau2=pinN->LastDaughter();
     for(int ii=1;ii<Nsec;ii++){
       evrec->Particle(Postion_evrec.at(ii))->SetFirstDaughter(dau1);
       evrec->Particle(Postion_evrec.at(ii))->SetLastDaughter(dau2);
@@ -704,13 +707,13 @@ const G4ParticleDefinition* HG4BertCascIntranuke::PDGtoG4Particle(int pdg) const
   if (pdg == kPdgClusterPP) return G4Diproton::Diproton();
   if (pdg == kPdgClusterNN) return G4Dineutron::Dineutron();
   if (pdg == kPdgClusterNP) return G4UnboundPN::UnboundPN();
- 
+
   if ( abs(pdg) < 1000000000 ) {
     pDef = G4ParticleTable::GetParticleTable()->FindParticle(pdg);
   } else if ( pdg < 2000000000 ) {
     pDef = G4IonTable::GetIonTable()->GetIon(pdg);
   }
-  
+
   if ( ! pDef ) {
     LOG("HG4BertCascIntranuke", pWARN)
       << "Unrecognized Bertini particle type: " << pdg;

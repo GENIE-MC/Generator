@@ -42,7 +42,6 @@ class AlgFactory;
 class GHepParticle;
 class INukeHadroData;
 
-
 class HG4BertCascIntranuke : public EventRecordVisitorI {
 
 public :

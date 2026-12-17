@@ -65,6 +65,8 @@ namespace genie {
     mutable G4INCL::INCL          *theINCLModel;
     mutable G4INCL::IDeExcitation *theDeExcitation;
 
+     double fR0;
+     double fNR;
   };
 
 }

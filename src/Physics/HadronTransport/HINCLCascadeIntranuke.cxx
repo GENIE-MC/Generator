@@ -157,6 +157,9 @@ void HINCLCascadeIntranuke::LoadConfig(void)
     }
   }
 
+  GetParam( "NUCL-R0", fR0 );   // fm
+  GetParam( "NUCL-NR", fNR );
+
   LOG("HINCLCascadeIntranuke", pDEBUG)
   << "LoadConfig() create theINCLConfig";
   theINCLConfig = theParser.parse(nflags,flags);
@@ -439,7 +442,7 @@ int HINCLCascadeIntranuke::doCascade(GHepRecord * evrec) const {
     for (int nP = 0; nP < result.nParticles; nP++){
       if ( nP == result.nParticles-1 ) {
         int pdgRem=INCLtopdgcode(result.A[nP],result.Z[nP]);
-        TParticlePDG * pdgRemn=PDGLibrary::Instance()->Find(pdgRem,false); 
+        TParticlePDG * pdgRemn=PDGLibrary::Instance()->Find(pdgRem,false);
         if(!pdgRemn)
         {
           LOG("HINCLCascadeIntranuke", pINFO)
@@ -455,7 +458,7 @@ int HINCLCascadeIntranuke::doCascade(GHepRecord * evrec) const {
           TLorentzVector p4tgtf(p3M,ERem/1000);
           GHepParticle p_outR(kPdgHadronicBlob, kIStFinalStateNuclearRemnant,
             1,-1,-1,-1, p4tgtf, x4null);;
-          evrec->AddParticle(p_outR);   
+          evrec->AddParticle(p_outR);
         }
         else
         {
@@ -581,8 +584,12 @@ std::vector<int> Postion_evrec,num_of_AZexception;
 
     // Check whether the particle needs rescattering, otherwise skip it
     if( ! this->NeedsRescattering(p) ) continue;
-    GHepParticle * sp = new GHepParticle(*p);
 
+    // INCL++ cannot handle pre-hadrons: free formation-zone step
+    double rmax = fR0 * TMath::Power(fRemnA, 1./3.) * TMath::Max(fNR, 1.) + 2.; // fm
+    utils::intranuke2018::ApplyFormationZoneStep(p, rmax);
+
+    GHepParticle * sp = new GHepParticle(*p);
     // Set clone's mom to be the hadron that was cloned
     sp->SetFirstMother(icurr);
 
@@ -606,7 +613,7 @@ std::vector<int> Postion_evrec,num_of_AZexception;
        Zl+=1;
        Aft+=1;
      }
-     
+
      evrec->AddParticle(*sp);
      evrec->Particle(sp->FirstMother())->SetRescatterCode(1);
      delete sp;
@@ -688,7 +695,7 @@ std::vector<int> Postion_evrec,num_of_AZexception;
       theZ_Remn-= (fRemnZ + pdgcpiontoZ(pinthenucleus->Pdg())- ListeOfINCLresult.at(it).ZRem[0]);
       Zl+=pdgcpiontoZ(pinthenucleus->Pdg());
       Aft+=pdgcpiontoA(pinthenucleus->Pdg());
-      
+
       pinthenucleus->SetFirstMother(Pos);
       pinthenucleus->SetStatus(kIStStableFinalState);
       evrec->AddParticle(*pinthenucleus);
@@ -753,7 +760,7 @@ std::vector<int> Postion_evrec,num_of_AZexception;
       }
       ListeOfINCLresult.clear();
       num_of_AZexception.clear();
-    }//  
+    }//
   } else {
       //if result  give a transparent event FSI=1
       // Store *sp
@@ -880,7 +887,7 @@ std::vector<int> Postion_evrec,num_of_AZexception;
   }
 
   if ( ListeOfINCLresult.size() == 0 && !has_remnant) {
-   TParticlePDG * pdgRemn=PDGLibrary::Instance()->Find(pdg_codeTargetRemn,false); 
+   TParticlePDG * pdgRemn=PDGLibrary::Instance()->Find(pdg_codeTargetRemn,false);
    if(!pdgRemn)
    {
     LOG("HINCLCascadeIntranuke", pINFO)
@@ -899,7 +906,7 @@ int dau1(0), dau2(0),Nsec=ListeOfINCLresult.size();
 if(Nsec>1){
   GHepParticle * pinN = evrec->Particle(Postion_evrec.at(0));
   dau1=pinN->FirstDaughter();
-  dau2=pinN->LastDaughter(); 
+  dau2=pinN->LastDaughter();
   for(int ii=1;ii<Nsec;ii++){
     evrec->Particle(Postion_evrec.at(ii))->SetFirstDaughter(dau1);
     evrec->Particle(Postion_evrec.at(ii))->SetLastDaughter(dau2);

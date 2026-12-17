@@ -116,9 +116,11 @@ namespace intranuke2018
   // use only for pion with kinetic energy up to 350 MeV
   double sigmaTotalOset (const double &pionKineticEnergy, const double &density,
                          const int &pionPDG, const double &protonFraction,
-                         const bool &isTableChosen = true
-                         );
+                         const bool &isTableChosen = true );
 
+  //! Free formation-zone step, for external cascades (Geant4 Bertini, INCL++)
+  //! that cannot handle pre-hadrons
+  void ApplyFormationZoneStep(GHepParticle * p, double rmax);
 }      // intranuke namespace
 }      // utils     namespace
 }      // genie     namespace

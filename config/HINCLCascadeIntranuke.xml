@@ -39,6 +39,7 @@ Intranuke EventRecordVisitorI
 
   <param_set name="Default">
 
+    <param type="string" name="CommonParam"> NUCL </param>
     <!-- these INCLConfigParser flags are required, but HINCLCascadeIntranuke
          code provides these values as defaults
          in general, the code then substitutes the right probe, target,
@@ -82,4 +83,3 @@ Intranuke EventRecordVisitorI
   </param_set>
 
 </alg_conf>
-

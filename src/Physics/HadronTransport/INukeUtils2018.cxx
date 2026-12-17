@@ -1948,3 +1948,20 @@ double genie::utils::intranuke2018::sigmaTotalOset (
   return iNukeOset->getTotalCrossSection();
 
 }
+
+//____________________________________________________________________________
+void genie::utils::intranuke2018::ApplyFormationZoneStep(GHepParticle * p, double rmax) {
+  double fz = p->FormationZone();
+  if( fz <= 0. ) return;
+
+  TVector3 dr = p->P4()->Vect().Unit();    // unit vector along its direction
+  dr.SetMag(fz);                           // spatial step
+  TLorentzVector x4new = *(p->X4()) + TLorentzVector(dr, 0.);
+
+  // a hadron formed outside the nucleus is placed just beyond the
+  // furthest position tracked by the cascade
+  double r = x4new.Vect().Mag();
+  if( r > rmax ) x4new *= rmax/r;
+
+  p->SetPosition(x4new);
+}
