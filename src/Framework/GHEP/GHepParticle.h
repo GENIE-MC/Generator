@@ -11,7 +11,7 @@
 \created November 18, 2004
 
 \cpright  Copyright (c) 2003-2025, The GENIE Collaboration
-          For the full text of the license visit http://copyright.genie-mc.org    
+          For the full text of the license visit http://copyright.genie-mc.org
 */
 //____________________________________________________________________________
 
@@ -154,9 +154,9 @@ public :
   void SetRemovalEnergy (double Erm);
 
   // Formation zone related setups
-  double FormationZone  (void) const ;
+  double FormationZone  (void) const { return fFormationZone; }
   void SetFormationZone (double fz) { fFormationZone = fz ;}
-  
+
   // Clean-up, reset, copy, print,...
   void CleanUp (void);
   void Reset   (void);
@@ -189,7 +189,7 @@ private:
   double           fRemovalEnergy;  ///< removal energy for bound nucleons (GeV)
   bool             fIsBound;        ///< 'is it a bound particle?' flag
   double           fFormationZone;  ///< formation zone in fm
-  
+
 ClassDef(GHepParticle, 3)
 
 };
