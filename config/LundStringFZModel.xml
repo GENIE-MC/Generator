@@ -12,11 +12,13 @@ Name                 Type    Optional   Comment                                 
 ..........................................................................................................
 FZONE-StringTension  double  No         string tension kappa (GeV/fm)
 SampleExponential    bool    Yes        sample fz from an exponential with the above mean    false
+PreHadronXSecModel   alg     No         hN xsec scale of pre-hadrons (inside their fz)
 -->
 
   <param_set name="Default">
      <param type="double" name="FZONE-StringTension"> 1.0     </param>
      <param type="bool"   name="SampleExponential">   false   </param>
+     <param type="alg"    name="PreHadronXSecModel"> genie::ConstantPreHadXSecModel/Default </param>
   </param_set>
 
   <param_set name="Exp">

@@ -8,7 +8,10 @@
 */
 //____________________________________________________________________________
 
+#include <cassert>
+
 #include "Physics/DeepInelastic/EventGen/FormationZoneI.h"
+#include "Physics/DeepInelastic/EventGen/PreHadronXSecModelI.h"
 #include "Framework/Messenger/Messenger.h"
 #include "Framework/Numerical/RandomGen.h"
 
@@ -61,7 +64,7 @@ double FormationZoneI::PreHadronXSecScale (const GHepRecord * event, const GHepP
   double fz = hadron->FormationZone() ;
   double scale = 1.;
   double dist = (hadron->X4()->Vect() - event->Probe()->X4()->Vect()).Mag();
-  if( dist < fz ) scale = fPreHadhNScale ;
+  if( dist < fz ) scale = fPreHadXSecModel->XSecScale(event, hadron, dist/fz) ;
   LOG("PreHadron", pINFO) << "[check] " << hadron->Name() << " dist=" << dist << " fz=" << fz << " -> scale=" << scale;
   return scale;
 }
@@ -81,6 +84,9 @@ void FormationZoneI::Configure(string config)
 void FormationZoneI::LoadConfig(void)
 {
   GetParamDef( "SampleExponential", fSampleExponential, false ) ;
-  GetParamDef( "PreHadhNScale", fPreHadhNScale, 0. ) ;
+
+  fPreHadXSecModel =
+     dynamic_cast<const PreHadronXSecModelI *> (this->SubAlg("PreHadronXSecModel"));
+  assert(fPreHadXSecModel);
 }
 //____________________________________________________________________________

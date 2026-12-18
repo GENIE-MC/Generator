@@ -13,5 +13,7 @@
 #pragma link C++ class genie::FormationZoneI;
 #pragma link C++ class genie::StandardFZModel;
 #pragma link C++ class genie::LundStringFZModel;
+#pragma link C++ class genie::PreHadronXSecModelI;
+#pragma link C++ class genie::ConstantPreHadXSecModel;
 
 #endif
