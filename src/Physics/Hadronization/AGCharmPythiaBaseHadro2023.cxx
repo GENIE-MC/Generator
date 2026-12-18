@@ -149,10 +149,12 @@ void AGCharmPythiaBaseHadro2023::ProcessEventRecord(GHepRecord * event) const
     particle -> SetStatus( ist ) ;
 
     int im  = mom + 1 + particle -> FirstMother() ;
+    int lm  = ( particle -> LastMother()    == -1) ? -1 : mom + 1 + particle -> LastMother();
     int ifc = ( particle -> FirstDaughter() == -1) ? -1 : mom + 1 + particle -> FirstDaughter();
     int ilc = ( particle -> LastDaughter()  == -1) ? -1 : mom + 1 + particle -> LastDaughter();
 
     particle -> SetFirstMother( im ) ;
+    particle -> SetLastMother ( lm ) ;
     if ( ifc > -1 ) {
       particle -> SetFirstDaughter( ifc ) ;
       particle -> SetLastDaughter( ilc ) ;

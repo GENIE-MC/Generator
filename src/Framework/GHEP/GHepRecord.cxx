@@ -565,6 +565,31 @@ void GHepRecord::UpdateDaughterLists(void)
   GHepParticle * p = this->Particle(pos);
   assert(p);
 
+  // If the new entry has a distinct second mother (e.g. hadronization
+  // fragments of a quark + diquark system), add it to that mother's daughter
+  // list too. This is done first: if the first-mother update below has to
+  // run the compactifier, FinalizeDaughterLists() rebuilds both lists anyway.
+  int mom2_pos = p->LastMother();
+  if(mom2_pos >= 0 && mom2_pos != p->FirstMother()) {
+    GHepParticle * mom2 = this->Particle(mom2_pos);
+    if(mom2) {
+      int d1 = mom2->FirstDaughter();
+      int d2 = mom2->LastDaughter();
+      if(d1 == -1) {
+        mom2->SetFirstDaughter(pos);
+        mom2->SetLastDaughter(pos);
+      } else {
+        if(pos != d1-1 && pos != d2+1) {
+          LOG("GHEP", pWARN)
+            << "Daughter-list of second mother at: " << mom2_pos
+            << " is not compact after adding entry at: " << pos;
+        }
+        mom2->SetFirstDaughter(TMath::Min(d1,pos));
+        mom2->SetLastDaughter (TMath::Max(d2,pos));
+      }
+    }
+  }
+
   int mom_pos = p->FirstMother();
 #ifdef __GENIE_LOW_LEVEL_MESG_ENABLED__
   LOG("GHEP", pINFO) << "Mother particle is at slot: " << mom_pos;
@@ -675,6 +700,12 @@ void GHepRecord::CompactifyDaughterLists(void)
         if(dau1==-1) {ndau=0;}
 
         int curr_pos = n-1;
+        if (curr_pos > ndp) {
+          LOG("GHEP", pWARN)
+            << "Daughter-list of particle at: " << i << " is not compact;"
+            << " moving entry at: " << curr_pos << " to: " << ndp
+            << " (entries " << ndp << "-" << curr_pos-1 << " shift up by one)";
+        }
         while (curr_pos > ndp) {
            this->SwapParticles(curr_pos,curr_pos-1);
            curr_pos--;
@@ -768,37 +799,31 @@ void GHepRecord::SwapParticles(int i, int j)
 
   delete tmp;
 
-  // tell their daughters
-  if(pi->HasDaughters()) {
+  // Tell their daughters: any first or last mother index that pointed at
+  // slot i now points at j, and vice versa. Both directions are remapped in
+  // a single pass, so a daughter just moved from j to i is not moved back.
+  // Daughter-lists are not remapped here; FinalizeDaughterLists() rebuilds
+  // them from the mother fields.
 #ifdef __GENIE_LOW_LEVEL_MESG_ENABLED__
-    LOG("GHEP", pINFO)
-      << pi->Name() << "(previously at pos: " << j
-      << ") is now at pos: " << i << " -> Notify daughters";
+  LOG("GHEP", pINFO)
+    << "Swapped slots " << i << " <--> " << j << " -> Notify daughters";
 #endif
-    for(int k=0; k<n; k++) {
-      if(this->Particle(k)->FirstMother()==j) {
-        this->Particle(k)->SetFirstMother(i);
-      }
-    }
-  }
-
-  if(pj->HasDaughters()) {
-#ifdef __GENIE_LOW_LEVEL_MESG_ENABLED__
-    LOG("GHEP", pINFO)
-      << pj->Name() << "(previously at pos: " << i
-      << ") is now at pos: " << j << " -> Notify daughters";
-#endif
-    for(int k=0; k<n; k++) {
-      if(this->Particle(k)->FirstMother()==i) {
-        this->Particle(k)->SetFirstMother(j);
-      }
-    }
+  for(int k=0; k<n; k++) {
+    GHepParticle * pk = this->Particle(k);
+    int fm = pk->FirstMother();
+    int lm = pk->LastMother();
+    if      (fm == i) pk->SetFirstMother(j);
+    else if (fm == j) pk->SetFirstMother(i);
+    if      (lm == i) pk->SetLastMother(j);
+    else if (lm == j) pk->SetLastMother(i);
   }
 }
 //___________________________________________________________________________
 void GHepRecord::FinalizeDaughterLists(void)
 {
-// Update all daughter-lists based on particle 'first mother' field.
+// Update all daughter-lists based on particle 'first mother' field and,
+// when it differs, the 'last mother' field (e.g. hadronization fragments
+// whose mothers are the struck quark and the remnant diquark).
 // To work correctly, the daughter-lists must have been compactified first.
 
   GHepParticle * p1 = 0;
@@ -812,7 +837,10 @@ void GHepRecord::FinalizeDaughterLists(void)
     int i2=0;
     while( (p2 = (GHepParticle *)iter2.Next()) ) {
 
-       if(p2->FirstMother() == i1) {
+       int fm = p2->FirstMother();
+       int lm = p2->LastMother();
+       bool is_daughter = (fm == i1) || (lm == i1 && lm != fm);
+       if(is_daughter) {
           dau1 = (dau1<0) ? i2 : TMath::Min(dau1,i2);
           dau2 = (dau2<0) ? i2 : TMath::Max(dau2,i2);
        }
