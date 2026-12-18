@@ -362,9 +362,9 @@ double DISKinematicsGenerator::ComputeMaxXSec(
 
   // Apply safety factor, since value retrieved from the cache might
   // correspond to a slightly different energy
-  //  max_xsec *= fSafetyFactor;
-  //max_xsec *= ( (Ev<3.0) ? 2.5 : fSafetyFactor);
-  max_xsec *= 3;
+  max_xsec *= fSafetyFactor;
+  // max_xsec *= ( (Ev<3.0) ? 2.5 : fSafetyFactor);
+  // max_xsec *= 3;
 
 #ifdef __GENIE_LOW_LEVEL_MESG_ENABLED__
   SLOG("DISKinematics", pDEBUG) << interaction->AsString();
