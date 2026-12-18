@@ -42,21 +42,18 @@ using namespace genie::constants;
 
 //____________________________________________________________________________
 QPMDISStrucFuncBase::QPMDISStrucFuncBase() :
-DISStructureFuncModelI()
+DISStructureFuncModelI() , fPDF(new PDF()), fPDFc(new PDF())
 {
-  this->InitPDF();
 }
 //____________________________________________________________________________
 QPMDISStrucFuncBase::QPMDISStrucFuncBase(string name) :
-DISStructureFuncModelI(name)
+DISStructureFuncModelI(name), fPDF(new PDF()), fPDFc(new PDF())
 {
-  this->InitPDF();
 }
 //____________________________________________________________________________
 QPMDISStrucFuncBase::QPMDISStrucFuncBase(string name, string config):
-DISStructureFuncModelI(name, config)
+DISStructureFuncModelI(name, config), fPDF(new PDF()), fPDFc(new PDF())
 {
-  this->InitPDF();
 }
 //____________________________________________________________________________
 QPMDISStrucFuncBase::~QPMDISStrucFuncBase()
@@ -130,13 +127,7 @@ void QPMDISStrucFuncBase::LoadConfig(void)
 
   LOG("DISSF", pDEBUG) << "Done loading configuration";
 }
-//____________________________________________________________________________
-void QPMDISStrucFuncBase::InitPDF(void)
-{
-                     // evaluated at:
-  fPDF  = new PDF(); //   x = computed (+/-corrections) scaling var, Q2
-  fPDFc = new PDF(); //   x = computed charm slow re-scaling var,    Q2
-}
+
 //____________________________________________________________________________
 void QPMDISStrucFuncBase::Calculate(const Interaction * interaction) const
 {
