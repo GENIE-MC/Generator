@@ -103,8 +103,6 @@ PDF_t GRV98LO::AllPDFs(double x, double Q2) const
     return pdf;
   }
   if (x < fGridXbj[0]){
-    LOG("GRV98LO", pWARN)
-      << "x outside of valid region. pdf set to zero. x = " << x << " Q2 = " << Q2;
     pdf.uval = 0.;
     pdf.dval = 0.;
     pdf.usea = 0.;
