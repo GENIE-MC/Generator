@@ -335,8 +335,10 @@ double RESKinematicsGenerator::ComputeMaxXSec(
         double Q2 = TMath::Exp(logQ2min + iq2 * dlogQ2);
         interaction->KinePtr()->SetQ2(Q2);
         double xsec = fXSecModel->XSec(interaction, kPSWQD2fE);
+#ifdef __GENIE_LOW_LEVEL_MESG_ENABLED__
         LOG("RESKinematics", pDEBUG)
                 << "xsec(W= " << W << ", Q2= " << Q2 << ") = " << xsec;
+#endif
         max_xsec = TMath::Max(xsec, max_xsec);
         increasing = xsec-xseclast>=0;
         xseclast=xsec;
@@ -353,8 +355,10 @@ double RESKinematicsGenerator::ComputeMaxXSec(
               if(Q2 < rQ2.min) continue;
               interaction->KinePtr()->SetQ2(Q2);
               xsec = fXSecModel->XSec(interaction, kPSWQD2fE);
+#ifdef __GENIE_LOW_LEVEL_MESG_ENABLED__
               LOG("RESKinematics", pDEBUG)
                       << "xsec(W= " << W << ", Q2= " << Q2 << ") = " << xsec;
+#endif
               max_xsec = TMath::Max(xsec, max_xsec);
             }
             break;

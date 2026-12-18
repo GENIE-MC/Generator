@@ -66,9 +66,9 @@ double P33PaschosLalakulichPXSec::XSec(
   double MN2  = TMath::Power(MN,2);
   double Mmu2 = kMuonMass2;
   double Mpi2 = kPionMass2;
-
+#ifdef __GENIE_LOW_LEVEL_MESG_ENABLED__
   LOG("PaschLal", pDEBUG) << "Input kinematics: W = " << W << ", Q2 = " << Q2;
-
+#endif
   //-- Retrieve P33(1232) information
   double Gamma_R0  = utils::res::Width (kP33_1232);
   double MR        = utils::res::Mass  (kP33_1232);

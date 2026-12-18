@@ -57,15 +57,18 @@ AlamSimoAtharVacasSKXSec::~AlamSimoAtharVacasSKXSec()
 double AlamSimoAtharVacasSKXSec::Integrate(
       const XSecAlgorithmI * model, const Interaction * in) const
 {
+#ifdef __GENIE_LOW_LEVEL_MESG_ENABLED__
   LOG("SKXSec", pDEBUG) << "Integrating the Alam Simo Athar Vacas model";
-
+#endif
   const InitialState & init_state = in -> InitState();
 
   if(! model->ValidProcess(in) ) return 0.;
 
   const KPhaseSpace & kps = in->PhaseSpace(); // only OK phase space for this
   if(!kps.IsAboveThreshold()) {
+#ifdef __GENIE_LOW_LEVEL_MESG_ENABLED__
      LOG("SKXSec", pDEBUG)  << "*** Below energy threshold";
+#endif
      return 0;
   }
 
@@ -111,10 +114,10 @@ double AlamSimoAtharVacasSKXSec::Integrate(
   // integration bounds for T (kinetic energy)
   double zero    = 0.0;
   double tmax = Enu - mk - ml;
-
+#ifdef __GENIE_LOW_LEVEL_MESG_ENABLED__
   LOG("SKXSec", pDEBUG)
        << "Lepton/Kaon KE integration range = [" << 0.0 << ", " << tmax << "]";
-
+#endif
   Interaction * interaction = new Interaction(*in);
   interaction->SetBit(kISkipProcessChk);
   interaction->SetBit(kISkipKinematicChk);

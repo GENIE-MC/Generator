@@ -43,8 +43,9 @@ double DipoleAxialFormFactorModel::FA(const Interaction * interaction) const
   // calculate and return FA
   double q2 = interaction->Kine().q2();
   double fa = fFA0 / TMath::Power(1-q2/fMa2, 2);
-
+#ifdef __GENIE_LOW_LEVEL_MESG_ENABLED__
   LOG("AxialFormFactor", pDEBUG) << "FA(q^2 = " << q2 << ") = " << fa;
+#endif
   return fa;
 }
 //____________________________________________________________________________

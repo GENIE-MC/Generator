@@ -99,16 +99,17 @@ double HEDISXSec::Integrate(
 
   Range1D_t xl  = kps.XLim();
   Range1D_t Q2l = kps.Q2Lim();
+#ifdef __GENIE_LOW_LEVEL_MESG_ENABLED__
   LOG("HEDISXSec", pDEBUG) << "X only kinematic range = [" << xl.min << ", " << xl.max << "]";
   LOG("HEDISXSec", pDEBUG) << "Q2 only kinematic range = [" << Q2l.min << ", " << Q2l.max << "]";
-
+#endif
   if (xl.min < fSFXmin)  xl.min=fSFXmin;
   if (Q2l.min < fSFQ2min) Q2l.min=fSFQ2min;
   if (Q2l.max > fSFQ2max) Q2l.max=fSFQ2max;
-
+#ifdef __GENIE_LOW_LEVEL_MESG_ENABLED__
   LOG("HEDISXSec", pDEBUG) << "X kinematic+PDF range = [" << xl.min << ", " << xl.max << "]";
   LOG("HEDISXSec", pDEBUG) << "Q2 kinematic+PDF range = [" << Q2l.min << ", " << Q2l.max << "]";
-
+#endif
 
   bool phsp_ok = 
       (Q2l.min >= 0. && Q2l.max >= 0. && Q2l.max >= Q2l.min &&

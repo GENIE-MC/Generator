@@ -396,7 +396,9 @@ double SuSAv2QELPXSec::XSec(const Interaction* interaction,
 	if( modelConfig == kMd_SuSAv2 ){
 		// Compute the cross section using the hadron tensor
 		xsec_susa = tensor_susa->dSigma_dT_dCosTheta_rosenbluth(interaction, Delta_Q_value_susa);
+#ifdef __GENIE_LOW_LEVEL_MESG_ENABLED__
 		LOG("SuSAv2QE", pDEBUG) << "SuSAv2 XSec in cm2 / neutron is  " << xsec_susa/(units::cm2);
+#endif
 		xsec_susa = XSecScaling(xsec_susa, interaction, target_pdg, tensor_pdg_susa, need_to_scale_susa);
 	}
 
@@ -406,7 +408,9 @@ double SuSAv2QELPXSec::XSec(const Interaction* interaction,
 			modelConfig == kMd_SuSAv2Blend){
 		// Compute the cross section using the hadron tensor
 		xsec_blen = tensor_blen->dSigma_dT_dCosTheta_rosenbluth(interaction, Delta_Q_value_blen);
+#ifdef __GENIE_LOW_LEVEL_MESG_ENABLED__
 		LOG("SuSAv2QE", pDEBUG) << "SuSAv2 (blending) XSec in cm2 / atom is  " << xsec_blen/(units::cm2);
+#endif
 		// The blended SuSAv2 calculation already gives the xsec per atom
 		// For the A-scaling below to make sense we need to transform them to per active nucleon
 		int A_tensor = pdg::IonPdgCodeToA(tensor_pdg_crpa);
@@ -422,7 +426,9 @@ double SuSAv2QELPXSec::XSec(const Interaction* interaction,
 	if( modelConfig != kMd_SuSAv2 && modelConfig != kMd_SuSAv2Blend){
 		// Compute the cross section using the hadron tensor
 		xsec_crpa = tensor_crpa->dSigma_dT_dCosTheta_rosenbluth(interaction, Delta_Q_value_crpa);
+#ifdef __GENIE_LOW_LEVEL_MESG_ENABLED__
 		LOG("SuSAv2QE", pDEBUG) << "CRPA or HF XSec in cm2 / atom is  " << xsec_crpa/(units::cm2);
+#endif
 		// The CRPA calculation already gives the xsec per atom
 		// For the A-scaling below to make sense we need to transform them to per active nucleon
 		int A_tensor = pdg::IonPdgCodeToA(tensor_pdg_crpa);
@@ -456,18 +462,22 @@ double SuSAv2QELPXSec::XSec(const Interaction* interaction,
 				double SuSAFrac = (Q0 - q0BlendStart) / (q0BlendEnd - q0BlendStart);
 				double CRPAFrac = 1 - SuSAFrac;
 				xsec = SuSAFrac*xsec_blen + CRPAFrac*xsec_crpa;
+#ifdef __GENIE_LOW_LEVEL_MESG_ENABLED__
 				LOG("SuSAv2QE", pDEBUG) << "Q0 is  " << Q0;
 				LOG("SuSAv2QE", pDEBUG) << "SuSAFrac is  " << SuSAFrac;
 				LOG("SuSAv2QE", pDEBUG) << "CRPAFrac is  " << CRPAFrac;
 				LOG("SuSAv2QE", pDEBUG) << "xsec is  " << xsec;
+#endif
 			}
 		else if(blendMode == 2){ // Exp blending in q (from Alexis)
 			double phi_q = (genie::constants::kPi / 2.) * (1 - 1./(1+std::exp( (Q3 - qBlendRef)/qBlendDel)) );
 			xsec = TMath::Sin(phi_q)*TMath::Sin(phi_q)*xsec_blen + TMath::Cos(phi_q)*TMath::Cos(phi_q)*xsec_crpa;
+#ifdef __GENIE_LOW_LEVEL_MESG_ENABLED__
 			LOG("SuSAv2QE", pDEBUG) << "Q3 is  " << Q3;
 			LOG("SuSAv2QE", pDEBUG) << "SuSAFrac is  " << TMath::Sin(phi_q)*TMath::Sin(phi_q);
 			LOG("SuSAv2QE", pDEBUG) << "CRPAFrac is  " << TMath::Cos(phi_q)*TMath::Cos(phi_q);
 			LOG("SuSAv2QE", pDEBUG) << "xsec is  " << xsec;
+#endif
 		}
 	}
 
@@ -526,9 +536,9 @@ double SuSAv2QELPXSec::XSecScaling(double xsec, const Interaction* interaction, 
 			<< " encountered in SuSAv2QELPXSec::XSec()";
 		xsec = 0.;
 	}
-
+#ifdef __GENIE_LOW_LEVEL_MESG_ENABLED__
 	LOG("SuSAv2QE", pDEBUG) << "XSec in cm2 / atom is  " << xsec / units::cm2;
-
+#endif
 	// This scaling should be okay-ish for the total xsec, but it misses
 	// the energy shift. To get this we should really just build releveant
 	// hadron tensors but there may be some ways to approximate it.
@@ -541,8 +551,10 @@ double SuSAv2QELPXSec::XSecScaling(double xsec, const Interaction* interaction, 
 		const FermiMomentumTable * kft = kftp->GetTable(fKFTable);
 		double KF_tgt = kft->FindClosestKF(target_pdg, kPdgProton);
 		double KF_ten = kft->FindClosestKF(tensor_pdg, kPdgProton);
+#ifdef __GENIE_LOW_LEVEL_MESG_ENABLED__
 		LOG("SuSAv2QE", pDEBUG) << "KF_tgt = " << KF_tgt;
 		LOG("SuSAv2QE", pDEBUG) << "KF_ten = " << KF_ten;
+#endif
 		double scaleFact = (KF_ten/KF_tgt); // A-scaling already applied in section above
 		xsec *= scaleFact;
 	}

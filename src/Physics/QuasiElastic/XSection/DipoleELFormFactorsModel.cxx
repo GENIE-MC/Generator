@@ -40,8 +40,9 @@ double DipoleELFormFactorsModel::Gep(const Interaction * interaction) const
   // calculate and return GNE
   double q2 = interaction->Kine().q2();
   double ge = 1. / TMath::Power(1-q2/fMv2, 2);
-
+#ifdef __GENIE_LOW_LEVEL_MESG_ENABLED__
   LOG("ELFormFactors", pDEBUG) << "Gep(q^2 = " << q2 << ") = " << ge;
+#endif
   return ge;
 }
 //____________________________________________________________________________
@@ -55,8 +56,9 @@ double DipoleELFormFactorsModel::Gmp(const Interaction * interaction) const
   // calculate & return Gm
   double q2 = interaction->Kine().q2();
   double gm = fMuP / TMath::Power(1-q2/fMv2, 2);
-
+#ifdef __GENIE_LOW_LEVEL_MESG_ENABLED__
   LOG("ELFormFactors", pDEBUG) << "Gmp(q^2 = " << q2 << ") = " << gm;
+#endif
   return gm;
 }
 //____________________________________________________________________________
@@ -65,8 +67,9 @@ double DipoleELFormFactorsModel::Gmn(const Interaction * interaction) const
   // calculate & return Gm
   double q2 = interaction->Kine().q2();
   double gm = fMuN / TMath::Power(1-q2/fMv2, 2);
-
+#ifdef __GENIE_LOW_LEVEL_MESG_ENABLED__
   LOG("ELFormFactors", pDEBUG) << "Gmn(q^2 = " << q2 << ") = " << gm;
+#endif
   return gm;
 }
 //____________________________________________________________________________

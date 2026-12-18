@@ -121,10 +121,10 @@ double HEDISPXSec::ds_dxdy(SF_xQ2 sf, double x, double y ) const
     double term1 = y * ( x*y );
     double term2 = ( 1 - y );
     double term3 = ( x*y*(1-y/2) );
-
+#ifdef __GENIE_LOW_LEVEL_MESG_ENABLED__
     LOG("HEDISPXSec", pDEBUG) << sf.F1 << "  " << sf.F2 << "  " << sf.F3;
     LOG("HEDISPXSec", pDEBUG) << term1*sf.F1 + term2*sf.F2 + term3*sf.F3;
-
+#endif
     return fmax( term1*sf.F1 + term2*sf.F2 + term3*sf.F3 , 0.);
 
 }

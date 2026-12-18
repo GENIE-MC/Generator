@@ -97,10 +97,10 @@ double AhrensNCELPXSec::XSec(
   double C     = 4*tau*(M/E)*Gm*Ga       * fa;
   double xsec0 = 0.5*kGF2/kPi;
   double xsec  = xsec0 * (A + B + (nusign)*C);
-
+#ifdef __GENIE_LOW_LEVEL_MESG_ENABLED__
   LOG("AhrensNCEL", pDEBUG)
     << "dXSec[vN,El]/dQ2 [FreeN](Ev = "<< E<< ", Q2 = "<< Q2 << ") = "<< xsec;
-
+#endif
   //-- The algorithm computes dxsec/dQ2
   //   Check whether variable tranformation is needed
   if(kps!=kPSQ2fE) {
@@ -117,10 +117,10 @@ double AhrensNCELPXSec::XSec(
 
   //-- number of scattering centers in the target
   int NNucl = (pdg::IsProton(nucpdgc)) ? target.Z() : target.N();
-
+#ifdef __GENIE_LOW_LEVEL_MESG_ENABLED__
   LOG("AhrensNCEL", pDEBUG)
        << "Nuclear suppression factor R(Q2) = " << R << ", NNucl = " << NNucl;
-
+#endif
   //-- compute nuclear cross section
   xsec *= (R*NNucl);
 

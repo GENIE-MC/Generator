@@ -66,8 +66,9 @@ QELEventGenerator::~QELEventGenerator()
 //___________________________________________________________________________
 void QELEventGenerator::ProcessEventRecord(GHepRecord * evrec) const
 {
+#ifdef __GENIE_LOW_LEVEL_MESG_ENABLED__
     LOG("QELEvent", pDEBUG) << "Generating QE event kinematics...";
-
+#endif
     // Get the random number generators
     RandomGen * rnd = RandomGen::Instance();
 
@@ -187,7 +188,9 @@ void QELEventGenerator::ProcessEventRecord(GHepRecord * evrec) const
 
         // Set the "bind_nucleon" flag to false in this call to ComputeFullQELPXSec
         // since we've already done that above
+#ifdef __GENIE_LOW_LEVEL_MESG_ENABLED__
         LOG("QELEvent", pDEBUG) << "cth0 = " << costheta << ", phi0 = " << phi;
+#endif
         double xsec = genie::utils::ComputeFullQELPXSec(interaction, fNuclModel,
           fXSecModel, costheta, phi, fEb, fHitNucleonBindingMode, fMinAngleEM, false);
 
@@ -278,10 +281,12 @@ void QELEventGenerator::ProcessEventRecord(GHepRecord * evrec) const
             this->AddTargetNucleusRemnant(evrec);
 
             break; // done
-        } else { // accept throw
+        } 
+#ifdef __GENIE_LOW_LEVEL_MESG_ENABLED__
+        else { // accept throw
             LOG("QELEvent", pDEBUG) << "Reject current throw...";
         }
-
+#endif
     } // iterations - while(1) loop
     LOG("QELEvent", pINFO) << "Done generating QE event kinematics!";
 }

@@ -55,8 +55,9 @@ double MArunAxialFormFactorModel::FA(const Interaction * interaction) const
   else
   dn = TMath::Power(1.-q2/fMa2, 2);
   double fa = fFA0/dn;
-
+#ifdef __GENIE_LOW_LEVEL_MESG_ENABLED__
   LOG("MArunAxialFormFactorModel", pDEBUG) << "FA(q^2 = " << q2 << ") = " << fa;
+#endif
   return fa;
 }
 //____________________________________________________________________________

@@ -306,14 +306,14 @@ INukeFateHALeg_t HAIntranuke::HadronFateHA(const GHepParticle * p) const
        frac_inel   *= frac_rescale;
        frac_abs    *= frac_rescale;
        frac_pipro  *= frac_rescale;
-
+#ifdef __GENIE_LOW_LEVEL_MESG_ENABLED__
        LOG("HAIntranuke", pDEBUG) 
           << "\n frac{" << INukeHadroFates::AsString(kIHALegFtCEx)     << "} = " << frac_cex
           << "\n frac{" << INukeHadroFates::AsString(kIHALegFtElas)    << "} = " << frac_elas
           << "\n frac{" << INukeHadroFates::AsString(kIHALegFtInelas)  << "} = " << frac_inel
 	  << "\n frac{" << INukeHadroFates::AsString(kIHALegFtAbs)     << "} = " << frac_abs
           << "\n frac{" << INukeHadroFates::AsString(kIHALegFtPiProd)  << "} = " << frac_pipro;
-
+#endif
        // compute total fraction (can be <1 if fates have been switched off)
        double tf = frac_cex      +
                    frac_elas     +
@@ -340,9 +340,11 @@ INukeFateHALeg_t HAIntranuke::HadronFateHA(const GHepParticle * p) const
     else if (pdgc==kPdgKP || pdgc==kPdgKM) {
        double frac_inel     = fHadroData->Frac(pdgc, kIHALegFtInelas,  ke);
        double frac_abs      = fHadroData->Frac(pdgc, kIHALegFtAbs,     ke);
+#ifdef __GENIE_LOW_LEVEL_MESG_ENABLED__
        LOG("HAIntranuke", pDEBUG) 
           << "\n frac{" << INukeHadroFates::AsString(kIHALegFtInelas)  << "} = " << frac_inel
 	  << "\n frac{" << INukeHadroFates::AsString(kIHALegFtAbs)     << "} = " << frac_abs;
+#endif
        // compute total fraction (can be <1 if fates have been switched off)
        double tf =  frac_inel     +  
 	 frac_abs;

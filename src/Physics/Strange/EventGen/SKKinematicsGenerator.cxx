@@ -161,9 +161,9 @@ void SKKinematicsGenerator::CalculateKin_AtharSingleKaon(GHepRecord * evrec) con
        costhetal = 1.0 - TMath::Exp(x);
        phikq = phikqmin + dphikq * rnd->RndKine().Rndm();
      }
-
+#ifdef __GENIE_LOW_LEVEL_MESG_ENABLED__
      LOG("SKKinematics", pDEBUG) << "Trying: Tk = " << tk << ", Tl = " << tl << ", cosThetal = " << costhetal << ", phikq = " << phikq;
-
+#endif
      // nucleon rest frame! these need to be boosted to the lab frame before they become actual particles
      interaction->KinePtr()->SetKV(kKVTk, tk);
      interaction->KinePtr()->SetKV(kKVTl, tl);

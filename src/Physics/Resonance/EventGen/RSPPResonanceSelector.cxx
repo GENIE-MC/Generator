@@ -134,13 +134,14 @@ Resonance_t RSPPResonanceSelector::SelectResonance(GHepRecord * evrec) const
   //-- Use the computed differential cross sections to select a resonance
   RandomGen * rnd = RandomGen::Instance();
   double R = xsec_sum * rnd->RndGen().Rndm();
-
+#ifdef __GENIE_LOW_LEVEL_MESG_ENABLED__
   SLOG("RESSelector", pDEBUG) << "R = " << R;
-
+#endif
   for(unsigned int ires = 0; ires < nres; ires++) {
+#ifdef __GENIE_LOW_LEVEL_MESG_ENABLED__
      SLOG("RESSelector", pDEBUG)
                     << "SUM-XSEC(0->" << ires <<") = " << xsec_vec[ires];
-
+#endif
      if(R < xsec_vec[ires]) {
         Resonance_t sres = fResList.ResonanceId(ires); // selected RES.
         LOG("RESSelector", pNOTICE)

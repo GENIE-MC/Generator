@@ -136,9 +136,9 @@ double HELeptonXSec::Integrate(
   delete func;
 
   xsec *= (1E-38 * units::cm2);
-
+#ifdef __GENIE_LOW_LEVEL_MESG_ENABLED__
   LOG("HELeptonXSec", pDEBUG) << "*** XSec["<<init_state.ProbePdg()<<","<<proc_info.ScatteringTypeAsString()<<","<<interaction->ExclTag().FinalLeptonPdg()<< "] (E=" << interaction->InitState().ProbeE(kRfLab) << ") = " << xsec / (1E-38 * units::cm2);
-
+#endif
   delete interaction;
   return xsec;
 }

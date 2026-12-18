@@ -81,13 +81,13 @@ double BetheBlochModel::dE_dx(double E, MuELMaterial_t mt) const
    double delta = 0;
    if(X0<X && X<X1) delta = 4.6052*X + a*TMath::Power(X1-X,m) + C;
    if(X>X1)         delta = 4.6052*X + C;
-
+#ifdef __GENIE_LOW_LEVEL_MESG_ENABLED__
    LOG("MuELoss", pDEBUG) << "density correction factor = " << delta;
    LOG("MuELoss", pDEBUG) << "max energy transfer (GeV) = " << Emaxt;
    LOG("MuELoss", pDEBUG) << "ionization potential (GeV)= " << I;
    LOG("MuELoss", pDEBUG) << "E = " << E << ", p2 = " << p2;
    LOG("MuELoss", pDEBUG) << "beta = " << beta << ", gamma = " << gamma;
-
+#endif
    // Calculate the -dE/dx
    double de_dx =  a2 * (2*kPi*Na*lamda2) * Z_A * (me/beta2) *
                     (TMath::Log( 2*me*beta2*gamma2*Emaxt/I2 ) -

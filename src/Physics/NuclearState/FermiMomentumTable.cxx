@@ -59,7 +59,9 @@ double FermiMomentumTable::FindClosestKF(int tgt_pdgc, int nucleon_pdgc) const
   bool isp = pdg::IsProton(nucleon_pdgc);
 
   if(fKFSets.count(tgt_pdgc) == 1) {
+#ifdef __GENIE_LOW_LEVEL_MESG_ENABLED__
      LOG("FermiP", pDEBUG) << "Got exact match in Fermi momenta table";
+#endif
      map<int, KF_t>::const_iterator table_iter = fKFSets.find(tgt_pdgc);
      if(isp) kf = table_iter->second.p;
      else    kf = table_iter->second.n;

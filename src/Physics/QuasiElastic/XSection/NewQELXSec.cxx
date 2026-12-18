@@ -48,7 +48,9 @@ NewQELXSec::NewQELXSec(std::string config) : XSecIntegratorI("genie::NewQELXSec"
 //____________________________________________________________________________
 double NewQELXSec::Integrate(const XSecAlgorithmI* model, const Interaction* in) const
 {
+#ifdef __GENIE_LOW_LEVEL_MESG_ENABLED__
   LOG("NewQELXSec",pDEBUG) << "Beginning integrate";
+#endif
   if ( !model->ValidProcess(in) ) return 0.;
 
   Interaction* interaction = new Interaction( *in );

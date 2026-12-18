@@ -76,13 +76,16 @@ void DISHadronicSystemGenerator::ProcessEventRecord(GHepRecord * evrec) const
 void DISHadronicSystemGenerator::SimulateFormationZone(
                                                    GHepRecord * evrec) const
 {
+#ifdef __GENIE_LOW_LEVEL_MESG_ENABLED__
   LOG("DISHadronicVtx", pDEBUG)
     << "Simulating formation zone for the DIS hadronic system";
-
+#endif
   GHepParticle * nucltgt = evrec->TargetNucleus();
   if (!nucltgt) {
+#ifdef __GENIE_LOW_LEVEL_MESG_ENABLED__
     LOG("DISHadronicVtx", pDEBUG)
      << "No nuclear target was found - No need to simulate formation zones";
+#endif
     return;
   }
   // Compute the nuclear radius & how far away a particle is being tracked by

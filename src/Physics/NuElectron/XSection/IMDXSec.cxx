@@ -49,7 +49,9 @@ double IMDXSec::Integrate(
 
   const KPhaseSpace & kps = in->PhaseSpace();
   if(!kps.IsAboveThreshold()) {
+#ifdef __GENIE_LOW_LEVEL_MESG_ENABLED__
      LOG("IMDXSec", pDEBUG)  << "*** below energy threshold";
+#endif
      return 0;
   }
   Range1D_t yl = kps.Limits(kKVy);
