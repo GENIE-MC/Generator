@@ -187,29 +187,17 @@ void QPMDISStrucFuncBase::Calculate(const Interaction * interaction) const
 
   if(tgt.HitQrkIsSet()) {
 
-     int  qpdg = tgt.HitQrkPdg();
-     bool sea  = tgt.HitSeaQrk();
+    int  qpdg = tgt.HitQrkPdg();
+    bool sea  = tgt.HitSeaQrk();
 
-     bool is_u    = pdg::IsUQuark     (qpdg);
-     bool is_ubar = pdg::IsAntiUQuark (qpdg);
-     bool is_d    = pdg::IsDQuark     (qpdg);
-     bool is_dbar = pdg::IsAntiDQuark (qpdg);
-     bool is_s    = pdg::IsSQuark     (qpdg);
-     bool is_sbar = pdg::IsAntiSQuark (qpdg);
-     bool is_c    = pdg::IsCQuark     (qpdg);
-     bool is_cbar = pdg::IsAntiCQuark (qpdg);
-
-     if      (!sea && is_u   ) { switch_uv   = 1; }
-     else if ( sea && is_u   ) { switch_us   = 1; }
-     else if ( sea && is_ubar) { switch_ubar = 1; }
-     else if (!sea && is_d   ) { switch_dv   = 1; }
-     else if ( sea && is_d   ) { switch_ds   = 1; }
-     else if ( sea && is_dbar) { switch_dbar = 1; }
-     else if ( sea && is_s   ) { switch_s    = 1; }
-     else if ( sea && is_sbar) { switch_sbar = 1; }
-     else if ( sea && is_c   ) { switch_c    = 1; }
-     else if ( sea && is_cbar) { switch_cbar = 1; }
-     else return;
+    bool is_u    = pdg::IsUQuark     (qpdg);
+    bool is_ubar = pdg::IsAntiUQuark (qpdg);
+    bool is_d    = pdg::IsDQuark     (qpdg);
+    bool is_dbar = pdg::IsAntiDQuark (qpdg);
+    bool is_s    = pdg::IsSQuark     (qpdg);
+    bool is_sbar = pdg::IsAntiSQuark (qpdg);
+    bool is_c    = pdg::IsCQuark     (qpdg);
+    bool is_cbar = pdg::IsAntiCQuark (qpdg);
 
      // make sure user inputs make sense
     if(is_nu    && is_CC && is_u   ) return;
@@ -220,6 +208,44 @@ void QPMDISStrucFuncBase::Calculate(const Interaction * interaction) const
     if(is_nubar && is_CC && is_cbar) return;
     if(is_nubar && is_CC && is_d   ) return;
     if(is_nubar && is_CC && is_s   ) return;
+
+    if      (!sea && is_u   ) { switch_uv   = 1; }
+    else if ( sea && is_u   ) { switch_us   = 1; }
+    else if ( sea && is_ubar) { switch_ubar = 1; }
+    else if (!sea && is_d   ) { switch_dv   = 1; }
+    else if ( sea && is_d   ) { switch_ds   = 1; }
+    else if ( sea && is_dbar) { switch_dbar = 1; }
+    else if ( sea && is_s   ) { switch_s    = 1; }
+    else if ( sea && is_sbar) { switch_sbar = 1; }
+    else if ( sea && is_c   ) { switch_c    = 1; }
+    else if ( sea && is_cbar) { switch_cbar = 1; }
+    else return;
+
+  } else if (is_NC || is_EM) {
+    switch_uv    = 1.;
+    switch_us    = 1.;
+    switch_ubar  = 1.;
+    switch_dv    = 1.;
+    switch_ds    = 1.;
+    switch_dbar  = 1.;
+    switch_s     = 1.;
+    switch_sbar  = 1.;
+    switch_c     = 1.;
+    switch_cbar  = 1.;
+  } else if (is_CC && is_nu) {
+    switch_ubar  = 1.;
+    switch_dv    = 1.;
+    switch_ds    = 1.;
+    switch_s     = 1.;
+    switch_cbar  = 1.;
+  } else if (is_CC && is_nubar) {
+    switch_uv    = 1.;
+    switch_us    = 1.;
+    switch_dbar  = 1.;
+    switch_sbar  = 1.;
+    switch_c     = 1.;
+  } else {
+    return;
   }
 
   // Compute PDFs [both at (scaling-var,Q2) and (slow-rescaling-var,Q2)
@@ -485,7 +511,7 @@ double QPMDISStrucFuncBase::Q2(const Interaction * interaction) const
   // if Q2 was not set, then compute it from x,y,Ev,Mnucleon
   if (kinematics.KVSet(kKVy)) {
     const InitialState & init_state = interaction->InitState();
-    double Mn = init_state.Tgt().HitNucP4Ptr()->M(); // could be off-shell
+    double Mn = init_state.TgtPtr()->HitNucP4Ptr()->M(); // could be off-shell
     //double x     = this->ScalingVar(interaction);       // could be redefined
     double x     = kinematics.x();
     double y     = kinematics.y();

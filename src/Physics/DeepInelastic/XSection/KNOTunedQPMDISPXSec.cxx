@@ -19,6 +19,7 @@
 
 #include "Framework/Algorithm/AlgConfigPool.h"
 #include "Framework/Conventions/Constants.h"
+#include "Framework/Conventions/Controls.h"
 #include "Framework/Conventions/GBuild.h"
 #include "Framework/Conventions/KineVar.h"
 #include "Framework/Conventions/RefFrame.h"
@@ -95,7 +96,7 @@ KNOTunedQPMDISPXSec::DISRESJoinSuppressionFactor(const Interaction *in) const {
   //
   double R = 0, Ro = 0;
 
-  const double Wmin = kNeutronMass + kPionMass + 1E-3;
+  const double Wmin = kNeutronMass + kPionMass + controls::kASmallNum;
 
   const InitialState &ist = in->InitState();
   const ProcessInfo &pi = in->ProcInfo();
@@ -114,10 +115,8 @@ KNOTunedQPMDISPXSec::DISRESJoinSuppressionFactor(const Interaction *in) const {
     //
     mprob = fHadronizationModel->MultiplicityProb(in, "+LowMultSuppr");
     R = 1;
-    if (mprob) {
-      R = mprob->Integral("width");
-      delete mprob;
-    }
+    R = mprob ? mprob->Integral("width") : 0;
+    delete mprob;
   } else {
 
     // ** Precompute/cache the reduction factors and then use the

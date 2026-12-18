@@ -70,7 +70,8 @@ public:
   // members from configuration options
   virtual void Configure(const Registry & config);
   virtual void Configure(string config);
-
+  TH1D *         MultiplicityProb      (const Interaction*, Option_t* opt = "")      const;
+  
   friend class KNOTunedQPMDISPXSec ;
 
 private:
@@ -80,7 +81,6 @@ private:
   TClonesArray * Hadronize             (const Interaction* )                         const;
   double         Weight                (void)                                        const;
   PDGCodeList *  SelectParticles       (const Interaction*)                          const;
-  TH1D *         MultiplicityProb      (const Interaction*, Option_t* opt = "")      const;
   bool           AssertValidity        (const Interaction * i)                       const;
   PDGCodeList *  GenerateHadronCodes   (int mult, int maxQ, double W)                const;
   int            GenerateBaryonPdgCode (int mult, int maxQ, double W)                const;
