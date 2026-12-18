@@ -149,10 +149,12 @@ void AGCharmPythiaBaseHadro2023::ProcessEventRecord(GHepRecord * event) const
     particle -> SetStatus( ist ) ;
 
     int im  = mom + 1 + particle -> FirstMother() ;
+    int lm  = ( particle -> LastMother()    == -1) ? -1 : mom + 1 + particle -> LastMother();
     int ifc = ( particle -> FirstDaughter() == -1) ? -1 : mom + 1 + particle -> FirstDaughter();
     int ilc = ( particle -> LastDaughter()  == -1) ? -1 : mom + 1 + particle -> LastDaughter();
 
     particle -> SetFirstMother( im ) ;
+    particle -> SetLastMother ( lm ) ;
     if ( ifc > -1 ) {
       particle -> SetFirstDaughter( ifc ) ;
       particle -> SetLastDaughter( ilc ) ;
@@ -162,6 +164,24 @@ void AGCharmPythiaBaseHadro2023::ProcessEventRecord(GHepRecord * event) const
     particle -> SetPosition( vtx ) ;
 
     event->AddParticle(*particle);
+  }
+
+  // GHepRecord fills daughter lists only from each particle's FirstMother.
+  // Fragments with a distinct second mother (the remnant diquark, when the
+  // remnant was hadronized by PYTHIA8) list both quark and diquark as mothers:
+  // give the second mother the same daughter range as the first.
+  int nentries = event->GetEntries();
+  for (int i = mom + 1; i < nentries; ++i) {
+    GHepParticle * p = event->Particle(i);
+    int fm = p->FirstMother();
+    int lm = p->LastMother();
+    if ( fm < 0 || lm < 0 || lm == fm ) continue;
+    GHepParticle * m1 = event->Particle(fm);
+    GHepParticle * m2 = event->Particle(lm);
+    if ( m1 && m2 && m2->FirstDaughter() == -1 ) {
+      m2->SetFirstDaughter( m1->FirstDaughter() );
+      m2->SetLastDaughter ( m1->LastDaughter()  );
+    }
   }
 
   particle_list -> Delete() ;
@@ -431,7 +451,7 @@ TClonesArray * AGCharmPythiaBaseHadro2023::Hadronize(
     new ((*particle_list)[1]) GHepParticle (kPdgHadronicBlob,kIStNucleonTarget,
             -1,-1,2,2, p4R.Px(),p4R.Py(),p4R.Pz(),p4R.E(), 0,0,0,0);
     new ((*particle_list)[2]) GHepParticle (fs_nucleon_pdg,kIStStableFinalState,
-            1,1,-1,-1, p4R.Px(),p4R.Py(),p4R.Pz(),p4R.E(), 0,0,0,0);
+            1,-1,-1,-1, p4R.Px(),p4R.Py(),p4R.Pz(),p4R.E(), 0,0,0,0);
 
     return particle_list;
   }
@@ -672,7 +692,7 @@ TClonesArray * AGCharmPythiaBaseHadro2023::Hadronize(
         int pdgc = pd[i];
         TLorentzVector * p4d = fPhaseSpaceGenerator.GetDecay(i);
         new ( (*particle_list)[rpos+i] ) GHepParticle(
-           pdgc,kIStStableFinalState,1,1,-1,-1,p4d->Px(),p4d->Py(),p4d->Pz(),p4d->Energy(),
+           pdgc,kIStStableFinalState,1,-1,-1,-1,p4d->Px(),p4d->Py(),p4d->Pz(),p4d->Energy(),
            0,0,0,0);
      }
   }

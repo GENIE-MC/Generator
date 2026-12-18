@@ -13,6 +13,7 @@
 
 #include <RVersion.h>
 #include <TClonesArray.h>
+#include <TMath.h>
 
 #include <vector>
 // Avoid the inclusion of dlfcn.h by Pythia.h that CINT is not able to process
@@ -293,6 +294,23 @@ bool Pythia8Hadro2019::Hadronize(GHepRecord *
         event->AddParticle(particle);
      }// copy?
   }// loop over particles
+
+  // The fragmentation products list both the quark (mom+1) and the diquark
+  // (mom+2) as mothers, but GHepRecord fills daughter lists only from each
+  // particle's FirstMother, so only the quark gets a daughter range.
+  // Give the diquark the same range.
+  GHepParticle * quark   = event->Particle(mom+1);
+  GHepParticle * diquark = event->Particle(mom+2);
+  if ( quark && diquark &&
+       pdg::IsQuark  (TMath::Abs(quark  ->Pdg())) &&
+       pdg::IsDiQuark(TMath::Abs(diquark->Pdg())) ) {
+    diquark->SetFirstDaughter(quark->FirstDaughter());
+    diquark->SetLastDaughter (quark->LastDaughter());
+  } else {
+    LOG("Pythia8Had", pWARN)
+      << "Expected quark/diquark at slots " << mom+1 << "," << mom+2
+      << "; diquark daughter list not set";
+  }
 
   return true;
 

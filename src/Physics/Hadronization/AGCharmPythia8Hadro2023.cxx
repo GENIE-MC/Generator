@@ -185,7 +185,16 @@ bool AGCharmPythia8Hadro2023::HadronizeRemnant (int qrkSyst1, int qrkSyst2,
   GHepStatus_t istfin = kIStHadronInTheNucleus; /// should be testing on is_nucleus
   // from interaction->InitState().Tgt().IsNucleus();
 
-  int mom = -1; // event->FinalStateHadronicSystemPosition();
+  // Positions in particle_list (AGCharmPythiaBaseHadro2023 shifts them to
+  // event-record positions): slot 1 holds the hadronic blob, and the quark
+  // and diquark (Pythia status -23) are the first two entries copied below.
+  // As in AGCharmPythia6Hadro2023, the quark and diquark are daughters of the
+  // blob; as in Pythia8Hadro2019, the fragments have (quark, diquark) as
+  // their (first, last) mothers. With the history kept, the hadrons PYTHIA
+  // decayed are fragments too, and their decay products point to them alone.
+  const int iblob    = 1;
+  const int iquark   = rpos;
+  const int idiquark = rpos + 1;
   const TLorentzVector vtx(0,0,0,0);
 
   // Optionally keep the hadronization history (see Pythia8Hadro2019): hadrons
@@ -202,7 +211,9 @@ bool AGCharmPythia8Hadro2023::HadronizeRemnant (int qrkSyst1, int qrkSyst2,
     int particle_pdg_code      = fEvent[i].id();
     int pythia_particle_status = fEvent[i].status();
 
+#ifdef __GENIE_LOW_LEVEL_MESG_ENABLED__
     GHepParticle* bremn = 0; // boosted remnant
+#endif
 
     // sanity check
     if (pythia_particle_status > 0 ) {
@@ -249,14 +260,27 @@ bool AGCharmPythia8Hadro2023::HadronizeRemnant (int qrkSyst1, int qrkSyst2,
       if (not_hadr) { ist = kIStStableFinalState; }
       if (decayed)  { ist = kIStDecayedState;     }
 
-      int mother1 = mom;
+      int mother1 = iblob;
       int mother2 = -1;
+      if (pythia_particle_status > 0 || decayed) {
+        mother1 = iquark;
+        mother2 = idiquark;
+      }
       if (keep_history &&
           pythia_particle_status != kPythia8StFragmentedStringEnd) {
-        // nearest copied ancestor: a decayed hadron or the remnant q / qq
+        // decay products point to the decayed hadron they come from: follow
+        // the PYTHIA first-mother chain up to the nearest copied decayed
+        // hadron; stop at the string ends (q, qq), which keep the mothers above
         int im = fEvent[i].mother1();
-        while (im > 0 && list_pos[im] < 0) { im = fEvent[im].mother1(); }
-        if (im > 0) { mother1 = list_pos[im]; }
+        while (im > 0 && list_pos[im] < 0 &&
+               fEvent[im].status() != kPythia8StFragmentedStringEnd) {
+          im = fEvent[im].mother1();
+        }
+        if (im > 0 && list_pos[im] >= 0 &&
+            fEvent[im].status() != kPythia8StFragmentedStringEnd) {
+          mother1 = list_pos[im];
+          mother2 = -1;
+        }
       }
 
       int daughter1 = -1;
@@ -273,24 +297,29 @@ bool AGCharmPythia8Hadro2023::HadronizeRemnant (int qrkSyst1, int qrkSyst2,
       // create GHepParticle
 
       list_pos[i] = rpos;
-      bremn = new ((*particle_list)[rpos++]) GHepParticle(
-                                                          particle_pdg_code, // pdg
-                                                          ist,               // status
-                                                          mother1,           // first parent
-                                                          mother2,           // second parent
-                                                          daughter1,         // first daughter
-                                                          daughter2,         // second daughter
-                                                          p4.Px(),           // px
-                                                          p4.Py(),           // py
-                                                          p4.Pz(),           // pz
-                                                          p4.Energy(),       // e
-                                                          vtx.X(),           // x
-                                                          vtx.Y(),           // y
-                                                          vtx.Z(),           // z
-                                                          vtx.T()            // t
-                                                          );
+#ifdef __GENIE_LOW_LEVEL_MESG_ENABLED__
+      bremn =
+#endif
+        new ((*particle_list)[rpos++]) GHepParticle(
+                                                    particle_pdg_code, // pdg
+                                                    ist,               // status
+                                                    mother1,           // first parent
+                                                    mother2,           // second parent
+                                                    daughter1,         // first daughter
+                                                    daughter2,         // second daughter
+                                                    p4.Px(),           // px
+                                                    p4.Py(),           // py
+                                                    p4.Pz(),           // pz
+                                                    p4.Energy(),       // e
+                                                    vtx.X(),           // x
+                                                    vtx.Y(),           // y
+                                                    vtx.Z(),           // z
+                                                    vtx.T()            // t
+                                                    );
 
-      //std::cout << "bremn " << rpos-1 << "||" << *bremn << std::endl;
+#ifdef __GENIE_LOW_LEVEL_MESG_ENABLED__
+      LOG("Pythia8Had", pDEBUG) << "bremn " << rpos-1 << "||" << *bremn;
+#endif
 
     } // if (copy)
   } // loop over particles in pythia event record
