@@ -99,19 +99,12 @@ bool AGCharmPythia6Hadro2023::HadronizeRemnant (int qrkSyst1, int qrkSyst2,
 #ifdef __GENIE_PYTHIA6_ENABLED__
 
   //
-  // Run PYTHIA for the hadronization of remnant system
+  // Run PYTHIA for the hadronization of remnant system.
+  // Which particles PYTHIA may decay here is set by Pythia6Decayer2023
+  // from CommonDecay.xml.
   //
-  fPythia->SetMDCY(fPythia->Pycomp(kPdgPi0),              1,0); // don't decay pi0
-  fPythia->SetMDCY(fPythia->Pycomp(kPdgP33m1232_DeltaM),  1,1); // decay Delta+
-  fPythia->SetMDCY(fPythia->Pycomp(kPdgP33m1232_Delta0),  1,1); // decay Delta++
-  fPythia->SetMDCY(fPythia->Pycomp(kPdgP33m1232_DeltaP),  1,1); // decay Delta++
-  fPythia->SetMDCY(fPythia->Pycomp(kPdgP33m1232_DeltaPP), 1,1); // decay Delta++
-  //   fPythia->SetMDCY(fPythia->Pycomp(kPdgDeltaP),  1,1); // decay Delta+
-  //   fPythia->SetMDCY(fPythia->Pycomp(kPdgDeltaPP), 1,1); // decay Delta++
   int ip = 0;
   py2ent_(&ip, &qrkSyst1, &qrkSyst2, &WR); // hadronize
-
-  fPythia->SetMDCY(fPythia->Pycomp(kPdgPi0),1,1); // restore
 
   //-- Get PYTHIA's LUJETS event record
   TClonesArray * pythia_remnants = 0;
