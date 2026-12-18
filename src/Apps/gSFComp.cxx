@@ -83,8 +83,8 @@ bool includeHadSup = true;
 unsigned int n = 100;
 double e = 0.;
 std::string interac = "CC";
-std::string fermiMotion = "LocalFGM/Default";
-int nFermiSamples = 100;
+//std::string fermiMotion = "LocalFGM/Default";
+//int nFermiSamples = 100;
 double fR0 = 1.4;
 double fSin48w = TMath::Power(TMath::Sin(0.501716712132), 4);
 // function prototypes
@@ -172,10 +172,10 @@ void MakePlots(void) {
           new TH1D("dsigmadx",
                    "Differential cross section;x; d#sigma/dx [cm^{2}]",
                    n, x_arr);
-      TH1D *hdsdxWFM =
-          new TH1D("dsigmadxWFermi",
-                   "Differential cross section with Fermi;x; d#sigma/dx [cm^{2}]",
-                   n, x_arr);
+//      TH1D *hdsdxWFM =
+//          new TH1D("dsigmadxWFermi",
+//                   "Differential cross section with Fermi;x; d#sigma/dx [cm^{2}]",
+//                   n, x_arr);
       for (unsigned int nx = 0; nx < n; nx++) {
 
         const double x = (x_arr[nx] + x_arr[nx + 1]) / 2;
@@ -235,42 +235,42 @@ void MakePlots(void) {
             delete mprob;
           }
           const double xs = XSec(interaction, &sf);
-          double xs_wFermi = 0;
           hXSec->Fill(x, Q2, xs * R);
           dsdx += xs * R * (Q2_arr[nq + 1] - Q2_arr[nq]);
-          Target *tgt = interaction->InitStatePtr()->TgtPtr();
-          TLorentzVector * p4 = tgt->HitNucP4Ptr();
-          int nAccepted = 0;
-          for (int i = 0 ; i < nFermiSamples && !(!FermiMom); i++) {
-            if(!FermiMom->GenerateNucleon(*tgt, RandomGen::Instance()->RndFsi().Rndm() * fR0 * TMath::Power(pdg::IonPdgCodeToA (target), 1./3.))){continue;}
-            TVector3 p3 = FermiMom->Momentum3();
-            bool is_p  = pdg::IsProton(t);
-            int Z = (is_p) ? pdg::IonPdgCodeToZ (target) -1: pdg::IonPdgCodeToZ (target);
-            int A = pdg::IonPdgCodeToA (target) - 1;
-            int ipdgc = pdg::IonPdgCode(A, Z);
-            double Mf  = PDGLibrary::Instance()->Find(ipdgc) -> Mass(); // remnant nucleus mass
-            double Mi  = PDGLibrary::Instance()->Find(target)  -> Mass(); // initial nucleus mass
-            double EN = Mi - TMath::Sqrt(p3.Mag2() + Mf*Mf);
-            p4->SetPx( p3.Px() );
-            p4->SetPy( p3.Py() );
-            p4->SetPz( p3.Pz() );
-            p4->SetE ( EN      );
-            kinematics::UpdateWYFromXQ2(interaction);
-            if (!std::isfinite(interaction->KinePtr()->y()) 
-            || !std::isfinite(interaction->KinePtr()->W()) 
-            || interaction->KinePtr()->y() <= 0. || interaction->KinePtr()->y() >= 1. ||
-                interaction->KinePtr()->W() < kNeutronMass + kPionMass) {
-              continue;
-            }
-            sf.Calculate(interaction);
-            xs_wFermi += XSec(interaction, &sf);
-            nAccepted++;
-          }
-          dsdxwFM += xs_wFermi / nAccepted * R * (Q2_arr[nq + 1] - Q2_arr[nq]);
+ //         double xs_wFermi = 0;
+//          Target *tgt = interaction->InitStatePtr()->TgtPtr();
+//          TLorentzVector * p4 = tgt->HitNucP4Ptr();
+//          int nAccepted = 0;
+//          for (int i = 0 ; i < nFermiSamples && !(!FermiMom); i++) {
+//            if(!FermiMom->GenerateNucleon(*tgt, RandomGen::Instance()->RndFsi().Rndm() * fR0 * TMath::Power(pdg::IonPdgCodeToA (target), 1./3.))){continue;}
+//            TVector3 p3 = FermiMom->Momentum3();
+//            bool is_p  = pdg::IsProton(t);
+//            int Z = (is_p) ? pdg::IonPdgCodeToZ (target) -1: pdg::IonPdgCodeToZ (target);
+//            int A = pdg::IonPdgCodeToA (target) - 1;
+//            int ipdgc = pdg::IonPdgCode(A, Z);
+//            double Mf  = PDGLibrary::Instance()->Find(ipdgc) -> Mass(); // remnant nucleus mass
+//            double Mi  = PDGLibrary::Instance()->Find(target)  -> Mass(); // initial nucleus mass
+//            double EN = Mi - TMath::Sqrt(p3.Mag2() + Mf*Mf);
+//            p4->SetPx( p3.Px() );
+//            p4->SetPy( p3.Py() );
+//            p4->SetPz( p3.Pz() );
+//            p4->SetE ( EN      );
+//            kinematics::UpdateWYFromXQ2(interaction);
+//            if (!std::isfinite(interaction->KinePtr()->y()) 
+//            || !std::isfinite(interaction->KinePtr()->W()) 
+//            || interaction->KinePtr()->y() <= 0. || interaction->KinePtr()->y() >= 1. ||
+//                interaction->KinePtr()->W() < kNeutronMass + kPionMass) {
+//              continue;
+//            }
+//            sf.Calculate(interaction);
+//            xs_wFermi += XSec(interaction, &sf);
+//            nAccepted++;
+//          }
+//          dsdxwFM += xs_wFermi / nAccepted * R * (Q2_arr[nq + 1] - Q2_arr[nq]);
           delete interaction;
         }
         hdsdx->Fill(x, dsdx);
-        hdsdxWFM->Fill(x, dsdxwFM);
+//        hdsdxWFM->Fill(x, dsdxwFM);
       }
 
       targetDir->cd();
@@ -283,7 +283,7 @@ void MakePlots(void) {
       if (0 < e){
         hXSec->Write();
         hdsdx->Write();
-        hdsdxWFM->Write();
+//        hdsdxWFM->Write();
       }
       delete hF1;
       delete hF2;
@@ -293,7 +293,7 @@ void MakePlots(void) {
       if (0 < e){
         delete hXSec;
         delete hdsdx;
-        delete hdsdxWFM;
+//        delete hdsdxWFM;
       }
     }
   }
@@ -375,9 +375,9 @@ void GetCommandLineArgs(int argc, char **argv) {
   if (parser.OptionExists('n')) {
     n = parser.ArgAsInt('n');
   }
-  if (parser.OptionExists('m')) {
-    nFermiSamples = parser.ArgAsInt('m');
-  }
+//  if (parser.OptionExists('m')) {
+//    nFermiSamples = parser.ArgAsInt('m');
+//  }
   if (parser.OptionExists('t')) {
     target = parser.ArgAsInt('t');
     if ((target < kPdgTgtFreeN)) {
@@ -386,10 +386,10 @@ void GetCommandLineArgs(int argc, char **argv) {
       exit(1);
     }
   }
-  if (parser.OptionExists("nuclear-model")) {
-    fermiMotion = parser.Arg("nuclear-model");
-  }
-
+//  if (parser.OptionExists("nuclear-model")) {
+//    fermiMotion = parser.Arg("nuclear-model");
+//  }
+//
   if (parser.OptionExists("structure-function")) {
     gOptSF = parser.Arg("structure-function");
     LOG("gsfcomp", pNOTICE) << "Input structure functions: " << gOptSF;
@@ -498,30 +498,30 @@ void GetAlgorithms(void) {
     gSFAlgList.push_back(sf_alg);
   }
   assert(vsfset.size() == gSFAlgList.size());
-  if (fermiMotion != "") {
-    std::vector<std::string> vsf = str::Split(fermiMotion, "/");
-    if (vsf.size() != 2) {
-      LOG("gsfcomp", pFATAL)
-          << "Need to specify both an algorithm name and configuration "
-          << "as in BY00StrucFunc/Default";
-      gAbortingInErr = true;
-      exit(1);
-    }
-    std::string alg_name = "genie::" + vsf[0];
-    std::string alg_conf = vsf[1];
-    AlgFactory *algf = AlgFactory::Instance();
-    FermiMom = dynamic_cast<const NuclearModelI *>(
-        algf->GetAlgorithm(alg_name, alg_conf));
-    if (!FermiMom) {
-      LOG("gsfcomp", pFATAL)
-          << "Couldn't instantiate " << alg_name << "/" << alg_conf;
-      gAbortingInErr = true;
-      exit(1);
-    }
-    LOG("gsfcomp", pINFO) << "\n Instantiated: " << FermiMom->Id()
-                          << " with the following configuration: "
-                          << FermiMom->GetConfig();
-  }
+//  if (fermiMotion != "") {
+//    std::vector<std::string> vsf = str::Split(fermiMotion, "/");
+//    if (vsf.size() != 2) {
+//      LOG("gsfcomp", pFATAL)
+//          << "Need to specify both an algorithm name and configuration "
+//          << "as in BY00StrucFunc/Default";
+//      gAbortingInErr = true;
+//      exit(1);
+//    }
+//    std::string alg_name = "genie::" + vsf[0];
+//    std::string alg_conf = vsf[1];
+//    AlgFactory *algf = AlgFactory::Instance();
+//    FermiMom = dynamic_cast<const NuclearModelI *>(
+//        algf->GetAlgorithm(alg_name, alg_conf));
+//    if (!FermiMom) {
+//      LOG("gsfcomp", pFATAL)
+//          << "Couldn't instantiate " << alg_name << "/" << alg_conf;
+//      gAbortingInErr = true;
+//      exit(1);
+//    }
+//    LOG("gsfcomp", pINFO) << "\n Instantiated: " << FermiMom->Id()
+//                          << " with the following configuration: "
+//                          << FermiMom->GetConfig();
+//  }
     std::vector<std::string> vsf = str::Split(hadModel, "/");
     if (vsf.size() != 2) {
       LOG("gsfcomp", pFATAL)
