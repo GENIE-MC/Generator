@@ -33,4 +33,13 @@ else
   $(info $(PACKAGE) not built against Pythia8 )
 endif
 
+ifeq ($(strip $(GOPT_ENABLE_GEANT4_INTERFACE)),YES)
+  CXXFLAGS               += $(GEANT4_FLAGS)
+  CPP_INCLUDES           += $(GEANT4_INCLUDES)
+  ROOT_DICT_GEN_INCLUDES += $(GEANT4_INCLUDES)
+  EXTRA_EXT_LIBS         += $(GEANT4_LIBRARIES)
+else
+  $(info $(PACKAGE) not built against Geant4 )
+endif
+
 FORCE:

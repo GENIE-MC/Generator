@@ -9,6 +9,7 @@
 
 // GENIE
 #include "HINCLCascadeIntranuke.h"
+#include "Framework/Numerical/RandomGen.h" // for seed setting
 
 // INCL++
 #include "G4INCLConfig.hh"
@@ -173,6 +174,33 @@ void HINCLCascadeIntranuke::LoadConfig(void)
   LOG("HINCLCascadeIntranuke", pDEBUG)
   << "doCascade new G4INCL::INCL";
   theINCLModel = new G4INCL::INCL(theINCLConfig);
+
+  // If we were not given an explicit seed in the HINCLCascadeIntranuke xml with "--random-seeds" in
+  // the INCL-extra-flags param, sync the seed with the one that GENIE uses
+  // INCL uses Ranecu or Ranecu3 (see ${INCLXX_DIR}/source/utils/src/G4INCLRanecu(3).cc) 
+  // so it needs 3 components. Also see Comp Phys Communn 175 (2006) 440-450
+
+  if( extra_incl_flags.find("random-seeds") == std::string::npos ) {
+    long int gseed = RandomGen::Instance()->GetSeed();
+    if(gseed < 0) {
+      LOG( "HINCLCascadeIntranuke", pWARN )
+	<< "The RandomGen seed is negative, somehow... Multiplying by -1 to make it positive.";
+      gseed *= -1;
+    }
+    
+    const int64_t modulus = 2147482739; // smallest of all moduli in Ranecu(3)
+    int64_t s = gseed % (modulus - 1);
+    if( s < 0 ) { s += (modulus - 1); }
+
+    G4INCL::Random::SeedVector sv; // constructing the 3 seed vector
+    sv.push_back( static_cast<int>(s + 1) );
+    sv.push_back( static_cast<int>((s * 123 + 1) % (modulus - 1) + 1) );
+    sv.push_back( static_cast<int>((s * 789 + 2) % (modulus - 1) + 1) );
+    G4INCL::Random::setSeeds(sv);
+
+    LOG( "HINCLCascadeIntranuke", pNOTICE ) 
+      << "Passed random seed vector " << sv[0] << "," << sv[1] << "," << sv[2] << " to INCL";
+  } // check for user-given INCL seeds
 
   // code copied fomr INCL's main/src/INCLCascade.cc
   // with additions for GENIE messenger system
