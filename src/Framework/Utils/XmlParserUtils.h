@@ -128,7 +128,46 @@ namespace xml   {
   TH1F *         GetTH1F        (xmlDocPtr xml_doc, string node_path, string base_dir = "<env>");  
   TH1D *         GetTH1D        (xmlDocPtr xml_doc, string node_path, string base_dir = "<env>");  
   TH2D *         GetTH2D        (xmlDocPtr xml_doc, string node_path, string base_dir = "<env>");  
-  TVectorD *     GetTVectorD    (xmlDocPtr xml_doc, string node_path, string base_dir = "<env>");  
+  TVectorD *     GetTVectorD    (xmlDocPtr xml_doc, string node_path, string base_dir = "<env>"); 
+
+  //____________________________________________________________________________
+  template <typename Map, typename KeyConvert, typename ValueConvert>
+  Map GetMap(
+      xmlDocPtr xml_doc,
+      string node_path,
+      string element_name,
+      string key_attribute,
+      KeyConvert key_convert,
+      ValueConvert value_convert)
+  {
+    Map result;
+    xmlNodePtr node = genie::utils::xml::FindNode(xml_doc, node_path);
+    if(node == NULL) return result;
+
+    xmlNodePtr child = node->xmlChildrenNode;
+    for( ; child != NULL; child = child->next) {
+      if(child->type != XML_ELEMENT_NODE) continue;
+      if(xmlStrcmp(child->name, BAD_CAST element_name.c_str())) continue;
+
+      xmlChar *key = xmlGetProp(child, BAD_CAST key_attribute.c_str());
+      if(key == NULL) continue;
+      xmlChar *value = xmlNodeListGetString(xml_doc, child->xmlChildrenNode, 1);
+      
+      if(value == NULL) {
+        xmlFree(key);
+        continue;
+      }
+
+      string key_string = genie::utils::xml::TrimSpacesClean(key);
+      string value_string = genie::utils::xml::TrimSpacesClean(value);
+
+      result[key_convert(key_string)] = value_convert(value_string);
+      xmlFree(key);
+      xmlFree(value);
+    }
+
+    return result;
+  };
 /*
   TMatrixDSym *  GetTMatrixDSym (xmlDocPtr xml_doc, string node_path, string base_dir = "<env>");  
   TMatrixD *     GetTMatrixD    (xmlDocPtr xml_doc, string node_path, string base_dir = "<env>");  
