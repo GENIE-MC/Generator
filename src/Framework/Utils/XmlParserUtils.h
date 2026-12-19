@@ -31,6 +31,7 @@
 
 #include <TSystem.h>
 #include <TVectorT.h>
+#include <TMatrixD.h>
 
 #include "Framework/Utils/StringUtils.h"
 #include "Framework/Utils/RunOpt.h"
@@ -122,6 +123,7 @@ namespace xml   {
   string         GetROOTFileName(xmlDocPtr xml_doc, string node_path);
   string         GetROOTObjName (xmlDocPtr xml_doc, string node_path);
   string         GetROOTObjType (xmlDocPtr xml_doc, string node_path);
+  TMatrixD *     GetTMatrixD    (xmlDocPtr xml_doc, string node_path); 
   TFile *        GetTFile       (xmlDocPtr xml_doc, string node_path, string base_dir = "<env>");
   TH1F *         GetTH1F        (xmlDocPtr xml_doc, string node_path, string base_dir = "<env>");  
   TH1D *         GetTH1D        (xmlDocPtr xml_doc, string node_path, string base_dir = "<env>");  
