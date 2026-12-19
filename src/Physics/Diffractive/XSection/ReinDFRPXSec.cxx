@@ -1,6 +1,6 @@
 //____________________________________________________________________________
 /*
- Copyright (c) 2003-2025, The GENIE Collaboration
+ Copyright (c) 2003-2026, The GENIE Collaboration
  For the full text of the license visit http://copyright.genie-mc.org
 
  Costas Andreopoulos <c.andreopoulos \at cern.ch>
@@ -76,11 +76,8 @@ double ReinDFRPXSec::XSec(
 
 #ifdef __GENIE_LOW_LEVEL_MESG_ENABLED__
   LOG("ReinDFR", pDEBUG)
-    << "E = " << E << ", x = " << x << ", y = " << y << ", Q2 = " << Q2;
-  LOG("ReinDFR", pDEBUG)
-    << "Epi = " << Epi << ", s^{piN}_{tot} = " << sTot;
-  LOG("ReinDFR", pDEBUG)
-    << "b = " << b << ", t = [" << tmin << ", " << tmax << "]";
+    << "E = " << E << ", x = " << x << ", y = " << y << ", Q2 = " << Q2
+    << " Epi = " << Epi << ", s^{piN}_{tot} = " << sTot;
 #endif
 
   // fixme: WARNING: don't leave this in here!!!

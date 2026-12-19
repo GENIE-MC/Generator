@@ -1,6 +1,6 @@
 //____________________________________________________________________________
 /*
- Copyright (c) 2003-2025, The GENIE Collaboration
+ Copyright (c) 2003-2026, The GENIE Collaboration
  For the full text of the license visit http://copyright.genie-mc.org
 
  New QE event generator written by:
@@ -531,7 +531,6 @@ double QELEventGenerator::ComputeMaxXSec(const Interaction * in) const
 
 #ifdef __GENIE_LOW_LEVEL_MESG_ENABLED__
     SLOG("QELEvent", pDEBUG) << interaction->AsString();
-    SLOG("QELEvent", pDEBUG) << "Max xsec in phase space = " << max_xsec;
     SLOG("QELEvent", pDEBUG) << "Computed using alg = " << *fXSecModel;
 #endif
 

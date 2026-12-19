@@ -1,6 +1,6 @@
 //____________________________________________________________________________
 /*
-   Copyright (c) 2003-2025, The GENIE Collaboration
+   Copyright (c) 2003-2026, The GENIE Collaboration
    For the full text of the license visit http://copyright.genie-mc.org
 
    G. Perdue, H. Gallagher, D. Cherdack
@@ -199,7 +199,7 @@ double BergerSehgalCOHPiPXSec2015::XSec(
     << "\n inelastic pi+N cross section ... sigI  = " << siginel_pin
     << "\n nuclear size scale ............. Ro    = " << fRo
     << "\n pion absorption factor ......... Fabs  = " << fabs
-    << "\n t integration range ............ [" << tmin << "," << tmax << "]"
+    << "\n t integration range ............ [" << tmin << "," << tmax << "]";
   LOG("BergerSehgalCohPi", pINFO)
     << "d2xsec/dQ2dy[COHPi] (Q2= " << Q2 << ", y="
     << y << ", E=" << E << ") = "<< xsec;

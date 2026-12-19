@@ -13,7 +13,7 @@
 
 \created  August 17, 2004
 
-\cpright  Copyright (c) 2003-2025, The GENIE Collaboration
+\cpright  Copyright (c) 2003-2026, The GENIE Collaboration
           For the full text of the license visit http://copyright.genie-mc.org          
 */
 //____________________________________________________________________________
@@ -62,6 +62,10 @@ protected:
   double fLunda;                  ///< Lund a parameter
   double fLundb;                  ///< Lund b parameter
   double fLundaDiq;               ///< adjustment of Lund a for di-quark
+
+  // Event-record options
+  bool fKeepHadronizationHistory; ///< also record the hadrons PYTHIA decayed during hadronization
+                                  ///< (status kIStDecayedState, linked to their decay products)
 
   // Original PYTHIA decay flags (stored so as to be restored after hadronization)
   mutable bool fOriDecayFlag_pi0; // pi^0

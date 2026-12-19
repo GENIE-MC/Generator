@@ -21,7 +21,7 @@
 
 \created  August 17, 2004
 
-\cpright  Copyright (c) 2003-2025, The GENIE Collaboration
+\cpright  Copyright (c) 2003-2026, The GENIE Collaboration
           For the full text of the license visit http://copyright.genie-mc.org
 */
 //____________________________________________________________________________
@@ -59,6 +59,8 @@ protected:
 protected:
   void           LoadConfig          (void);
   void           Initialize          (void)                                    const ;
+
+  bool fKeepHadronizationHistory; ///< also record the hadrons PYTHIA decayed while hadronizing the remnant
 
   virtual bool HadronizeRemnant(int qrkSyst1, int qrkSyst2, double WR, TLorentzVector p4R,
                                 unsigned int& rpos, TClonesArray * particle_list)      const = 0;

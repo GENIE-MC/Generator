@@ -1,6 +1,6 @@
 //____________________________________________________________________________
 /*
- Copyright (c) 2003-2025, The GENIE Collaboration
+ Copyright (c) 2003-2026, The GENIE Collaboration
  For the full text of the license visit http://copyright.genie-mc.org
 
  Costas Andreopoulos <c.andreopoulos \at cern.ch>
@@ -741,10 +741,6 @@ double COHKinematicsGenerator::MaxXSec_BergerSehgal(const Interaction * in) cons
 
       // Note: We're not stepping through log Q^2, log y - we "unpacked"
       double xsec = fXSecModel->XSec(in, kPSQ2yfE);
-#ifdef __GENIE_LOW_LEVEL_MESG_ENABLED__
-      LOG("COHKinematics", pDEBUG)
-        << "xsec(Q2= " << Q2 << ", y= " << gy << ", t = " << gt << ") = " << xsec;
-#endif
       max_xsec = TMath::Max(max_xsec, xsec);
 
     } // y

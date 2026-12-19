@@ -1,6 +1,6 @@
 //____________________________________________________________________________
 /*
- Copyright (c) 2003-2025, The GENIE Collaboration
+ Copyright (c) 2003-2026, The GENIE Collaboration
  For the full text of the license visit http://copyright.genie-mc.org
 
  Daniel Scully ( d.i.scully \at warwick.ac.uk)
@@ -130,7 +130,7 @@ void ARSampledNucleus::Fill()
 #ifdef __GENIE_LOW_LEVEL_MESG_ENABLED__
   LOG("AR_PiWFunction_Table", pDEBUG)<< "N:: fR_max = " << fR_max
   << "N:: z = " << fZ
-  << "N:: a = " << fA
+  << "N:: a = " << fA;
 #endif
 
   this->FillSamplePoints();
