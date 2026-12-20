@@ -50,7 +50,7 @@ public:
 
   // Save/load to/from XML file
   void               SaveAsXml   (const string & filename, bool save_init = true) const;
-  XmlParserStatus_t  LoadFromXml (const string & filename, bool keep = false);
+  XmlParserStatus_t  LoadFromXml (const string & filename, bool keep = false, bool merge_splines = false);
 
   // Print available splines
   void   Print (ostream & stream) const;
