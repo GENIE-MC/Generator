@@ -403,11 +403,12 @@ void XSecSplineList::SaveAsXml(const string & filename, bool save_init) const
   outxml.close();
 }
 //____________________________________________________________________________
-XmlParserStatus_t XSecSplineList::LoadFromXml(const string & filename, bool keep)
+XmlParserStatus_t XSecSplineList::LoadFromXml(const string & filename, bool keep, bool merge_splines)
 {
 //! Load XSecSplineList from ROOT file. If keep = true, then the loaded splines
 //! are added to the existing list. If false, then the existing list is reset
 //! before loading the splines.
+//! if merge_splines = true then if a spline already exists it merges the one one in
 
   SLOG("XSecSplLst", pNOTICE)
     << "Loading splines from: " << filename;
@@ -520,7 +521,9 @@ XmlParserStatus_t XSecSplineList::LoadFromXml(const string & filename, bool keep
                map<string, Spline *> & spl_map_curr_tune = mm_iter->second;
                map<string, Spline *>::iterator spl_iter =
                   spl_map_curr_tune.find(spline_name);
-               if(spl_iter != spl_map_curr_tune.end()) {
+              if(spl_iter == spl_map_curr_tune.end()) {
+                  spl_map_curr_tune.insert( map<string, Spline *>::value_type(spline_name, spline) );
+               } else if (merge_splines) {
                   LOG("XSecSplLst", pNOTICE) << "Found existing spline, merging.";
                   // An existing spline was found: merge the two splines.
                   Spline * old_spline = spl_iter->second;
@@ -573,11 +576,7 @@ XmlParserStatus_t XSecSplineList::LoadFromXml(const string & filename, bool keep
                   delete old_spline;
                   delete spline;
                   spl_iter->second = merged_spline;
-                  spl_iter->second->Print(std::cout);
-               } else {
-                  spl_map_curr_tune.insert(
-                     map<string, Spline *>::value_type(spline_name, spline) );
-               }
+               } 
                fLoadedSplineSet[temp_tune].insert(spline_name);
             }
             xmlFree(name);

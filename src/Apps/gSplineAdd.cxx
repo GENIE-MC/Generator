@@ -23,6 +23,9 @@
               The thresholds are specified using an XML file.
               See $GENIE/config/Messenger.xml for the XML schema.
 
+           --merge-splines 
+              No argument, determines if already existing splines are kept or merged with the new ones
+
          Notes :
            There must be at least 2 files for the merges to work
 
@@ -82,6 +85,7 @@ string         gOutFile;   ///< output XML file
 vector<string> gInpFiles;  ///< list of input XML files
 vector<string> gInpDirs;   ///< list of input dirs (to look for XML files)
 vector<string> gAllFiles;  ///< list of all input files
+bool gMergeSplines = false; 
 
 //____________________________________________________________________________
 int main(int argc, char ** argv)
@@ -96,7 +100,7 @@ int main(int argc, char ** argv)
   for( ; file_iter != gAllFiles.end(); ++file_iter) {
     string filename = *file_iter;
     LOG("gspladd", pNOTICE) << " ---- >> Loading file : " << filename;
-    XmlParserStatus_t ist = xspl->LoadFromXml(filename, true);
+    XmlParserStatus_t ist = xspl->LoadFromXml(filename, true, gMergeSplines);
     assert(ist==kXmlOK);
   }
 
@@ -174,7 +178,12 @@ void GetCommandLineArgs(int argc, char ** argv)
        gInpDirs.push_back(inpdirs);
     }
   }
+  
+  if (parser.OptionExists("merge-splines")){
+    gMergeSplines = true;
+  }
 
+  
   if( parser.OptionExists('o') ) {
     LOG("gspladd", pINFO) << "Reading output file name";
     gOutFile = parser.ArgAsString('o');
