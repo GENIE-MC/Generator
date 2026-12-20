@@ -246,6 +246,7 @@ void GetCommandLineArgs(int argc, char ** argv)
   if( parser.OptionExists('n') ) {
     LOG("gmkspl", pINFO) << "Reading number of knots/spline";
     gOptNKnots = parser.ArgAsInt('n');
+    RunOpt::Instance()->SetKNots(gOptNKnots);
   } else {
     LOG("gmkspl", pINFO)
       << "Unspecified number of knots - Using default";
