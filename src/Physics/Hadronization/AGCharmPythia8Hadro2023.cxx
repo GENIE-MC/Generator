@@ -182,7 +182,6 @@ bool AGCharmPythia8Hadro2023::HadronizeRemnant (int qrkSyst1, int qrkSyst2,
   // Boost velocity LAB' -> HCM
   TVector3 beta(0,0,p4R.P()/p4R.Energy());
 
-  GHepStatus_t istfin = kIStHadronInTheNucleus; /// should be testing on is_nucleus
   // from interaction->InitState().Tgt().IsNucleus();
 
   int mom = -1; // event->FinalStateHadronicSystemPosition();
@@ -202,7 +201,7 @@ bool AGCharmPythia8Hadro2023::HadronizeRemnant (int qrkSyst1, int qrkSyst2,
     int particle_pdg_code      = fEvent[i].id();
     int pythia_particle_status = fEvent[i].status();
 
-    GHepParticle* bremn = 0; // boosted remnant
+    //GHepParticle* bremn = 0; // boosted remnant
 
     // sanity check
     if (pythia_particle_status > 0 ) {
@@ -234,11 +233,9 @@ bool AGCharmPythia8Hadro2023::HadronizeRemnant (int qrkSyst1, int qrkSyst2,
       TLorentzVector p4(p3,p4o.Energy());
 
       //!!!!
-      istfin = GHepStatus_t(1);
 
       // set the proper GENIE status according to a number of things:
-      GHepStatus_t ist = (pythia_particle_status > 0) ?
-        istfin : kIStDISPreFragmHadronicState;
+      GHepStatus_t ist = (pythia_particle_status > 0) ? GHepStatus_t(1) : kIStDISPreFragmHadronicState;
 
       // handle gammas, and leptons that might come from internal pythia decay
       // mark them as final state particles
@@ -271,9 +268,8 @@ bool AGCharmPythia8Hadro2023::HadronizeRemnant (int qrkSyst1, int qrkSyst2,
       }
 
       // create GHepParticle
-
       list_pos[i] = rpos;
-      bremn = new ((*particle_list)[rpos++]) GHepParticle(
+      new ((*particle_list)[rpos++]) GHepParticle(
                                                           particle_pdg_code, // pdg
                                                           ist,               // status
                                                           mother1,           // first parent
