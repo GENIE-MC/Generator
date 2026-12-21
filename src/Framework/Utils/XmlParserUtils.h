@@ -132,15 +132,15 @@ namespace xml   {
   TVectorD *     GetTVectorD    (xmlDocPtr xml_doc, string node_path, string base_dir = "<env>"); 
 
 //____________________________________________________________________________
-//____________________________________________________________________________
 template <typename Map, typename ValueConvert>
 Map GetMap(
     xmlDocPtr xml_doc,
     string node_path,
+    string element_name,
+    string key_attribute,
     ValueConvert value_convert)
 {
   Map result;
-
   xmlNodePtr node = genie::utils::xml::FindNode(xml_doc, node_path);
 
   if(node == NULL) {
@@ -153,21 +153,32 @@ Map GetMap(
 
     if(child->type != XML_ELEMENT_NODE) continue;
 
-    xmlChar *value = xmlNodeGetContent(child);
+    if(xmlStrcmp(child->name, BAD_CAST element_name.c_str())) continue;
 
-    if(value == NULL) continue;
+    xmlChar *key = xmlGetProp(
+        child, BAD_CAST key_attribute.c_str());
 
-    std::string key_string(
-        reinterpret_cast<const char *>(child->name));
+    if(key == NULL) continue;
+
+    xmlChar *value = xmlNodeListGetString(
+        xml_doc, child->xmlChildrenNode, 1);
+
+    if(value == NULL) {
+      xmlFree(key);
+      continue;
+    }
+
+    std::string key_string =
+        TrimSpacesClean(key);
 
     std::string value_string =
-        genie::utils::xml::TrimSpacesClean(value);
-#ifdef __GENIE_LOW_LEVEL_MESG_ENABLED__
-    LOG("XmlParserUtils", pDEBUG)
-        << "Found key: " << key_string
-        << ", value: " << value_string;
-#endif
-    result[key_string] = value_convert(value_string);
+        TrimSpacesClean(value);
+
+    result[key_string] =
+        value_convert(value_string);
+
+    xmlFree(key);
+    xmlFree(value);
   }
 
   return result;
