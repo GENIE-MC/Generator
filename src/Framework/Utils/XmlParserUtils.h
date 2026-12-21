@@ -35,6 +35,7 @@
 
 #include "Framework/Utils/StringUtils.h"
 #include "Framework/Utils/RunOpt.h"
+#include "Framework/Messenger/Messenger.h"
 
 
 class TFile;
@@ -130,44 +131,47 @@ namespace xml   {
   TH2D *         GetTH2D        (xmlDocPtr xml_doc, string node_path, string base_dir = "<env>");  
   TVectorD *     GetTVectorD    (xmlDocPtr xml_doc, string node_path, string base_dir = "<env>"); 
 
-  //____________________________________________________________________________
-  template <typename Map, typename KeyConvert, typename ValueConvert>
-  Map GetMap(
-      xmlDocPtr xml_doc,
-      string node_path,
-      string element_name,
-      string key_attribute,
-      KeyConvert key_convert,
-      ValueConvert value_convert)
-  {
-    Map result;
-    xmlNodePtr node = genie::utils::xml::FindNode(xml_doc, node_path);
-    if(node == NULL) return result;
+//____________________________________________________________________________
+//____________________________________________________________________________
+template <typename Map, typename ValueConvert>
+Map GetMap(
+    xmlDocPtr xml_doc,
+    string node_path,
+    ValueConvert value_convert)
+{
+  Map result;
 
-    xmlNodePtr child = node->xmlChildrenNode;
-    for( ; child != NULL; child = child->next) {
-      if(child->type != XML_ELEMENT_NODE) continue;
-      if(xmlStrcmp(child->name, BAD_CAST element_name.c_str())) continue;
+  xmlNodePtr node = genie::utils::xml::FindNode(xml_doc, node_path);
 
-      xmlChar *key = xmlGetProp(child, BAD_CAST key_attribute.c_str());
-      if(key == NULL) continue;
-      xmlChar *value = xmlNodeListGetString(xml_doc, child->xmlChildrenNode, 1);
-      
-      if(value == NULL) {
-        xmlFree(key);
-        continue;
-      }
-
-      string key_string = genie::utils::xml::TrimSpacesClean(key);
-      string value_string = genie::utils::xml::TrimSpacesClean(value);
-
-      result[key_convert(key_string)] = value_convert(value_string);
-      xmlFree(key);
-      xmlFree(value);
-    }
-
+  if(node == NULL) {
     return result;
-  };
+  }
+
+  xmlNodePtr child = node->xmlChildrenNode;
+
+  for( ; child != NULL; child = child->next) {
+
+    if(child->type != XML_ELEMENT_NODE) continue;
+
+    xmlChar *value = xmlNodeGetContent(child);
+
+    if(value == NULL) continue;
+
+    std::string key_string(
+        reinterpret_cast<const char *>(child->name));
+
+    std::string value_string =
+        genie::utils::xml::TrimSpacesClean(value);
+
+    LOG("XmlParserUtils", pNOTICE)
+        << "Found key: " << key_string
+        << ", value: " << value_string;
+
+    result[key_string] = value_convert(value_string);
+  }
+
+  return result;
+}
 /*
   TMatrixDSym *  GetTMatrixDSym (xmlDocPtr xml_doc, string node_path, string base_dir = "<env>");  
   TMatrixD *     GetTMatrixD    (xmlDocPtr xml_doc, string node_path, string base_dir = "<env>");  
