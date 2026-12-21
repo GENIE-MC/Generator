@@ -15,6 +15,7 @@
 #include <TH1D.h>
 #include <TH2D.h>
 #include <TVectorD.h>
+#include <TMatrix.h>
 
 #include "Framework/Messenger/Messenger.h"
 #include "Framework/Utils/XmlParserUtils.h"
@@ -415,15 +416,63 @@ TVectorD * genie::utils::xml::GetTVectorD(
 
   return veccopy;
 }
+
+//____________________________________________________________________________
+TMatrixD * genie::utils::xml::GetTMatrixD(xmlDocPtr xml_doc, string node_path)
+{
+  xmlNodePtr node = genie::utils::xml::FindNode(xml_doc, node_path);
+
+  if(node == NULL) {
+    return 0;
+  }
+  std::vector< std::vector<double> > matrix_data;
+  xmlNodePtr row_node = node->xmlChildrenNode;
+  for( ; row_node != NULL; row_node = row_node->next) {
+    if(row_node->type != XML_ELEMENT_NODE) continue;
+    if(xmlStrcmp(row_node->name, BAD_CAST "row") != 0) {
+      return 0;
+    }
+    std::string content = genie::utils::xml::TrimSpacesClean(xmlNodeListGetString(xml_doc, row_node->xmlChildrenNode, 1) );
+    std::vector<std::string> str_tokens = genie::utils::str::Split(content, ",");
+    vector<double> row_data;
+    vector<string>::const_iterator str_tokens_iter = str_tokens.begin();
+    for( ; str_tokens_iter != str_tokens.end(); ++str_tokens_iter) {
+      string token = genie::utils::str::TrimSpaces(*str_tokens_iter);
+      if(not token.size()) continue;
+      char *end_ptr = 0;
+      double value = strtod(token.c_str(), &end_ptr);
+      if(end_ptr == token.c_str() || *end_ptr != '\0') {
+        return 0;
+      }
+
+      row_data.push_back(value);
+    }
+    if(not row_data.size()) continue;
+    if(matrix_data.size() &&
+       row_data.size() != matrix_data[0].size()) {
+      return 0;
+    }
+
+    matrix_data.push_back(row_data);
+  }
+  if(not matrix_data.size()) {
+    return 0;
+  }
+  Int_t nrows = matrix_data.size();
+  Int_t ncols = matrix_data[0].size();
+  TMatrixD *matrix = new TMatrixD(nrows, ncols);
+  for(Int_t i = 0; i < nrows; ++i) {
+    for(Int_t j = 0; j < ncols; ++j) {
+      (*matrix)(i,j) = matrix_data[i][j];
+    }
+  }
+
+  return matrix;
+}
+
 //____________________________________________________________________________
 /*
 TMatrixDSym * genie::utils::xml::GetTMatrixDSym(
-  xmlDocPtr xml_doc, string node_path, string base_dir)
-{
-  return 0;
-}
-//____________________________________________________________________________
-TMatrixD * genie::utils::xml::GetTMatrixD(
   xmlDocPtr xml_doc, string node_path, string base_dir)
 {
   return 0;
