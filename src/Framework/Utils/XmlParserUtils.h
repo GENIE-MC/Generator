@@ -162,11 +162,11 @@ Map GetMap(
 
     std::string value_string =
         genie::utils::xml::TrimSpacesClean(value);
-
-    LOG("XmlParserUtils", pNOTICE)
+#ifdef __GENIE_LOW_LEVEL_MESG_ENABLED__
+    LOG("XmlParserUtils", pDEBUG)
         << "Found key: " << key_string
         << ", value: " << value_string;
-
+#endif
     result[key_string] = value_convert(value_string);
   }
 
