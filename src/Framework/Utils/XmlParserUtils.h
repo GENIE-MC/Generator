@@ -160,7 +160,9 @@ template <typename Map, typename ValueConvert> Map GetMap(
     }
     std::string key_string = TrimSpacesClean(key);
     std::string value_string = TrimSpacesClean(value);
+#ifdef __GENIE_LOW_LEVEL_MESG_ENABLED__
     LOG("XmlParserUtils", pNOTICE) << "Found key: " << key_string << ", value: " << value_string;
+#endif
     result[key_string] = value_convert(value_string);
 
   }
