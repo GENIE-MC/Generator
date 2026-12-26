@@ -33,7 +33,7 @@ static constexpr double kSpeedOfLight = 2.99792458e+08;   // [m/s]  exact by def
 static constexpr double qe_coulomb    = 1.602176634e-19; // electron charge magnitude, exact by definition since 20 May 2019
 static constexpr double hbarc         = 1.973269804e-16;  // [GeV*m] exact by definition although approxicamted here
 static constexpr double meter         = 1. / (hbarc * GeV);
-static constexpr double kilogram      = kSpeedOfLight * kSpeedOfLight * 10e-9 * GeV / qe_coulomb ;
+static constexpr double kilogram      = kSpeedOfLight * kSpeedOfLight * 1.e-9 * GeV / qe_coulomb ;
 static constexpr double second        = meter * kSpeedOfLight / GeV;
 
 
