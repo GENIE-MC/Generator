@@ -22,5 +22,5 @@ scipy==1.17.1
 six==1.17.0
 threadpoolctl==3.6.0
 tqdm==4.67.3
-uproot==5.7.4
+uproot==5.7.5
 xxhash==3.7.0
